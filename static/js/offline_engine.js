@@ -445,20 +445,6 @@ async function ensureCatalogLoaded() {
     _catalogPromise = null;
   }
 }
-      if (hRes.ok) {
-        const hj = await hRes.json();
-        mem.resourcesHub = Array.isArray(hj) ? hj : (hj.sections || []);
-        await idbSet('meta', 'resources_hub', mem.resourcesHub);
-      }
-    } catch (_) {}
-
-    await idbSet('meta', 'cached_at', nowIso());
-  }
-
-  mem.qMap = new Map();
-  for (const q of mem.catalog) mem.qMap.set(q.id, q);
-  return mem.catalog;
-}
 
 function getSettingsDict() {
   const out = {
