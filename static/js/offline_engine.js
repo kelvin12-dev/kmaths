@@ -1930,17 +1930,33 @@ function saveCloudCreds(creds) {
   idbSet('meta', 'cloud_creds', creds).catch(() => {});
 }
 
+function decodePairPayload(rawStr = '') {
+  const s = (rawStr || '').trim();
+  const idx = s.indexOf('kmaths_pair=');
+  let b64 = (idx >= 0 ? s.slice(idx + 'kmaths_pair='.length) : s).split('&')[0].trim();
+  b64 = b64.replace(/-/g, '+').replace(/_/g, '/');
+  while (b64.length % 4) b64 += '=';
+  const decoded = JSON.parse(atob(b64));
+  if (!decoded?.gist_id || !decoded?.token) {
+    throw new Error('Invalid pairing link or code.');
+  }
+  return { gist_id: decoded.gist_id, token: decoded.token, owner: decoded.owner || '' };
+}
+
+export async function pairWithLink(rawStr) {
+  const creds = decodePairPayload(rawStr);
+  saveCloudCreds(creds);
+  await pullCloudGist(true).catch(() => {});
+  startCloudSyncLoop();
+  return getOfflineStatus();
+}
+
 async function loadCloudCredsFromHashOrLocal() {
   try {
     const h = window.location.hash || '';
-    const idx = h.indexOf('kmaths_pair=');
-    if (idx >= 0) {
-      let b64 = h.slice(idx + 'kmaths_pair='.length).split('&')[0].replace(/-/g, '+').replace(/_/g, '/');
-      while (b64.length % 4) b64 += '=';
-      const decoded = JSON.parse(atob(b64));
-      if (decoded?.gist_id && decoded?.token) {
-        saveCloudCreds({ gist_id: decoded.gist_id, token: decoded.token, owner: decoded.owner || '' });
-      }
+    if (h.includes('kmaths_pair=')) {
+      const creds = decodePairPayload(h);
+      saveCloudCreds(creds);
       history.replaceState(null, '', window.location.pathname + window.location.search);
     }
   } catch (_) {}
@@ -1952,22 +1968,6 @@ async function loadCloudCredsFromHashOrLocal() {
       saveCloudCreds(stored);
       creds = stored;
     }
-  }
-  if (!creds && isStaticOrigin()) {
-    // Zero-click auto-pair when opened on the user's own PC alongside Flask (:5050)
-    try {
-      const ctrl = new AbortController();
-      const tm = setTimeout(() => ctrl.abort(), 1400);
-      const r = await rawFetch('http://127.0.0.1:5050/api/cloud-sync-local-pair', { signal: ctrl.signal });
-      clearTimeout(tm);
-      if (r.ok) {
-        const d = await r.json();
-        if (d?.ok && d.gist_id && d.token) {
-          creds = { gist_id: d.gist_id, token: d.token, owner: d.owner || '' };
-          saveCloudCreds(creds);
-        }
-      }
-    } catch (_) {}
   }
   return creds;
 }
@@ -2324,6 +2324,7 @@ window.kmathsOffline = {
   getOfflineStatus,
   cacheOfflineSchoolPack,
   syncWithPcNow,
+  pairWithLink,
   pullCloudGist,
   pushCloudGist,
   exportOfflineSyncPayload,

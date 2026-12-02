@@ -21,6 +21,7 @@ import {
   isStandaloneHost,
   isStaticOrigin,
   onLocalSync,
+  pairWithLink,
   pullCloudGist,
   pushCloudGist,
   syncWithPcNow,
@@ -687,13 +688,19 @@ async function showIpadConnectModal() {
         </div>
         ${pairUrl ? `
           <div class="flex items-center gap-2 wrap mt-2">
-            <button class="btn-primary btn-sm" data-copy-url="${escHtml(pairUrl)}">Copy 1-Time iPad Studio Auto-Sync Link</button>
-            <button class="btn btn-sm" data-copy-url="${escHtml(pairBoardUrl)}">Copy 1-Time iPad Board Auto-Sync Link</button>
+            <a class="btn-primary btn-sm" href="${escHtml(pairUrl)}" target="_blank" style="text-decoration:none;">Open Cloud-Synced GitHub Website ↗</a>
+            <button class="btn btn-sm" data-copy-url="${escHtml(pairUrl)}">Copy 1-Time iPad Studio Link</button>
+            <button class="btn btn-sm" data-copy-url="${escHtml(pairBoardUrl)}">Copy 1-Time iPad Board Link</button>
           </div>
           <div class="muted" style="font-size:11.5px;margin-top:4px;">
             Open the 1-Time iPad Link once on your iPad Safari (before Add to Home Screen) so changes made on your iPad or PC sync automatically in the background!
           </div>
-        ` : ''}
+        ` : (isStaticOrigin() && !offStatus.cloudPaired ? `
+          <div class="flex items-center gap-2 wrap mt-2">
+            <input type="text" id="cloud-pair-inp" placeholder="Paste 1-Time Auto-Sync Link from PC (📱 iPad & Board)..." style="flex:1;min-width:200px;font-size:12.5px;" />
+            <button class="btn-primary btn-sm" id="btn-cloud-pair-link">Activate Cloud Auto-Sync</button>
+          </div>
+        ` : '')}
         <div class="flex items-center gap-2 wrap mt-2">
           <input type="url" id="pc-sync-url-inp" value="${escHtml(offStatus.remotePcUrl || (!isStaticOrigin() ? appUrls[0] : ''))}" placeholder="Home PC or Tailscale URL (e.g. http://192.168.1.35:5050)" style="flex:1;min-width:200px;font-size:12.5px;" />
           <button class="btn btn-sm" id="btn-sync-pc-now">Sync With PC Now</button>
@@ -724,6 +731,20 @@ async function showIpadConnectModal() {
       ${boardUrls.map((u, idx) => copyRow(u, idx === 0 ? 'Dedicated Drawing Board Website (Port 5051)' : 'Alternate Board URL')).join('')}
       ${copyRow(`${appUrls[0]}/board`, 'Board Path on Main Port (/board)')}
     `);
+
+    document.getElementById('btn-cloud-pair-link')?.addEventListener('click', async () => {
+      const val = document.getElementById('cloud-pair-inp')?.value.trim() || '';
+      if (!val) { toast('Paste your 1-Time Auto-Sync Link from the PC app first.'); return; }
+      try {
+        await pairWithLink(val);
+        toast('Cloud Auto-Sync activated! Pulling your PC progress...');
+        await refreshBootstrap();
+        await renderCurrentView();
+        closeModal();
+      } catch (err) {
+        toast(err.message);
+      }
+    });
 
     document.getElementById('btn-cloud-sync-now')?.addEventListener('click', async (ev) => {
       const btn = ev.currentTarget;
