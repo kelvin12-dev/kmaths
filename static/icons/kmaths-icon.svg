@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192">
+  <rect width="192" height="192" rx="40" fill="#18181b"/>
+  <path d="M36 48h120M36 96h120M36 144h120M48 36v120M96 36v120M144 36v120" stroke="#27272a" stroke-width="2"/>
+  <text x="52" y="132" font-family="Georgia, 'Times New Roman', serif" font-size="108" font-weight="bold" fill="#60a5fa">k</text>
+  <circle cx="136" cy="126" r="14" fill="#f59e0b"/>
+</svg>

@@ -1,0 +1,6863 @@
+[
+  {
+    "id": "paper_step_1_1987",
+    "track": "step",
+    "title": "STEP 1 (1987)",
+    "paper": "STEP 1",
+    "year": 1987,
+    "pages": 5,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 1 1987.pdf",
+    "aux_pdfs": [],
+    "question_ids": [
+      "step_1_1987_q01",
+      "step_1_1987_q02",
+      "step_1_1987_q03",
+      "step_1_1987_q04",
+      "step_1_1987_q05",
+      "step_1_1987_q06",
+      "step_1_1987_q07",
+      "step_1_1987_q08",
+      "step_1_1987_q09",
+      "step_1_1987_q10",
+      "step_1_1987_q11",
+      "step_1_1987_q12",
+      "step_1_1987_q13",
+      "step_1_1987_q14",
+      "step_1_1987_q15",
+      "step_1_1987_q16"
+    ]
+  },
+  {
+    "id": "paper_step_1_1988",
+    "track": "step",
+    "title": "STEP 1 (1988)",
+    "paper": "STEP 1",
+    "year": 1988,
+    "pages": 5,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 1 1988.pdf",
+    "aux_pdfs": [],
+    "question_ids": [
+      "step_1_1988_q01",
+      "step_1_1988_q02",
+      "step_1_1988_q03",
+      "step_1_1988_q04",
+      "step_1_1988_q05",
+      "step_1_1988_q06",
+      "step_1_1988_q07",
+      "step_1_1988_q08",
+      "step_1_1988_q09",
+      "step_1_1988_q10",
+      "step_1_1988_q11",
+      "step_1_1988_q12",
+      "step_1_1988_q13",
+      "step_1_1988_q14",
+      "step_1_1988_q15",
+      "step_1_1988_q16"
+    ]
+  },
+  {
+    "id": "paper_step_1_1989",
+    "track": "step",
+    "title": "STEP 1 (1989)",
+    "paper": "STEP 1",
+    "year": 1989,
+    "pages": 7,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 1 1989.pdf",
+    "aux_pdfs": [],
+    "question_ids": [
+      "step_1_1989_q01",
+      "step_1_1989_q02",
+      "step_1_1989_q03",
+      "step_1_1989_q04",
+      "step_1_1989_q05",
+      "step_1_1989_q06",
+      "step_1_1989_q07",
+      "step_1_1989_q08",
+      "step_1_1989_q09",
+      "step_1_1989_q10",
+      "step_1_1989_q11",
+      "step_1_1989_q12",
+      "step_1_1989_q13",
+      "step_1_1989_q14",
+      "step_1_1989_q15",
+      "step_1_1989_q16"
+    ]
+  },
+  {
+    "id": "paper_step_1_1990",
+    "track": "step",
+    "title": "STEP 1 (1990)",
+    "paper": "STEP 1",
+    "year": 1990,
+    "pages": 8,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 1 1990.pdf",
+    "aux_pdfs": [],
+    "question_ids": [
+      "step_1_1990_q01",
+      "step_1_1990_q02",
+      "step_1_1990_q03",
+      "step_1_1990_q04",
+      "step_1_1990_q05",
+      "step_1_1990_q06",
+      "step_1_1990_q07",
+      "step_1_1990_q08",
+      "step_1_1990_q09",
+      "step_1_1990_q10",
+      "step_1_1990_q11",
+      "step_1_1990_q12",
+      "step_1_1990_q13",
+      "step_1_1990_q14",
+      "step_1_1990_q15",
+      "step_1_1990_q16"
+    ]
+  },
+  {
+    "id": "paper_step_1_1991",
+    "track": "step",
+    "title": "STEP 1 (1991)",
+    "paper": "STEP 1",
+    "year": 1991,
+    "pages": 8,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 1 1991.pdf",
+    "aux_pdfs": [],
+    "question_ids": [
+      "step_1_1991_q01",
+      "step_1_1991_q02",
+      "step_1_1991_q03",
+      "step_1_1991_q04",
+      "step_1_1991_q05",
+      "step_1_1991_q06",
+      "step_1_1991_q07",
+      "step_1_1991_q08",
+      "step_1_1991_q09",
+      "step_1_1991_q10",
+      "step_1_1991_q11",
+      "step_1_1991_q12",
+      "step_1_1991_q13",
+      "step_1_1991_q14",
+      "step_1_1991_q15",
+      "step_1_1991_q16"
+    ]
+  },
+  {
+    "id": "paper_step_1_1992",
+    "track": "step",
+    "title": "STEP 1 (1992)",
+    "paper": "STEP 1",
+    "year": 1992,
+    "pages": 7,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 1 1992.pdf",
+    "aux_pdfs": [],
+    "question_ids": [
+      "step_1_1992_q01",
+      "step_1_1992_q02",
+      "step_1_1992_q03",
+      "step_1_1992_q04",
+      "step_1_1992_q05",
+      "step_1_1992_q06",
+      "step_1_1992_q07",
+      "step_1_1992_q08",
+      "step_1_1992_q09",
+      "step_1_1992_q10",
+      "step_1_1992_q11",
+      "step_1_1992_q12",
+      "step_1_1992_q13",
+      "step_1_1992_q14",
+      "step_1_1992_q15",
+      "step_1_1992_q16"
+    ]
+  },
+  {
+    "id": "paper_step_1_1993",
+    "track": "step",
+    "title": "STEP 1 (1993)",
+    "paper": "STEP 1",
+    "year": 1993,
+    "pages": 8,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 1 1993.pdf",
+    "aux_pdfs": [],
+    "question_ids": [
+      "step_1_1993_q01",
+      "step_1_1993_q02",
+      "step_1_1993_q03",
+      "step_1_1993_q04",
+      "step_1_1993_q05",
+      "step_1_1993_q06",
+      "step_1_1993_q07",
+      "step_1_1993_q08",
+      "step_1_1993_q09",
+      "step_1_1993_q10",
+      "step_1_1993_q11",
+      "step_1_1993_q12",
+      "step_1_1993_q13",
+      "step_1_1993_q14",
+      "step_1_1993_q15",
+      "step_1_1993_q16"
+    ]
+  },
+  {
+    "id": "paper_step_1_1994",
+    "track": "step",
+    "title": "STEP 1 (1994)",
+    "paper": "STEP 1",
+    "year": 1994,
+    "pages": 5,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 1 1994.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Swinton Worked Solutions (1994)",
+        "pdf_rel": "step-study-app/data/online_solutions/swinton/1994-Step-1.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_1_1994_q01",
+      "step_1_1994_q02",
+      "step_1_1994_q03",
+      "step_1_1994_q04",
+      "step_1_1994_q05",
+      "step_1_1994_q06",
+      "step_1_1994_q07",
+      "step_1_1994_q08",
+      "step_1_1994_q09",
+      "step_1_1994_q10",
+      "step_1_1994_q11",
+      "step_1_1994_q12",
+      "step_1_1994_q13",
+      "step_1_1994_q14"
+    ]
+  },
+  {
+    "id": "paper_step_1_1995",
+    "track": "step",
+    "title": "STEP 1 (1995)",
+    "paper": "STEP 1",
+    "year": 1995,
+    "pages": 4,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 1 1995.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Swinton Worked Solutions (1995)",
+        "pdf_rel": "step-study-app/data/online_solutions/swinton/STEP-I-1995.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_1_1995_q01",
+      "step_1_1995_q02",
+      "step_1_1995_q03",
+      "step_1_1995_q04",
+      "step_1_1995_q05",
+      "step_1_1995_q06",
+      "step_1_1995_q07",
+      "step_1_1995_q08",
+      "step_1_1995_q09",
+      "step_1_1995_q10",
+      "step_1_1995_q11",
+      "step_1_1995_q12",
+      "step_1_1995_q13",
+      "step_1_1995_q14"
+    ]
+  },
+  {
+    "id": "paper_step_1_1996",
+    "track": "step",
+    "title": "STEP 1 (1996)",
+    "paper": "STEP 1",
+    "year": 1996,
+    "pages": 5,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 1 1996.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Swinton Worked Solutions (1996)",
+        "pdf_rel": "step-study-app/data/online_solutions/swinton/1996-STEP-1.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_1_1996_q01",
+      "step_1_1996_q02",
+      "step_1_1996_q03",
+      "step_1_1996_q04",
+      "step_1_1996_q05",
+      "step_1_1996_q06",
+      "step_1_1996_q07",
+      "step_1_1996_q08",
+      "step_1_1996_q09",
+      "step_1_1996_q10",
+      "step_1_1996_q11",
+      "step_1_1996_q12",
+      "step_1_1996_q13",
+      "step_1_1996_q14"
+    ]
+  },
+  {
+    "id": "paper_step_1_1997",
+    "track": "step",
+    "title": "STEP 1 (1997)",
+    "paper": "STEP 1",
+    "year": 1997,
+    "pages": 5,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 1 1997.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Swinton Worked Solutions (1997)",
+        "pdf_rel": "step-study-app/data/online_solutions/swinton/1997-STEP-1.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_1_1997_q01",
+      "step_1_1997_q02",
+      "step_1_1997_q03",
+      "step_1_1997_q04",
+      "step_1_1997_q05",
+      "step_1_1997_q06",
+      "step_1_1997_q07",
+      "step_1_1997_q08",
+      "step_1_1997_q09",
+      "step_1_1997_q10",
+      "step_1_1997_q11",
+      "step_1_1997_q12",
+      "step_1_1997_q13",
+      "step_1_1997_q14"
+    ]
+  },
+  {
+    "id": "paper_step_1_1998",
+    "track": "step",
+    "title": "STEP 1 (1998)",
+    "paper": "STEP 1",
+    "year": 1998,
+    "pages": 5,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 1 1998.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Swinton Worked Solutions (1998)",
+        "pdf_rel": "step-study-app/data/online_solutions/swinton/1998-STEP-1.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_1_1998_q01",
+      "step_1_1998_q02",
+      "step_1_1998_q03",
+      "step_1_1998_q04",
+      "step_1_1998_q05",
+      "step_1_1998_q06",
+      "step_1_1998_q07",
+      "step_1_1998_q08",
+      "step_1_1998_q09",
+      "step_1_1998_q10",
+      "step_1_1998_q11",
+      "step_1_1998_q12",
+      "step_1_1998_q13",
+      "step_1_1998_q14"
+    ]
+  },
+  {
+    "id": "paper_step_1_1999",
+    "track": "step",
+    "title": "STEP 1 (1999)",
+    "paper": "STEP 1",
+    "year": 1999,
+    "pages": 5,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 1 1999.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Swinton Worked Solutions (1999)",
+        "pdf_rel": "step-study-app/data/online_solutions/swinton/1999-STEP-1.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_1_1999_q01",
+      "step_1_1999_q02",
+      "step_1_1999_q03",
+      "step_1_1999_q04",
+      "step_1_1999_q05",
+      "step_1_1999_q06",
+      "step_1_1999_q07",
+      "step_1_1999_q08",
+      "step_1_1999_q09",
+      "step_1_1999_q10",
+      "step_1_1999_q11",
+      "step_1_1999_q12",
+      "step_1_1999_q13",
+      "step_1_1999_q14"
+    ]
+  },
+  {
+    "id": "paper_step_1_2000",
+    "track": "step",
+    "title": "STEP 1 (2000)",
+    "paper": "STEP 1",
+    "year": 2000,
+    "pages": 5,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 1 2000.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Swinton Worked Solutions (2000)",
+        "pdf_rel": "step-study-app/data/online_solutions/swinton/2000-STEP-I.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_1_2000_q01",
+      "step_1_2000_q02",
+      "step_1_2000_q03",
+      "step_1_2000_q05",
+      "step_1_2000_q06",
+      "step_1_2000_q07",
+      "step_1_2000_q08",
+      "step_1_2000_q09",
+      "step_1_2000_q10",
+      "step_1_2000_q11",
+      "step_1_2000_q12",
+      "step_1_2000_q13",
+      "step_1_2000_q14",
+      "step_1_2000_q04"
+    ]
+  },
+  {
+    "id": "paper_step_1_2001",
+    "track": "step",
+    "title": "STEP 1 (2001)",
+    "paper": "STEP 1",
+    "year": 2001,
+    "pages": 5,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 1 2001.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Swinton Worked Solutions (2001)",
+        "pdf_rel": "step-study-app/data/online_solutions/swinton/2001-STEP-I.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_1_2001_q01",
+      "step_1_2001_q02",
+      "step_1_2001_q03",
+      "step_1_2001_q04",
+      "step_1_2001_q05",
+      "step_1_2001_q06",
+      "step_1_2001_q07",
+      "step_1_2001_q08",
+      "step_1_2001_q09",
+      "step_1_2001_q10",
+      "step_1_2001_q11",
+      "step_1_2001_q12",
+      "step_1_2001_q13",
+      "step_1_2001_q14"
+    ]
+  },
+  {
+    "id": "paper_step_1_2002",
+    "track": "step",
+    "title": "STEP 1 (2002)",
+    "paper": "STEP 1",
+    "year": 2002,
+    "pages": 7,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 1 2002.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Swinton Worked Solutions (2002)",
+        "pdf_rel": "step-study-app/data/online_solutions/swinton/2002-STEP-I.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_1_2002_q01",
+      "step_1_2002_q02",
+      "step_1_2002_q03",
+      "step_1_2002_q04",
+      "step_1_2002_q05",
+      "step_1_2002_q06",
+      "step_1_2002_q07",
+      "step_1_2002_q08",
+      "step_1_2002_q09",
+      "step_1_2002_q10",
+      "step_1_2002_q11",
+      "step_1_2002_q12",
+      "step_1_2002_q13",
+      "step_1_2002_q14"
+    ]
+  },
+  {
+    "id": "paper_step_1_2003",
+    "track": "step",
+    "title": "STEP 1 (2003)",
+    "paper": "STEP 1",
+    "year": 2003,
+    "pages": 6,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 1 2003.pdf",
+    "aux_pdfs": [],
+    "question_ids": [
+      "step_1_2003_q01",
+      "step_1_2003_q02",
+      "step_1_2003_q04",
+      "step_1_2003_q06",
+      "step_1_2003_q07",
+      "step_1_2003_q08",
+      "step_1_2003_q09",
+      "step_1_2003_q10",
+      "step_1_2003_q11",
+      "step_1_2003_q12",
+      "step_1_2003_q13",
+      "step_1_2003_q14",
+      "step_1_2003_q03",
+      "step_1_2003_q05"
+    ]
+  },
+  {
+    "id": "paper_step_1_2004",
+    "track": "step",
+    "title": "STEP 1 (2004)",
+    "paper": "STEP 1",
+    "year": 2004,
+    "pages": 8,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 1 2004.pdf",
+    "aux_pdfs": [
+      {
+        "label": "STEP 2004 Solutions",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2004 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_1_2004_q01",
+      "step_1_2004_q02",
+      "step_1_2004_q03",
+      "step_1_2004_q04",
+      "step_1_2004_q05",
+      "step_1_2004_q06",
+      "step_1_2004_q07",
+      "step_1_2004_q08",
+      "step_1_2004_q09",
+      "step_1_2004_q10",
+      "step_1_2004_q11",
+      "step_1_2004_q12",
+      "step_1_2004_q13",
+      "step_1_2004_q14"
+    ]
+  },
+  {
+    "id": "paper_step_1_2005",
+    "track": "step",
+    "title": "STEP 1 (2005)",
+    "paper": "STEP 1",
+    "year": 2005,
+    "pages": 8,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 1 2005.pdf",
+    "aux_pdfs": [
+      {
+        "label": "STEP 2005 Solutions",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2005 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_1_2005_q01",
+      "step_1_2005_q02",
+      "step_1_2005_q03",
+      "step_1_2005_q04",
+      "step_1_2005_q05",
+      "step_1_2005_q06",
+      "step_1_2005_q07",
+      "step_1_2005_q08",
+      "step_1_2005_q09",
+      "step_1_2005_q10",
+      "step_1_2005_q11",
+      "step_1_2005_q12",
+      "step_1_2005_q13",
+      "step_1_2005_q14"
+    ]
+  },
+  {
+    "id": "paper_step_1_2006",
+    "track": "step",
+    "title": "STEP 1 (2006)",
+    "paper": "STEP 1",
+    "year": 2006,
+    "pages": 7,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 1 2006.pdf",
+    "aux_pdfs": [
+      {
+        "label": "STEP 2006 Solutions",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2006 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_1_2006_q01",
+      "step_1_2006_q02",
+      "step_1_2006_q03",
+      "step_1_2006_q04",
+      "step_1_2006_q05",
+      "step_1_2006_q06",
+      "step_1_2006_q07",
+      "step_1_2006_q08",
+      "step_1_2006_q09",
+      "step_1_2006_q10",
+      "step_1_2006_q11",
+      "step_1_2006_q12",
+      "step_1_2006_q13",
+      "step_1_2006_q14"
+    ]
+  },
+  {
+    "id": "paper_step_1_2007",
+    "track": "step",
+    "title": "STEP 1 (2007)",
+    "paper": "STEP 1",
+    "year": 2007,
+    "pages": 7,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 1 2007.pdf",
+    "aux_pdfs": [
+      {
+        "label": "STEP 2007 Report",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2007 Report.pdf"
+      },
+      {
+        "label": "STEP 2007 Solutions",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2007 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_1_2007_q01",
+      "step_1_2007_q02",
+      "step_1_2007_q03",
+      "step_1_2007_q04",
+      "step_1_2007_q05",
+      "step_1_2007_q06",
+      "step_1_2007_q07",
+      "step_1_2007_q08",
+      "step_1_2007_q09",
+      "step_1_2007_q10",
+      "step_1_2007_q11",
+      "step_1_2007_q12",
+      "step_1_2007_q13",
+      "step_1_2007_q14"
+    ]
+  },
+  {
+    "id": "paper_step_1_2008",
+    "track": "step",
+    "title": "STEP 1 (2008)",
+    "paper": "STEP 1",
+    "year": 2008,
+    "pages": 7,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 1 2008.pdf",
+    "aux_pdfs": [
+      {
+        "label": "STEP 2008 Report",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2008 Report.pdf"
+      },
+      {
+        "label": "STEP 2008 Solutions",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2008 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_1_2008_q01",
+      "step_1_2008_q02",
+      "step_1_2008_q03",
+      "step_1_2008_q04",
+      "step_1_2008_q05",
+      "step_1_2008_q06",
+      "step_1_2008_q07",
+      "step_1_2008_q08",
+      "step_1_2008_q09",
+      "step_1_2008_q10",
+      "step_1_2008_q11",
+      "step_1_2008_q12",
+      "step_1_2008_q13"
+    ]
+  },
+  {
+    "id": "paper_step_1_2009",
+    "track": "step",
+    "title": "STEP 1 (2009)",
+    "paper": "STEP 1",
+    "year": 2009,
+    "pages": 6,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 1 2009.pdf",
+    "aux_pdfs": [
+      {
+        "label": "STEP 2009 Report",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2009 Report.pdf"
+      },
+      {
+        "label": "STEP 2009 Solutions",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2009 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_1_2009_q01",
+      "step_1_2009_q02",
+      "step_1_2009_q03",
+      "step_1_2009_q04",
+      "step_1_2009_q05",
+      "step_1_2009_q06",
+      "step_1_2009_q07",
+      "step_1_2009_q08",
+      "step_1_2009_q09",
+      "step_1_2009_q10",
+      "step_1_2009_q11",
+      "step_1_2009_q12",
+      "step_1_2009_q13"
+    ]
+  },
+  {
+    "id": "paper_step_1_2010",
+    "track": "step",
+    "title": "STEP 1 (2010)",
+    "paper": "STEP 1",
+    "year": 2010,
+    "pages": 7,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 1 2010.pdf",
+    "aux_pdfs": [
+      {
+        "label": "STEP 2010 Report",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2010 Report.pdf"
+      },
+      {
+        "label": "STEP 2010 Solutions",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2010 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_1_2010_q01",
+      "step_1_2010_q02",
+      "step_1_2010_q03",
+      "step_1_2010_q04",
+      "step_1_2010_q05",
+      "step_1_2010_q06",
+      "step_1_2010_q07",
+      "step_1_2010_q08",
+      "step_1_2010_q09",
+      "step_1_2010_q10",
+      "step_1_2010_q11",
+      "step_1_2010_q12",
+      "step_1_2010_q13"
+    ]
+  },
+  {
+    "id": "paper_step_1_2011",
+    "track": "step",
+    "title": "STEP 1 (2011)",
+    "paper": "STEP 1",
+    "year": 2011,
+    "pages": 7,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 1 2011.pdf",
+    "aux_pdfs": [
+      {
+        "label": "STEP 2011 Report",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2011 Report.pdf"
+      },
+      {
+        "label": "STEP 2011 Solutions",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2011 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_1_2011_q01",
+      "step_1_2011_q02",
+      "step_1_2011_q03",
+      "step_1_2011_q04",
+      "step_1_2011_q05",
+      "step_1_2011_q06",
+      "step_1_2011_q07",
+      "step_1_2011_q08",
+      "step_1_2011_q09",
+      "step_1_2011_q10",
+      "step_1_2011_q11",
+      "step_1_2011_q12",
+      "step_1_2011_q13"
+    ]
+  },
+  {
+    "id": "paper_step_1_2012",
+    "track": "step",
+    "title": "STEP 1 (2012)",
+    "paper": "STEP 1",
+    "year": 2012,
+    "pages": 8,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 1 2012.pdf",
+    "aux_pdfs": [
+      {
+        "label": "STEP 2012 Report",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2012 Report.pdf"
+      },
+      {
+        "label": "STEP 2012 Solutions",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2012 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_1_2012_q01",
+      "step_1_2012_q02",
+      "step_1_2012_q03",
+      "step_1_2012_q04",
+      "step_1_2012_q05",
+      "step_1_2012_q06",
+      "step_1_2012_q07",
+      "step_1_2012_q08",
+      "step_1_2012_q09",
+      "step_1_2012_q10",
+      "step_1_2012_q11",
+      "step_1_2012_q12",
+      "step_1_2012_q13"
+    ]
+  },
+  {
+    "id": "paper_step_1_2013",
+    "track": "step",
+    "title": "STEP 1 (2013)",
+    "paper": "STEP 1",
+    "year": 2013,
+    "pages": 7,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 1 2013.pdf",
+    "aux_pdfs": [
+      {
+        "label": "STEP 2013 Report",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2013 Report.pdf"
+      },
+      {
+        "label": "STEP 2013 Solutions",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2013 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_1_2013_q01",
+      "step_1_2013_q02",
+      "step_1_2013_q03",
+      "step_1_2013_q04",
+      "step_1_2013_q05",
+      "step_1_2013_q06",
+      "step_1_2013_q07",
+      "step_1_2013_q08",
+      "step_1_2013_q09",
+      "step_1_2013_q10",
+      "step_1_2013_q11",
+      "step_1_2013_q12",
+      "step_1_2013_q13"
+    ]
+  },
+  {
+    "id": "paper_step_1_2014",
+    "track": "step",
+    "title": "STEP 1 (2014)",
+    "paper": "STEP 1",
+    "year": 2014,
+    "pages": 7,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 1 2014.pdf",
+    "aux_pdfs": [
+      {
+        "label": "STEP 2014 Report",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2014 Report.pdf"
+      },
+      {
+        "label": "STEP 2014 Solutions",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2014 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_1_2014_q01",
+      "step_1_2014_q02",
+      "step_1_2014_q03",
+      "step_1_2014_q04",
+      "step_1_2014_q05",
+      "step_1_2014_q06",
+      "step_1_2014_q07",
+      "step_1_2014_q08",
+      "step_1_2014_q09",
+      "step_1_2014_q10",
+      "step_1_2014_q11",
+      "step_1_2014_q12",
+      "step_1_2014_q13"
+    ]
+  },
+  {
+    "id": "paper_step_1_2015",
+    "track": "step",
+    "title": "STEP 1 (2015)",
+    "paper": "STEP 1",
+    "year": 2015,
+    "pages": 7,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 1 2015.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official STEP 2015 Examiners' Report",
+        "pdf_rel": "step-study-app/data/online_solutions/pmt/2015 Examiners' Report.pdf"
+      },
+      {
+        "label": "Official STEP 2015 Mark Scheme",
+        "pdf_rel": "step-study-app/data/online_solutions/pmt/2015 Mark Scheme.pdf"
+      },
+      {
+        "label": "Official STEP 2015 Solutions",
+        "pdf_rel": "step-study-app/data/online_solutions/pmt/2015 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_1_2015_q01",
+      "step_1_2015_q02",
+      "step_1_2015_q03",
+      "step_1_2015_q04",
+      "step_1_2015_q05",
+      "step_1_2015_q06",
+      "step_1_2015_q07",
+      "step_1_2015_q08",
+      "step_1_2015_q09",
+      "step_1_2015_q10",
+      "step_1_2015_q11",
+      "step_1_2015_q12",
+      "step_1_2015_q13"
+    ]
+  },
+  {
+    "id": "paper_step_1_2016",
+    "track": "step",
+    "title": "STEP 1 (2016)",
+    "paper": "STEP 1",
+    "year": 2016,
+    "pages": 8,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 1 2016.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official STEP 2016 Examiners' Report",
+        "pdf_rel": "step-study-app/data/online_solutions/pmt/2016 Examiners' Report.pdf"
+      },
+      {
+        "label": "Official STEP 2016 Mark Scheme",
+        "pdf_rel": "step-study-app/data/online_solutions/pmt/2016 Mark Scheme.pdf"
+      },
+      {
+        "label": "Official STEP 2016 Solutions",
+        "pdf_rel": "step-study-app/data/online_solutions/pmt/2016 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_1_2016_q01",
+      "step_1_2016_q02",
+      "step_1_2016_q03",
+      "step_1_2016_q04",
+      "step_1_2016_q05",
+      "step_1_2016_q06",
+      "step_1_2016_q07",
+      "step_1_2016_q08",
+      "step_1_2016_q09",
+      "step_1_2016_q10",
+      "step_1_2016_q11",
+      "step_1_2016_q12",
+      "step_1_2016_q13"
+    ]
+  },
+  {
+    "id": "paper_step_1_2017",
+    "track": "step",
+    "title": "STEP 1 (2017)",
+    "paper": "STEP 1",
+    "year": 2017,
+    "pages": 9,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 1 2017.pdf",
+    "aux_pdfs": [
+      {
+        "label": "STEP 2017 Mark Schemes",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2017 Mark Schemes.pdf"
+      },
+      {
+        "label": "STEP 2017 Report",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2017 Report.pdf"
+      },
+      {
+        "label": "STEP 2017 Solutions",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2017 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_1_2017_q01",
+      "step_1_2017_q02",
+      "step_1_2017_q03",
+      "step_1_2017_q04",
+      "step_1_2017_q05",
+      "step_1_2017_q06",
+      "step_1_2017_q07",
+      "step_1_2017_q08",
+      "step_1_2017_q09",
+      "step_1_2017_q10",
+      "step_1_2017_q11",
+      "step_1_2017_q12",
+      "step_1_2017_q13"
+    ]
+  },
+  {
+    "id": "paper_step_1_2018",
+    "track": "step",
+    "title": "STEP 1 (2018)",
+    "paper": "STEP 1",
+    "year": 2018,
+    "pages": 8,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 1 2018.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 1 2018 Mark Scheme.pdf"
+      },
+      {
+        "label": "Official Solutions",
+        "pdf_rel": "step-study-app/data/online_solutions/pmt/2018 STEP 1 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_1_2018_q01",
+      "step_1_2018_q02",
+      "step_1_2018_q03",
+      "step_1_2018_q04",
+      "step_1_2018_q05",
+      "step_1_2018_q06",
+      "step_1_2018_q07",
+      "step_1_2018_q08",
+      "step_1_2018_q09",
+      "step_1_2018_q10",
+      "step_1_2018_q11",
+      "step_1_2018_q12",
+      "step_1_2018_q13"
+    ]
+  },
+  {
+    "id": "paper_step_1_2019",
+    "track": "step",
+    "title": "STEP 1 (2019)",
+    "paper": "STEP 1",
+    "year": 2019,
+    "pages": 7,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 1 2019.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 1 2019 Mark Scheme.pdf"
+      },
+      {
+        "label": "Official Solutions",
+        "pdf_rel": "step-study-app/data/online_solutions/pmt/2019 STEP 1 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_1_2019_q01",
+      "step_1_2019_q02",
+      "step_1_2019_q03",
+      "step_1_2019_q04",
+      "step_1_2019_q05",
+      "step_1_2019_q06",
+      "step_1_2019_q07",
+      "step_1_2019_q08",
+      "step_1_2019_q09",
+      "step_1_2019_q10",
+      "step_1_2019_q11"
+    ]
+  },
+  {
+    "id": "paper_step_2_1987",
+    "track": "step",
+    "title": "STEP 2 (1987)",
+    "paper": "STEP 2",
+    "year": 1987,
+    "pages": 5,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 2 1987.pdf",
+    "aux_pdfs": [],
+    "question_ids": [
+      "step_2_1987_q01",
+      "step_2_1987_q02",
+      "step_2_1987_q03",
+      "step_2_1987_q04",
+      "step_2_1987_q05",
+      "step_2_1987_q06",
+      "step_2_1987_q07",
+      "step_2_1987_q08",
+      "step_2_1987_q09",
+      "step_2_1987_q10",
+      "step_2_1987_q11",
+      "step_2_1987_q12",
+      "step_2_1987_q13",
+      "step_2_1987_q14",
+      "step_2_1987_q15",
+      "step_2_1987_q16"
+    ]
+  },
+  {
+    "id": "paper_step_2_1988",
+    "track": "step",
+    "title": "STEP 2 (1988)",
+    "paper": "STEP 2",
+    "year": 1988,
+    "pages": 6,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 2 1988.pdf",
+    "aux_pdfs": [],
+    "question_ids": [
+      "step_2_1988_q01",
+      "step_2_1988_q02",
+      "step_2_1988_q03",
+      "step_2_1988_q04",
+      "step_2_1988_q05",
+      "step_2_1988_q06",
+      "step_2_1988_q07",
+      "step_2_1988_q08",
+      "step_2_1988_q09",
+      "step_2_1988_q10",
+      "step_2_1988_q11",
+      "step_2_1988_q12",
+      "step_2_1988_q13",
+      "step_2_1988_q14",
+      "step_2_1988_q15",
+      "step_2_1988_q16"
+    ]
+  },
+  {
+    "id": "paper_step_2_1989",
+    "track": "step",
+    "title": "STEP 2 (1989)",
+    "paper": "STEP 2",
+    "year": 1989,
+    "pages": 7,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 2 1989.pdf",
+    "aux_pdfs": [],
+    "question_ids": [
+      "step_2_1989_q01",
+      "step_2_1989_q02",
+      "step_2_1989_q03",
+      "step_2_1989_q04",
+      "step_2_1989_q05",
+      "step_2_1989_q06",
+      "step_2_1989_q07",
+      "step_2_1989_q08",
+      "step_2_1989_q09",
+      "step_2_1989_q10",
+      "step_2_1989_q11",
+      "step_2_1989_q12",
+      "step_2_1989_q13",
+      "step_2_1989_q14",
+      "step_2_1989_q15",
+      "step_2_1989_q16"
+    ]
+  },
+  {
+    "id": "paper_step_2_1990",
+    "track": "step",
+    "title": "STEP 2 (1990)",
+    "paper": "STEP 2",
+    "year": 1990,
+    "pages": 6,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 2 1990.pdf",
+    "aux_pdfs": [],
+    "question_ids": [
+      "step_2_1990_q01",
+      "step_2_1990_q02",
+      "step_2_1990_q03",
+      "step_2_1990_q04",
+      "step_2_1990_q05",
+      "step_2_1990_q06",
+      "step_2_1990_q07",
+      "step_2_1990_q08",
+      "step_2_1990_q09",
+      "step_2_1990_q10",
+      "step_2_1990_q11",
+      "step_2_1990_q12",
+      "step_2_1990_q13",
+      "step_2_1990_q14",
+      "step_2_1990_q15",
+      "step_2_1990_q16"
+    ]
+  },
+  {
+    "id": "paper_step_2_1991",
+    "track": "step",
+    "title": "STEP 2 (1991)",
+    "paper": "STEP 2",
+    "year": 1991,
+    "pages": 7,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 2 1991.pdf",
+    "aux_pdfs": [],
+    "question_ids": [
+      "step_2_1991_q01",
+      "step_2_1991_q02",
+      "step_2_1991_q03",
+      "step_2_1991_q04",
+      "step_2_1991_q05",
+      "step_2_1991_q06",
+      "step_2_1991_q07",
+      "step_2_1991_q08",
+      "step_2_1991_q09",
+      "step_2_1991_q10",
+      "step_2_1991_q11",
+      "step_2_1991_q12",
+      "step_2_1991_q13",
+      "step_2_1991_q14",
+      "step_2_1991_q15",
+      "step_2_1991_q16"
+    ]
+  },
+  {
+    "id": "paper_step_2_1992",
+    "track": "step",
+    "title": "STEP 2 (1992)",
+    "paper": "STEP 2",
+    "year": 1992,
+    "pages": 6,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 2 1992.pdf",
+    "aux_pdfs": [],
+    "question_ids": [
+      "step_2_1992_q01",
+      "step_2_1992_q02",
+      "step_2_1992_q03",
+      "step_2_1992_q04",
+      "step_2_1992_q05",
+      "step_2_1992_q06",
+      "step_2_1992_q07",
+      "step_2_1992_q08",
+      "step_2_1992_q09",
+      "step_2_1992_q10",
+      "step_2_1992_q11",
+      "step_2_1992_q12",
+      "step_2_1992_q13",
+      "step_2_1992_q14",
+      "step_2_1992_q15",
+      "step_2_1992_q16"
+    ]
+  },
+  {
+    "id": "paper_step_2_1993",
+    "track": "step",
+    "title": "STEP 2 (1993)",
+    "paper": "STEP 2",
+    "year": 1993,
+    "pages": 11,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 2 1993.pdf",
+    "aux_pdfs": [],
+    "question_ids": [
+      "step_2_1993_q01",
+      "step_2_1993_q02",
+      "step_2_1993_q03",
+      "step_2_1993_q04",
+      "step_2_1993_q05",
+      "step_2_1993_q06",
+      "step_2_1993_q07",
+      "step_2_1993_q08",
+      "step_2_1993_q09",
+      "step_2_1993_q10",
+      "step_2_1993_q11",
+      "step_2_1993_q12",
+      "step_2_1993_q13",
+      "step_2_1993_q14",
+      "step_2_1993_q15",
+      "step_2_1993_q16"
+    ]
+  },
+  {
+    "id": "paper_step_2_1994",
+    "track": "step",
+    "title": "STEP 2 (1994)",
+    "paper": "STEP 2",
+    "year": 1994,
+    "pages": 5,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 2 1994.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Swinton Worked Solutions (1994)",
+        "pdf_rel": "step-study-app/data/online_solutions/swinton/1994-Step-2.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_2_1994_q01",
+      "step_2_1994_q02",
+      "step_2_1994_q03",
+      "step_2_1994_q04",
+      "step_2_1994_q05",
+      "step_2_1994_q06",
+      "step_2_1994_q07",
+      "step_2_1994_q08",
+      "step_2_1994_q09",
+      "step_2_1994_q10",
+      "step_2_1994_q11",
+      "step_2_1994_q12",
+      "step_2_1994_q13",
+      "step_2_1994_q14"
+    ]
+  },
+  {
+    "id": "paper_step_2_1995",
+    "track": "step",
+    "title": "STEP 2 (1995)",
+    "paper": "STEP 2",
+    "year": 1995,
+    "pages": 6,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 2 1995.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Swinton Worked Solutions (1995)",
+        "pdf_rel": "step-study-app/data/online_solutions/swinton/STEP-II-1995-1.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_2_1995_q01",
+      "step_2_1995_q02",
+      "step_2_1995_q03",
+      "step_2_1995_q04",
+      "step_2_1995_q05",
+      "step_2_1995_q06",
+      "step_2_1995_q07",
+      "step_2_1995_q08",
+      "step_2_1995_q09",
+      "step_2_1995_q10",
+      "step_2_1995_q11",
+      "step_2_1995_q12",
+      "step_2_1995_q13",
+      "step_2_1995_q14"
+    ]
+  },
+  {
+    "id": "paper_step_2_1996",
+    "track": "step",
+    "title": "STEP 2 (1996)",
+    "paper": "STEP 2",
+    "year": 1996,
+    "pages": 6,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 2 1996.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Swinton Worked Solutions (1996)",
+        "pdf_rel": "step-study-app/data/online_solutions/swinton/1996-STEP-2.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_2_1996_q01",
+      "step_2_1996_q02",
+      "step_2_1996_q03",
+      "step_2_1996_q04",
+      "step_2_1996_q05",
+      "step_2_1996_q06",
+      "step_2_1996_q07",
+      "step_2_1996_q08",
+      "step_2_1996_q09",
+      "step_2_1996_q10",
+      "step_2_1996_q11",
+      "step_2_1996_q12",
+      "step_2_1996_q13",
+      "step_2_1996_q14"
+    ]
+  },
+  {
+    "id": "paper_step_2_1997",
+    "track": "step",
+    "title": "STEP 2 (1997)",
+    "paper": "STEP 2",
+    "year": 1997,
+    "pages": 4,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 2 1997.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Swinton Worked Solutions (1997)",
+        "pdf_rel": "step-study-app/data/online_solutions/swinton/1997-STEP-2.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_2_1997_q01",
+      "step_2_1997_q02",
+      "step_2_1997_q03",
+      "step_2_1997_q04",
+      "step_2_1997_q05",
+      "step_2_1997_q06",
+      "step_2_1997_q07",
+      "step_2_1997_q08",
+      "step_2_1997_q09",
+      "step_2_1997_q10",
+      "step_2_1997_q11",
+      "step_2_1997_q12",
+      "step_2_1997_q13",
+      "step_2_1997_q14"
+    ]
+  },
+  {
+    "id": "paper_step_2_1998",
+    "track": "step",
+    "title": "STEP 2 (1998)",
+    "paper": "STEP 2",
+    "year": 1998,
+    "pages": 6,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 2 1998.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Swinton Worked Solutions (1998)",
+        "pdf_rel": "step-study-app/data/online_solutions/swinton/1998-STEP-2.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_2_1998_q01",
+      "step_2_1998_q02",
+      "step_2_1998_q03",
+      "step_2_1998_q04",
+      "step_2_1998_q05",
+      "step_2_1998_q06",
+      "step_2_1998_q07",
+      "step_2_1998_q08",
+      "step_2_1998_q09",
+      "step_2_1998_q10",
+      "step_2_1998_q11",
+      "step_2_1998_q12",
+      "step_2_1998_q13",
+      "step_2_1998_q14"
+    ]
+  },
+  {
+    "id": "paper_step_2_1999",
+    "track": "step",
+    "title": "STEP 2 (1999)",
+    "paper": "STEP 2",
+    "year": 1999,
+    "pages": 6,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 2 1999.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Swinton Worked Solutions (1999)",
+        "pdf_rel": "step-study-app/data/online_solutions/swinton/1999-STEP-2.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_2_1999_q01",
+      "step_2_1999_q02",
+      "step_2_1999_q03",
+      "step_2_1999_q04",
+      "step_2_1999_q05",
+      "step_2_1999_q06",
+      "step_2_1999_q07",
+      "step_2_1999_q08",
+      "step_2_1999_q09",
+      "step_2_1999_q10",
+      "step_2_1999_q11",
+      "step_2_1999_q12",
+      "step_2_1999_q13",
+      "step_2_1999_q14"
+    ]
+  },
+  {
+    "id": "paper_step_2_2000",
+    "track": "step",
+    "title": "STEP 2 (2000)",
+    "paper": "STEP 2",
+    "year": 2000,
+    "pages": 6,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 2 2000.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Swinton Worked Solutions (2000)",
+        "pdf_rel": "step-study-app/data/online_solutions/swinton/2000-STEP-II.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_2_2000_q01",
+      "step_2_2000_q02",
+      "step_2_2000_q03",
+      "step_2_2000_q04",
+      "step_2_2000_q05",
+      "step_2_2000_q06",
+      "step_2_2000_q07",
+      "step_2_2000_q09",
+      "step_2_2000_q10",
+      "step_2_2000_q11",
+      "step_2_2000_q12",
+      "step_2_2000_q13",
+      "step_2_2000_q14",
+      "step_2_2000_q08"
+    ]
+  },
+  {
+    "id": "paper_step_2_2001",
+    "track": "step",
+    "title": "STEP 2 (2001)",
+    "paper": "STEP 2",
+    "year": 2001,
+    "pages": 6,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 2 2001.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Swinton Worked Solutions (2001)",
+        "pdf_rel": "step-study-app/data/online_solutions/swinton/2001-STEP-II.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_2_2001_q01",
+      "step_2_2001_q02",
+      "step_2_2001_q03",
+      "step_2_2001_q04",
+      "step_2_2001_q05",
+      "step_2_2001_q06",
+      "step_2_2001_q07",
+      "step_2_2001_q08",
+      "step_2_2001_q09",
+      "step_2_2001_q10",
+      "step_2_2001_q11",
+      "step_2_2001_q12",
+      "step_2_2001_q13",
+      "step_2_2001_q14"
+    ]
+  },
+  {
+    "id": "paper_step_2_2002",
+    "track": "step",
+    "title": "STEP 2 (2002)",
+    "paper": "STEP 2",
+    "year": 2002,
+    "pages": 6,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 2 2002.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Swinton Worked Solutions (2002)",
+        "pdf_rel": "step-study-app/data/online_solutions/swinton/2002-STEP-II.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_2_2002_q01",
+      "step_2_2002_q02",
+      "step_2_2002_q03",
+      "step_2_2002_q04",
+      "step_2_2002_q05",
+      "step_2_2002_q06",
+      "step_2_2002_q07",
+      "step_2_2002_q08",
+      "step_2_2002_q09",
+      "step_2_2002_q10",
+      "step_2_2002_q11",
+      "step_2_2002_q12",
+      "step_2_2002_q13",
+      "step_2_2002_q14"
+    ]
+  },
+  {
+    "id": "paper_step_2_2003",
+    "track": "step",
+    "title": "STEP 2 (2003)",
+    "paper": "STEP 2",
+    "year": 2003,
+    "pages": 5,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 2 2003.pdf",
+    "aux_pdfs": [],
+    "question_ids": [
+      "step_2_2003_q01",
+      "step_2_2003_q02",
+      "step_2_2003_q03",
+      "step_2_2003_q04",
+      "step_2_2003_q05",
+      "step_2_2003_q06",
+      "step_2_2003_q07",
+      "step_2_2003_q08",
+      "step_2_2003_q09",
+      "step_2_2003_q10",
+      "step_2_2003_q11",
+      "step_2_2003_q12",
+      "step_2_2003_q13",
+      "step_2_2003_q14"
+    ]
+  },
+  {
+    "id": "paper_step_2_2004",
+    "track": "step",
+    "title": "STEP 2 (2004)",
+    "paper": "STEP 2",
+    "year": 2004,
+    "pages": 8,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 2 2004.pdf",
+    "aux_pdfs": [
+      {
+        "label": "STEP 2004 Solutions",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2004 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_2_2004_q01",
+      "step_2_2004_q02",
+      "step_2_2004_q03",
+      "step_2_2004_q04",
+      "step_2_2004_q05",
+      "step_2_2004_q06",
+      "step_2_2004_q07",
+      "step_2_2004_q08",
+      "step_2_2004_q09",
+      "step_2_2004_q10",
+      "step_2_2004_q11",
+      "step_2_2004_q12",
+      "step_2_2004_q13",
+      "step_2_2004_q14"
+    ]
+  },
+  {
+    "id": "paper_step_2_2005",
+    "track": "step",
+    "title": "STEP 2 (2005)",
+    "paper": "STEP 2",
+    "year": 2005,
+    "pages": 7,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 2 2005.pdf",
+    "aux_pdfs": [
+      {
+        "label": "STEP 2005 Solutions",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2005 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_2_2005_q01",
+      "step_2_2005_q02",
+      "step_2_2005_q03",
+      "step_2_2005_q04",
+      "step_2_2005_q05",
+      "step_2_2005_q06",
+      "step_2_2005_q07",
+      "step_2_2005_q08",
+      "step_2_2005_q09",
+      "step_2_2005_q10",
+      "step_2_2005_q11",
+      "step_2_2005_q12",
+      "step_2_2005_q13",
+      "step_2_2005_q14"
+    ]
+  },
+  {
+    "id": "paper_step_2_2006",
+    "track": "step",
+    "title": "STEP 2 (2006)",
+    "paper": "STEP 2",
+    "year": 2006,
+    "pages": 8,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 2 2006.pdf",
+    "aux_pdfs": [
+      {
+        "label": "STEP 2006 Solutions",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2006 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_2_2006_q01",
+      "step_2_2006_q02",
+      "step_2_2006_q03",
+      "step_2_2006_q04",
+      "step_2_2006_q05",
+      "step_2_2006_q06",
+      "step_2_2006_q07",
+      "step_2_2006_q08",
+      "step_2_2006_q09",
+      "step_2_2006_q10",
+      "step_2_2006_q11",
+      "step_2_2006_q12",
+      "step_2_2006_q13",
+      "step_2_2006_q14"
+    ]
+  },
+  {
+    "id": "paper_step_2_2007",
+    "track": "step",
+    "title": "STEP 2 (2007)",
+    "paper": "STEP 2",
+    "year": 2007,
+    "pages": 7,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 2 2007.pdf",
+    "aux_pdfs": [
+      {
+        "label": "STEP 2007 Report",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2007 Report.pdf"
+      },
+      {
+        "label": "STEP 2007 Solutions",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2007 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_2_2007_q01",
+      "step_2_2007_q02",
+      "step_2_2007_q03",
+      "step_2_2007_q04",
+      "step_2_2007_q05",
+      "step_2_2007_q06",
+      "step_2_2007_q07",
+      "step_2_2007_q08",
+      "step_2_2007_q09",
+      "step_2_2007_q10",
+      "step_2_2007_q11",
+      "step_2_2007_q12",
+      "step_2_2007_q13",
+      "step_2_2007_q14"
+    ]
+  },
+  {
+    "id": "paper_step_2_2008",
+    "track": "step",
+    "title": "STEP 2 (2008)",
+    "paper": "STEP 2",
+    "year": 2008,
+    "pages": 7,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 2 2008.pdf",
+    "aux_pdfs": [
+      {
+        "label": "STEP 2008 Report",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2008 Report.pdf"
+      },
+      {
+        "label": "STEP 2008 Solutions",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2008 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_2_2008_q01",
+      "step_2_2008_q02",
+      "step_2_2008_q03",
+      "step_2_2008_q04",
+      "step_2_2008_q05",
+      "step_2_2008_q06",
+      "step_2_2008_q07",
+      "step_2_2008_q08",
+      "step_2_2008_q09",
+      "step_2_2008_q10",
+      "step_2_2008_q11",
+      "step_2_2008_q12",
+      "step_2_2008_q13"
+    ]
+  },
+  {
+    "id": "paper_step_2_2009",
+    "track": "step",
+    "title": "STEP 2 (2009)",
+    "paper": "STEP 2",
+    "year": 2009,
+    "pages": 7,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 2 2009.pdf",
+    "aux_pdfs": [
+      {
+        "label": "STEP 2009 Report",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2009 Report.pdf"
+      },
+      {
+        "label": "STEP 2009 Solutions",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2009 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_2_2009_q01",
+      "step_2_2009_q02",
+      "step_2_2009_q03",
+      "step_2_2009_q04",
+      "step_2_2009_q05",
+      "step_2_2009_q06",
+      "step_2_2009_q07",
+      "step_2_2009_q08",
+      "step_2_2009_q09",
+      "step_2_2009_q10",
+      "step_2_2009_q11",
+      "step_2_2009_q12",
+      "step_2_2009_q13"
+    ]
+  },
+  {
+    "id": "paper_step_2_2010",
+    "track": "step",
+    "title": "STEP 2 (2010)",
+    "paper": "STEP 2",
+    "year": 2010,
+    "pages": 6,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 2 2010.pdf",
+    "aux_pdfs": [
+      {
+        "label": "STEP 2010 Report",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2010 Report.pdf"
+      },
+      {
+        "label": "STEP 2010 Solutions",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2010 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_2_2010_q01",
+      "step_2_2010_q02",
+      "step_2_2010_q03",
+      "step_2_2010_q04",
+      "step_2_2010_q05",
+      "step_2_2010_q06",
+      "step_2_2010_q07",
+      "step_2_2010_q08",
+      "step_2_2010_q09",
+      "step_2_2010_q10",
+      "step_2_2010_q11",
+      "step_2_2010_q12",
+      "step_2_2010_q13"
+    ]
+  },
+  {
+    "id": "paper_step_2_2011",
+    "track": "step",
+    "title": "STEP 2 (2011)",
+    "paper": "STEP 2",
+    "year": 2011,
+    "pages": 10,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 2 2011.pdf",
+    "aux_pdfs": [
+      {
+        "label": "STEP 2011 Report",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2011 Report.pdf"
+      },
+      {
+        "label": "STEP 2011 Solutions",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2011 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_2_2011_q01",
+      "step_2_2011_q02",
+      "step_2_2011_q03",
+      "step_2_2011_q04",
+      "step_2_2011_q05",
+      "step_2_2011_q06",
+      "step_2_2011_q07",
+      "step_2_2011_q08",
+      "step_2_2011_q09",
+      "step_2_2011_q10",
+      "step_2_2011_q11",
+      "step_2_2011_q12",
+      "step_2_2011_q13"
+    ]
+  },
+  {
+    "id": "paper_step_2_2012",
+    "track": "step",
+    "title": "STEP 2 (2012)",
+    "paper": "STEP 2",
+    "year": 2012,
+    "pages": 8,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 2 2012.pdf",
+    "aux_pdfs": [
+      {
+        "label": "STEP 2012 Report",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2012 Report.pdf"
+      },
+      {
+        "label": "STEP 2012 Solutions",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2012 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_2_2012_q01",
+      "step_2_2012_q02",
+      "step_2_2012_q03",
+      "step_2_2012_q04",
+      "step_2_2012_q05",
+      "step_2_2012_q06",
+      "step_2_2012_q07",
+      "step_2_2012_q08",
+      "step_2_2012_q09",
+      "step_2_2012_q10",
+      "step_2_2012_q11",
+      "step_2_2012_q12",
+      "step_2_2012_q13"
+    ]
+  },
+  {
+    "id": "paper_step_2_2013",
+    "track": "step",
+    "title": "STEP 2 (2013)",
+    "paper": "STEP 2",
+    "year": 2013,
+    "pages": 8,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 2 2013.pdf",
+    "aux_pdfs": [
+      {
+        "label": "STEP 2013 Report",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2013 Report.pdf"
+      },
+      {
+        "label": "STEP 2013 Solutions",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2013 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_2_2013_q01",
+      "step_2_2013_q02",
+      "step_2_2013_q03",
+      "step_2_2013_q04",
+      "step_2_2013_q05",
+      "step_2_2013_q06",
+      "step_2_2013_q07",
+      "step_2_2013_q08",
+      "step_2_2013_q09",
+      "step_2_2013_q10",
+      "step_2_2013_q11",
+      "step_2_2013_q12",
+      "step_2_2013_q13"
+    ]
+  },
+  {
+    "id": "paper_step_2_2014",
+    "track": "step",
+    "title": "STEP 2 (2014)",
+    "paper": "STEP 2",
+    "year": 2014,
+    "pages": 9,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 2 2014.pdf",
+    "aux_pdfs": [
+      {
+        "label": "STEP 2014 Report",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2014 Report.pdf"
+      },
+      {
+        "label": "STEP 2014 Solutions",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2014 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_2_2014_q01",
+      "step_2_2014_q02",
+      "step_2_2014_q03",
+      "step_2_2014_q04",
+      "step_2_2014_q05",
+      "step_2_2014_q06",
+      "step_2_2014_q07",
+      "step_2_2014_q08",
+      "step_2_2014_q09",
+      "step_2_2014_q10",
+      "step_2_2014_q11",
+      "step_2_2014_q12",
+      "step_2_2014_q13"
+    ]
+  },
+  {
+    "id": "paper_step_2_2015",
+    "track": "step",
+    "title": "STEP 2 (2015)",
+    "paper": "STEP 2",
+    "year": 2015,
+    "pages": 8,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 2 2015.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official STEP 2015 Examiners' Report",
+        "pdf_rel": "step-study-app/data/online_solutions/pmt/2015 Examiners' Report.pdf"
+      },
+      {
+        "label": "Official STEP 2015 Mark Scheme",
+        "pdf_rel": "step-study-app/data/online_solutions/pmt/2015 Mark Scheme.pdf"
+      },
+      {
+        "label": "Official STEP 2015 Solutions",
+        "pdf_rel": "step-study-app/data/online_solutions/pmt/2015 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_2_2015_q01",
+      "step_2_2015_q02",
+      "step_2_2015_q03",
+      "step_2_2015_q04",
+      "step_2_2015_q05",
+      "step_2_2015_q06",
+      "step_2_2015_q07",
+      "step_2_2015_q08",
+      "step_2_2015_q09",
+      "step_2_2015_q10",
+      "step_2_2015_q11",
+      "step_2_2015_q12",
+      "step_2_2015_q13"
+    ]
+  },
+  {
+    "id": "paper_step_2_2016",
+    "track": "step",
+    "title": "STEP 2 (2016)",
+    "paper": "STEP 2",
+    "year": 2016,
+    "pages": 8,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 2 2016.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official STEP 2016 Examiners' Report",
+        "pdf_rel": "step-study-app/data/online_solutions/pmt/2016 Examiners' Report.pdf"
+      },
+      {
+        "label": "Official STEP 2016 Mark Scheme",
+        "pdf_rel": "step-study-app/data/online_solutions/pmt/2016 Mark Scheme.pdf"
+      },
+      {
+        "label": "Official STEP 2016 Solutions",
+        "pdf_rel": "step-study-app/data/online_solutions/pmt/2016 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_2_2016_q01",
+      "step_2_2016_q02",
+      "step_2_2016_q03",
+      "step_2_2016_q04",
+      "step_2_2016_q05",
+      "step_2_2016_q06",
+      "step_2_2016_q07",
+      "step_2_2016_q08",
+      "step_2_2016_q09",
+      "step_2_2016_q10",
+      "step_2_2016_q11",
+      "step_2_2016_q12",
+      "step_2_2016_q13"
+    ]
+  },
+  {
+    "id": "paper_step_2_2017",
+    "track": "step",
+    "title": "STEP 2 (2017)",
+    "paper": "STEP 2",
+    "year": 2017,
+    "pages": 8,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 2 2017.pdf",
+    "aux_pdfs": [
+      {
+        "label": "STEP 2017 Mark Schemes",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2017 Mark Schemes.pdf"
+      },
+      {
+        "label": "STEP 2017 Report",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2017 Report.pdf"
+      },
+      {
+        "label": "STEP 2017 Solutions",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2017 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_2_2017_q01",
+      "step_2_2017_q02",
+      "step_2_2017_q03",
+      "step_2_2017_q04",
+      "step_2_2017_q05",
+      "step_2_2017_q06",
+      "step_2_2017_q07",
+      "step_2_2017_q08",
+      "step_2_2017_q09",
+      "step_2_2017_q10",
+      "step_2_2017_q11",
+      "step_2_2017_q12",
+      "step_2_2017_q13"
+    ]
+  },
+  {
+    "id": "paper_step_2_2018",
+    "track": "step",
+    "title": "STEP 2 (2018)",
+    "paper": "STEP 2",
+    "year": 2018,
+    "pages": 8,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 2 2018.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2 2018 Mark Scheme.pdf"
+      },
+      {
+        "label": "Official Solutions",
+        "pdf_rel": "step-study-app/data/online_solutions/pmt/2018 STEP 2 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_2_2018_q01",
+      "step_2_2018_q02",
+      "step_2_2018_q03",
+      "step_2_2018_q04",
+      "step_2_2018_q05",
+      "step_2_2018_q06",
+      "step_2_2018_q07",
+      "step_2_2018_q08",
+      "step_2_2018_q09",
+      "step_2_2018_q10",
+      "step_2_2018_q11",
+      "step_2_2018_q12",
+      "step_2_2018_q13"
+    ]
+  },
+  {
+    "id": "paper_step_2_2019",
+    "track": "step",
+    "title": "STEP 2 (2019)",
+    "paper": "STEP 2",
+    "year": 2019,
+    "pages": 10,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 2 2019.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2 2019 Mark Scheme.pdf"
+      },
+      {
+        "label": "Official Solutions",
+        "pdf_rel": "step-study-app/data/online_solutions/pmt/2019 STEP 2 Solutions.pdf"
+      },
+      {
+        "label": "Cambridge SSP Worked Paper (2019)",
+        "pdf_rel": "step-study-app/data/online_solutions/cambridge_ssp/STEP2_2019_Mock.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_2_2019_q01",
+      "step_2_2019_q02",
+      "step_2_2019_q03",
+      "step_2_2019_q04",
+      "step_2_2019_q05",
+      "step_2_2019_q06",
+      "step_2_2019_q07",
+      "step_2_2019_q08",
+      "step_2_2019_q09",
+      "step_2_2019_q10",
+      "step_2_2019_q11",
+      "step_2_2019_q12"
+    ]
+  },
+  {
+    "id": "paper_step_2_2020",
+    "track": "step",
+    "title": "STEP 2 (2020)",
+    "paper": "STEP 2",
+    "year": 2020,
+    "pages": 12,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 2 2020.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2 2020 Mark Scheme.pdf"
+      },
+      {
+        "label": "Official Report",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2 2020 Report.pdf"
+      },
+      {
+        "label": "Official Solutions",
+        "pdf_rel": "step-study-app/data/online_solutions/pmt/2020 STEP 2 Solutions.pdf"
+      },
+      {
+        "label": "Cambridge SSP Worked Paper (2020)",
+        "pdf_rel": "step-study-app/data/online_solutions/cambridge_ssp/STEP_2_2020_Mock.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_2_2020_q01",
+      "step_2_2020_q02",
+      "step_2_2020_q03",
+      "step_2_2020_q04",
+      "step_2_2020_q05",
+      "step_2_2020_q06",
+      "step_2_2020_q07",
+      "step_2_2020_q08",
+      "step_2_2020_q09",
+      "step_2_2020_q10",
+      "step_2_2020_q11",
+      "step_2_2020_q12"
+    ]
+  },
+  {
+    "id": "paper_step_2_2021",
+    "track": "step",
+    "title": "STEP 2 (2021)",
+    "paper": "STEP 2",
+    "year": 2021,
+    "pages": 17,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 2 2021.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2 2021 Mark Scheme.pdf"
+      },
+      {
+        "label": "Official Solutions",
+        "pdf_rel": "step-study-app/data/online_solutions/pmt/2021 STEP 2 Solutions.pdf"
+      },
+      {
+        "label": "Cambridge SSP Worked Paper (2021)",
+        "pdf_rel": "step-study-app/data/online_solutions/cambridge_ssp/STEP_2_2021_Mock_0.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_2_2021_q01",
+      "step_2_2021_q02",
+      "step_2_2021_q03",
+      "step_2_2021_q04",
+      "step_2_2021_q05",
+      "step_2_2021_q06",
+      "step_2_2021_q07",
+      "step_2_2021_q08",
+      "step_2_2021_q09",
+      "step_2_2021_q10",
+      "step_2_2021_q11",
+      "step_2_2021_q12"
+    ]
+  },
+  {
+    "id": "paper_step_2_2022",
+    "track": "step",
+    "title": "STEP 2 (2022)",
+    "paper": "STEP 2",
+    "year": 2022,
+    "pages": 16,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 2 2022.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2 2022 Mark Scheme.pdf"
+      },
+      {
+        "label": "Cambridge SSP Worked Paper (2022)",
+        "pdf_rel": "step-study-app/data/online_solutions/cambridge_ssp/2022STEP2Mock_0.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_2_2022_q01",
+      "step_2_2022_q02",
+      "step_2_2022_q03",
+      "step_2_2022_q04",
+      "step_2_2022_q05",
+      "step_2_2022_q06",
+      "step_2_2022_q07",
+      "step_2_2022_q08",
+      "step_2_2022_q09",
+      "step_2_2022_q10",
+      "step_2_2022_q11",
+      "step_2_2022_q12"
+    ]
+  },
+  {
+    "id": "paper_step_2_2023",
+    "track": "step",
+    "title": "STEP 2 (2023)",
+    "paper": "STEP 2",
+    "year": 2023,
+    "pages": 16,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 2 2023.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2 2023 Mark Scheme.pdf"
+      },
+      {
+        "label": "Cambridge SSP Worked Paper (2023)",
+        "pdf_rel": "step-study-app/data/online_solutions/cambridge_ssp/2023STEP2Mock.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_2_2023_q01",
+      "step_2_2023_q02",
+      "step_2_2023_q03",
+      "step_2_2023_q04",
+      "step_2_2023_q05",
+      "step_2_2023_q06",
+      "step_2_2023_q07",
+      "step_2_2023_q08",
+      "step_2_2023_q09",
+      "step_2_2023_q10",
+      "step_2_2023_q11",
+      "step_2_2023_q12"
+    ]
+  },
+  {
+    "id": "paper_step_2_2024",
+    "track": "step",
+    "title": "STEP 2 (2024)",
+    "paper": "STEP 2",
+    "year": 2024,
+    "pages": 16,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 2 2024.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2 2024 Mark Scheme.pdf"
+      },
+      {
+        "label": "Cambridge SSP Worked Paper (2024)",
+        "pdf_rel": "step-study-app/data/online_solutions/cambridge_ssp/STEP2_2024_Mock.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_2_2024_q01",
+      "step_2_2024_q02",
+      "step_2_2024_q03",
+      "step_2_2024_q04",
+      "step_2_2024_q05",
+      "step_2_2024_q06",
+      "step_2_2024_q07",
+      "step_2_2024_q08",
+      "step_2_2024_q09",
+      "step_2_2024_q10",
+      "step_2_2024_q11",
+      "step_2_2024_q12"
+    ]
+  },
+  {
+    "id": "paper_step_2_2025",
+    "track": "step",
+    "title": "STEP 2 (2025)",
+    "paper": "STEP 2",
+    "year": 2025,
+    "pages": 16,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 2 2025.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2 2025 Mark Scheme.pdf"
+      },
+      {
+        "label": "Official Report",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2 2025 Report.pdf"
+      },
+      {
+        "label": "Worked Solutions PDF",
+        "pdf_rel": "STEP_Worked_Solutions_2001_2026/2025/STEP_2_2025_Worked_Solutions.pdf"
+      },
+      {
+        "label": "Cambridge SSP Worked Paper (2025)",
+        "pdf_rel": "step-study-app/data/online_solutions/cambridge_ssp/STEP2_2025_Mock_0.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_2_2025_q01",
+      "step_2_2025_q02",
+      "step_2_2025_q03",
+      "step_2_2025_q04",
+      "step_2_2025_q05",
+      "step_2_2025_q06",
+      "step_2_2025_q07",
+      "step_2_2025_q08",
+      "step_2_2025_q09",
+      "step_2_2025_q10",
+      "step_2_2025_q11",
+      "step_2_2025_q12"
+    ]
+  },
+  {
+    "id": "paper_step_2_2026",
+    "track": "step",
+    "title": "STEP 2 (2026)",
+    "paper": "STEP 2",
+    "year": 2026,
+    "pages": 10,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 2 2026.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official UMS",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2 2026 UMS.pdf"
+      },
+      {
+        "label": "Worked Solutions PDF",
+        "pdf_rel": "STEP_Worked_Solutions_2001_2026/2026/STEP_2_2026_Worked_Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_2_2026_q01",
+      "step_2_2026_q02",
+      "step_2_2026_q03",
+      "step_2_2026_q04",
+      "step_2_2026_q05",
+      "step_2_2026_q06",
+      "step_2_2026_q07",
+      "step_2_2026_q08",
+      "step_2_2026_q09",
+      "step_2_2026_q10",
+      "step_2_2026_q11",
+      "step_2_2026_q12"
+    ]
+  },
+  {
+    "id": "paper_step_3_1987",
+    "track": "step",
+    "title": "STEP 3 (1987)",
+    "paper": "STEP 3",
+    "year": 1987,
+    "pages": 6,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 3 1987.pdf",
+    "aux_pdfs": [],
+    "question_ids": [
+      "step_3_1987_q01",
+      "step_3_1987_q02",
+      "step_3_1987_q03",
+      "step_3_1987_q04",
+      "step_3_1987_q05",
+      "step_3_1987_q06",
+      "step_3_1987_q07",
+      "step_3_1987_q08",
+      "step_3_1987_q09",
+      "step_3_1987_q10",
+      "step_3_1987_q11",
+      "step_3_1987_q12",
+      "step_3_1987_q13",
+      "step_3_1987_q14",
+      "step_3_1987_q15",
+      "step_3_1987_q16"
+    ]
+  },
+  {
+    "id": "paper_step_3_1988",
+    "track": "step",
+    "title": "STEP 3 (1988)",
+    "paper": "STEP 3",
+    "year": 1988,
+    "pages": 6,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 3 1988.pdf",
+    "aux_pdfs": [],
+    "question_ids": [
+      "step_3_1988_q01",
+      "step_3_1988_q02",
+      "step_3_1988_q03",
+      "step_3_1988_q04",
+      "step_3_1988_q05",
+      "step_3_1988_q06",
+      "step_3_1988_q07",
+      "step_3_1988_q08",
+      "step_3_1988_q09",
+      "step_3_1988_q10",
+      "step_3_1988_q11",
+      "step_3_1988_q12",
+      "step_3_1988_q13",
+      "step_3_1988_q14",
+      "step_3_1988_q15",
+      "step_3_1988_q16"
+    ]
+  },
+  {
+    "id": "paper_step_3_1989",
+    "track": "step",
+    "title": "STEP 3 (1989)",
+    "paper": "STEP 3",
+    "year": 1989,
+    "pages": 7,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 3 1989.pdf",
+    "aux_pdfs": [],
+    "question_ids": [
+      "step_3_1989_q01",
+      "step_3_1989_q02",
+      "step_3_1989_q03",
+      "step_3_1989_q04",
+      "step_3_1989_q05",
+      "step_3_1989_q06",
+      "step_3_1989_q07",
+      "step_3_1989_q08",
+      "step_3_1989_q09",
+      "step_3_1989_q10",
+      "step_3_1989_q11",
+      "step_3_1989_q12",
+      "step_3_1989_q13",
+      "step_3_1989_q14",
+      "step_3_1989_q15",
+      "step_3_1989_q16"
+    ]
+  },
+  {
+    "id": "paper_step_3_1990",
+    "track": "step",
+    "title": "STEP 3 (1990)",
+    "paper": "STEP 3",
+    "year": 1990,
+    "pages": 6,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 3 1990.pdf",
+    "aux_pdfs": [],
+    "question_ids": [
+      "step_3_1990_q01",
+      "step_3_1990_q02",
+      "step_3_1990_q03",
+      "step_3_1990_q04",
+      "step_3_1990_q05",
+      "step_3_1990_q06",
+      "step_3_1990_q07",
+      "step_3_1990_q08",
+      "step_3_1990_q09",
+      "step_3_1990_q10",
+      "step_3_1990_q11",
+      "step_3_1990_q12",
+      "step_3_1990_q13",
+      "step_3_1990_q14",
+      "step_3_1990_q15",
+      "step_3_1990_q16"
+    ]
+  },
+  {
+    "id": "paper_step_3_1991",
+    "track": "step",
+    "title": "STEP 3 (1991)",
+    "paper": "STEP 3",
+    "year": 1991,
+    "pages": 7,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 3 1991.pdf",
+    "aux_pdfs": [],
+    "question_ids": [
+      "step_3_1991_q01",
+      "step_3_1991_q02",
+      "step_3_1991_q03",
+      "step_3_1991_q04",
+      "step_3_1991_q05",
+      "step_3_1991_q06",
+      "step_3_1991_q07",
+      "step_3_1991_q08",
+      "step_3_1991_q09",
+      "step_3_1991_q10",
+      "step_3_1991_q11",
+      "step_3_1991_q12",
+      "step_3_1991_q13",
+      "step_3_1991_q14",
+      "step_3_1991_q15",
+      "step_3_1991_q16"
+    ]
+  },
+  {
+    "id": "paper_step_3_1992",
+    "track": "step",
+    "title": "STEP 3 (1992)",
+    "paper": "STEP 3",
+    "year": 1992,
+    "pages": 7,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 3 1992.pdf",
+    "aux_pdfs": [],
+    "question_ids": [
+      "step_3_1992_q01",
+      "step_3_1992_q02",
+      "step_3_1992_q03",
+      "step_3_1992_q04",
+      "step_3_1992_q05",
+      "step_3_1992_q06",
+      "step_3_1992_q07",
+      "step_3_1992_q08",
+      "step_3_1992_q09",
+      "step_3_1992_q10",
+      "step_3_1992_q11",
+      "step_3_1992_q12",
+      "step_3_1992_q13",
+      "step_3_1992_q14",
+      "step_3_1992_q15",
+      "step_3_1992_q16"
+    ]
+  },
+  {
+    "id": "paper_step_3_1993",
+    "track": "step",
+    "title": "STEP 3 (1993)",
+    "paper": "STEP 3",
+    "year": 1993,
+    "pages": 8,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 3 1993.pdf",
+    "aux_pdfs": [],
+    "question_ids": [
+      "step_3_1993_q01",
+      "step_3_1993_q02",
+      "step_3_1993_q03",
+      "step_3_1993_q04",
+      "step_3_1993_q05",
+      "step_3_1993_q06",
+      "step_3_1993_q07",
+      "step_3_1993_q08",
+      "step_3_1993_q09",
+      "step_3_1993_q10",
+      "step_3_1993_q11",
+      "step_3_1993_q12",
+      "step_3_1993_q13",
+      "step_3_1993_q14",
+      "step_3_1993_q15",
+      "step_3_1993_q16"
+    ]
+  },
+  {
+    "id": "paper_step_3_1994",
+    "track": "step",
+    "title": "STEP 3 (1994)",
+    "paper": "STEP 3",
+    "year": 1994,
+    "pages": 7,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 3 1994.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Swinton Worked Solutions (1994)",
+        "pdf_rel": "step-study-app/data/online_solutions/swinton/1994-Step-3.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_3_1994_q01",
+      "step_3_1994_q02",
+      "step_3_1994_q03",
+      "step_3_1994_q04",
+      "step_3_1994_q05",
+      "step_3_1994_q06",
+      "step_3_1994_q07",
+      "step_3_1994_q08",
+      "step_3_1994_q09",
+      "step_3_1994_q10",
+      "step_3_1994_q11",
+      "step_3_1994_q12",
+      "step_3_1994_q13",
+      "step_3_1994_q14"
+    ]
+  },
+  {
+    "id": "paper_step_3_1995",
+    "track": "step",
+    "title": "STEP 3 (1995)",
+    "paper": "STEP 3",
+    "year": 1995,
+    "pages": 7,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 3 1995.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Swinton Worked Solutions (1995)",
+        "pdf_rel": "step-study-app/data/online_solutions/swinton/STEP-III-1995.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_3_1995_q01",
+      "step_3_1995_q02",
+      "step_3_1995_q03",
+      "step_3_1995_q04",
+      "step_3_1995_q05",
+      "step_3_1995_q06",
+      "step_3_1995_q07",
+      "step_3_1995_q08",
+      "step_3_1995_q09",
+      "step_3_1995_q10",
+      "step_3_1995_q11",
+      "step_3_1995_q12",
+      "step_3_1995_q13",
+      "step_3_1995_q14"
+    ]
+  },
+  {
+    "id": "paper_step_3_1996",
+    "track": "step",
+    "title": "STEP 3 (1996)",
+    "paper": "STEP 3",
+    "year": 1996,
+    "pages": 8,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 3 1996.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Swinton Worked Solutions (1996)",
+        "pdf_rel": "step-study-app/data/online_solutions/swinton/1996-STEP-3.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_3_1996_q01",
+      "step_3_1996_q02",
+      "step_3_1996_q03",
+      "step_3_1996_q04",
+      "step_3_1996_q05",
+      "step_3_1996_q06",
+      "step_3_1996_q07",
+      "step_3_1996_q08",
+      "step_3_1996_q09",
+      "step_3_1996_q10",
+      "step_3_1996_q11",
+      "step_3_1996_q12",
+      "step_3_1996_q13",
+      "step_3_1996_q14"
+    ]
+  },
+  {
+    "id": "paper_step_3_1997",
+    "track": "step",
+    "title": "STEP 3 (1997)",
+    "paper": "STEP 3",
+    "year": 1997,
+    "pages": 5,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 3 1997.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Swinton Worked Solutions (1997)",
+        "pdf_rel": "step-study-app/data/online_solutions/swinton/1997-STEP-3.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_3_1997_q01",
+      "step_3_1997_q02",
+      "step_3_1997_q03",
+      "step_3_1997_q04",
+      "step_3_1997_q05",
+      "step_3_1997_q06",
+      "step_3_1997_q07",
+      "step_3_1997_q08",
+      "step_3_1997_q09",
+      "step_3_1997_q10",
+      "step_3_1997_q11",
+      "step_3_1997_q12",
+      "step_3_1997_q13",
+      "step_3_1997_q14"
+    ]
+  },
+  {
+    "id": "paper_step_3_1998",
+    "track": "step",
+    "title": "STEP 3 (1998)",
+    "paper": "STEP 3",
+    "year": 1998,
+    "pages": 6,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 3 1998.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Swinton Worked Solutions (1998)",
+        "pdf_rel": "step-study-app/data/online_solutions/swinton/1998-STEP-3.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_3_1998_q01",
+      "step_3_1998_q02",
+      "step_3_1998_q03",
+      "step_3_1998_q04",
+      "step_3_1998_q05",
+      "step_3_1998_q06",
+      "step_3_1998_q07",
+      "step_3_1998_q08",
+      "step_3_1998_q09",
+      "step_3_1998_q10",
+      "step_3_1998_q11",
+      "step_3_1998_q12",
+      "step_3_1998_q13",
+      "step_3_1998_q14"
+    ]
+  },
+  {
+    "id": "paper_step_3_1999",
+    "track": "step",
+    "title": "STEP 3 (1999)",
+    "paper": "STEP 3",
+    "year": 1999,
+    "pages": 6,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 3 1999.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Swinton Worked Solutions (1999)",
+        "pdf_rel": "step-study-app/data/online_solutions/swinton/1999-STEP-3.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_3_1999_q01",
+      "step_3_1999_q02",
+      "step_3_1999_q03",
+      "step_3_1999_q04",
+      "step_3_1999_q05",
+      "step_3_1999_q06",
+      "step_3_1999_q07",
+      "step_3_1999_q08",
+      "step_3_1999_q09",
+      "step_3_1999_q10",
+      "step_3_1999_q11",
+      "step_3_1999_q12",
+      "step_3_1999_q13",
+      "step_3_1999_q14"
+    ]
+  },
+  {
+    "id": "paper_step_3_2000",
+    "track": "step",
+    "title": "STEP 3 (2000)",
+    "paper": "STEP 3",
+    "year": 2000,
+    "pages": 6,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 3 2000.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Swinton Worked Solutions (2000)",
+        "pdf_rel": "step-study-app/data/online_solutions/swinton/2000-STEP-III.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_3_2000_q01",
+      "step_3_2000_q02",
+      "step_3_2000_q03",
+      "step_3_2000_q04",
+      "step_3_2000_q05",
+      "step_3_2000_q06",
+      "step_3_2000_q07",
+      "step_3_2000_q08",
+      "step_3_2000_q09",
+      "step_3_2000_q10",
+      "step_3_2000_q11",
+      "step_3_2000_q12",
+      "step_3_2000_q13",
+      "step_3_2000_q14"
+    ]
+  },
+  {
+    "id": "paper_step_3_2001",
+    "track": "step",
+    "title": "STEP 3 (2001)",
+    "paper": "STEP 3",
+    "year": 2001,
+    "pages": 5,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 3 2001.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Swinton Worked Solutions (2001)",
+        "pdf_rel": "step-study-app/data/online_solutions/swinton/2001-STEP-III.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_3_2001_q01",
+      "step_3_2001_q02",
+      "step_3_2001_q03",
+      "step_3_2001_q04",
+      "step_3_2001_q05",
+      "step_3_2001_q06",
+      "step_3_2001_q07",
+      "step_3_2001_q09",
+      "step_3_2001_q10",
+      "step_3_2001_q11",
+      "step_3_2001_q12",
+      "step_3_2001_q13",
+      "step_3_2001_q14",
+      "step_3_2001_q08"
+    ]
+  },
+  {
+    "id": "paper_step_3_2002",
+    "track": "step",
+    "title": "STEP 3 (2002)",
+    "paper": "STEP 3",
+    "year": 2002,
+    "pages": 6,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 3 2002.pdf",
+    "aux_pdfs": [],
+    "question_ids": [
+      "step_3_2002_q01",
+      "step_3_2002_q02",
+      "step_3_2002_q03",
+      "step_3_2002_q04",
+      "step_3_2002_q05",
+      "step_3_2002_q06",
+      "step_3_2002_q07",
+      "step_3_2002_q08",
+      "step_3_2002_q09",
+      "step_3_2002_q10",
+      "step_3_2002_q11",
+      "step_3_2002_q12",
+      "step_3_2002_q13",
+      "step_3_2002_q14"
+    ]
+  },
+  {
+    "id": "paper_step_3_2003",
+    "track": "step",
+    "title": "STEP 3 (2003)",
+    "paper": "STEP 3",
+    "year": 2003,
+    "pages": 6,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 3 2003.pdf",
+    "aux_pdfs": [],
+    "question_ids": [
+      "step_3_2003_q01",
+      "step_3_2003_q02",
+      "step_3_2003_q03",
+      "step_3_2003_q04",
+      "step_3_2003_q05",
+      "step_3_2003_q06",
+      "step_3_2003_q07",
+      "step_3_2003_q08",
+      "step_3_2003_q09",
+      "step_3_2003_q10",
+      "step_3_2003_q11",
+      "step_3_2003_q12",
+      "step_3_2003_q13",
+      "step_3_2003_q14"
+    ]
+  },
+  {
+    "id": "paper_step_3_2004",
+    "track": "step",
+    "title": "STEP 3 (2004)",
+    "paper": "STEP 3",
+    "year": 2004,
+    "pages": 8,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 3 2004.pdf",
+    "aux_pdfs": [
+      {
+        "label": "STEP 2004 Solutions",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2004 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_3_2004_q01",
+      "step_3_2004_q02",
+      "step_3_2004_q03",
+      "step_3_2004_q04",
+      "step_3_2004_q05",
+      "step_3_2004_q06",
+      "step_3_2004_q07",
+      "step_3_2004_q08",
+      "step_3_2004_q09",
+      "step_3_2004_q10",
+      "step_3_2004_q11",
+      "step_3_2004_q12",
+      "step_3_2004_q13",
+      "step_3_2004_q14"
+    ]
+  },
+  {
+    "id": "paper_step_3_2005",
+    "track": "step",
+    "title": "STEP 3 (2005)",
+    "paper": "STEP 3",
+    "year": 2005,
+    "pages": 9,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 3 2005.pdf",
+    "aux_pdfs": [
+      {
+        "label": "STEP 2005 Solutions",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2005 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_3_2005_q01",
+      "step_3_2005_q02",
+      "step_3_2005_q03",
+      "step_3_2005_q04",
+      "step_3_2005_q05",
+      "step_3_2005_q06",
+      "step_3_2005_q07",
+      "step_3_2005_q08",
+      "step_3_2005_q09",
+      "step_3_2005_q10",
+      "step_3_2005_q11",
+      "step_3_2005_q12",
+      "step_3_2005_q13",
+      "step_3_2005_q14"
+    ]
+  },
+  {
+    "id": "paper_step_3_2006",
+    "track": "step",
+    "title": "STEP 3 (2006)",
+    "paper": "STEP 3",
+    "year": 2006,
+    "pages": 8,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 3 2006.pdf",
+    "aux_pdfs": [
+      {
+        "label": "STEP 2006 Solutions",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2006 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_3_2006_q01",
+      "step_3_2006_q02",
+      "step_3_2006_q03",
+      "step_3_2006_q04",
+      "step_3_2006_q05",
+      "step_3_2006_q06",
+      "step_3_2006_q07",
+      "step_3_2006_q08",
+      "step_3_2006_q09",
+      "step_3_2006_q10",
+      "step_3_2006_q11",
+      "step_3_2006_q12",
+      "step_3_2006_q13",
+      "step_3_2006_q14"
+    ]
+  },
+  {
+    "id": "paper_step_3_2007",
+    "track": "step",
+    "title": "STEP 3 (2007)",
+    "paper": "STEP 3",
+    "year": 2007,
+    "pages": 9,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 3 2007.pdf",
+    "aux_pdfs": [
+      {
+        "label": "STEP 2007 Report",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2007 Report.pdf"
+      },
+      {
+        "label": "STEP 2007 Solutions",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2007 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_3_2007_q01",
+      "step_3_2007_q02",
+      "step_3_2007_q03",
+      "step_3_2007_q04",
+      "step_3_2007_q05",
+      "step_3_2007_q06",
+      "step_3_2007_q07",
+      "step_3_2007_q08",
+      "step_3_2007_q09",
+      "step_3_2007_q10",
+      "step_3_2007_q11",
+      "step_3_2007_q12",
+      "step_3_2007_q13",
+      "step_3_2007_q14"
+    ]
+  },
+  {
+    "id": "paper_step_3_2008",
+    "track": "step",
+    "title": "STEP 3 (2008)",
+    "paper": "STEP 3",
+    "year": 2008,
+    "pages": 7,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 3 2008.pdf",
+    "aux_pdfs": [
+      {
+        "label": "STEP 2008 Report",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2008 Report.pdf"
+      },
+      {
+        "label": "STEP 2008 Solutions",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2008 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_3_2008_q01",
+      "step_3_2008_q02",
+      "step_3_2008_q03",
+      "step_3_2008_q04",
+      "step_3_2008_q05",
+      "step_3_2008_q06",
+      "step_3_2008_q07",
+      "step_3_2008_q08",
+      "step_3_2008_q09",
+      "step_3_2008_q10",
+      "step_3_2008_q11",
+      "step_3_2008_q12",
+      "step_3_2008_q13"
+    ]
+  },
+  {
+    "id": "paper_step_3_2009",
+    "track": "step",
+    "title": "STEP 3 (2009)",
+    "paper": "STEP 3",
+    "year": 2009,
+    "pages": 7,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 3 2009.pdf",
+    "aux_pdfs": [
+      {
+        "label": "STEP 2009 Report",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2009 Report.pdf"
+      },
+      {
+        "label": "STEP 2009 Solutions",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2009 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_3_2009_q01",
+      "step_3_2009_q02",
+      "step_3_2009_q03",
+      "step_3_2009_q04",
+      "step_3_2009_q05",
+      "step_3_2009_q06",
+      "step_3_2009_q07",
+      "step_3_2009_q08",
+      "step_3_2009_q09",
+      "step_3_2009_q10",
+      "step_3_2009_q11",
+      "step_3_2009_q12",
+      "step_3_2009_q13"
+    ]
+  },
+  {
+    "id": "paper_step_3_2010",
+    "track": "step",
+    "title": "STEP 3 (2010)",
+    "paper": "STEP 3",
+    "year": 2010,
+    "pages": 8,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 3 2010.pdf",
+    "aux_pdfs": [
+      {
+        "label": "STEP 2010 Report",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2010 Report.pdf"
+      },
+      {
+        "label": "STEP 2010 Solutions",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2010 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_3_2010_q01",
+      "step_3_2010_q02",
+      "step_3_2010_q03",
+      "step_3_2010_q04",
+      "step_3_2010_q05",
+      "step_3_2010_q06",
+      "step_3_2010_q07",
+      "step_3_2010_q08",
+      "step_3_2010_q09",
+      "step_3_2010_q10",
+      "step_3_2010_q11",
+      "step_3_2010_q12",
+      "step_3_2010_q13"
+    ]
+  },
+  {
+    "id": "paper_step_3_2011",
+    "track": "step",
+    "title": "STEP 3 (2011)",
+    "paper": "STEP 3",
+    "year": 2011,
+    "pages": 8,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 3 2011.pdf",
+    "aux_pdfs": [
+      {
+        "label": "STEP 2011 Report",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2011 Report.pdf"
+      },
+      {
+        "label": "STEP 2011 Solutions",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2011 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_3_2011_q01",
+      "step_3_2011_q02",
+      "step_3_2011_q03",
+      "step_3_2011_q04",
+      "step_3_2011_q05",
+      "step_3_2011_q06",
+      "step_3_2011_q07",
+      "step_3_2011_q08",
+      "step_3_2011_q09",
+      "step_3_2011_q10",
+      "step_3_2011_q11",
+      "step_3_2011_q12",
+      "step_3_2011_q13"
+    ]
+  },
+  {
+    "id": "paper_step_3_2012",
+    "track": "step",
+    "title": "STEP 3 (2012)",
+    "paper": "STEP 3",
+    "year": 2012,
+    "pages": 8,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 3 2012.pdf",
+    "aux_pdfs": [
+      {
+        "label": "STEP 2012 Report",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2012 Report.pdf"
+      },
+      {
+        "label": "STEP 2012 Solutions",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2012 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_3_2012_q01",
+      "step_3_2012_q02",
+      "step_3_2012_q03",
+      "step_3_2012_q04",
+      "step_3_2012_q05",
+      "step_3_2012_q06",
+      "step_3_2012_q07",
+      "step_3_2012_q08",
+      "step_3_2012_q09",
+      "step_3_2012_q10",
+      "step_3_2012_q11",
+      "step_3_2012_q12",
+      "step_3_2012_q13"
+    ]
+  },
+  {
+    "id": "paper_step_3_2013",
+    "track": "step",
+    "title": "STEP 3 (2013)",
+    "paper": "STEP 3",
+    "year": 2013,
+    "pages": 10,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 3 2013.pdf",
+    "aux_pdfs": [
+      {
+        "label": "STEP 2013 Report",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2013 Report.pdf"
+      },
+      {
+        "label": "STEP 2013 Solutions",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2013 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_3_2013_q01",
+      "step_3_2013_q02",
+      "step_3_2013_q03",
+      "step_3_2013_q04",
+      "step_3_2013_q05",
+      "step_3_2013_q06",
+      "step_3_2013_q07",
+      "step_3_2013_q08",
+      "step_3_2013_q09",
+      "step_3_2013_q10",
+      "step_3_2013_q11",
+      "step_3_2013_q12",
+      "step_3_2013_q13"
+    ]
+  },
+  {
+    "id": "paper_step_3_2014",
+    "track": "step",
+    "title": "STEP 3 (2014)",
+    "paper": "STEP 3",
+    "year": 2014,
+    "pages": 9,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 3 2014.pdf",
+    "aux_pdfs": [
+      {
+        "label": "STEP 2014 Report",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2014 Report.pdf"
+      },
+      {
+        "label": "STEP 2014 Solutions",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2014 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_3_2014_q01",
+      "step_3_2014_q02",
+      "step_3_2014_q03",
+      "step_3_2014_q04",
+      "step_3_2014_q05",
+      "step_3_2014_q06",
+      "step_3_2014_q07",
+      "step_3_2014_q08",
+      "step_3_2014_q09",
+      "step_3_2014_q10",
+      "step_3_2014_q11",
+      "step_3_2014_q12",
+      "step_3_2014_q13"
+    ]
+  },
+  {
+    "id": "paper_step_3_2015",
+    "track": "step",
+    "title": "STEP 3 (2015)",
+    "paper": "STEP 3",
+    "year": 2015,
+    "pages": 9,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 3 2015.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official STEP 2015 Examiners' Report",
+        "pdf_rel": "step-study-app/data/online_solutions/pmt/2015 Examiners' Report.pdf"
+      },
+      {
+        "label": "Official STEP 2015 Mark Scheme",
+        "pdf_rel": "step-study-app/data/online_solutions/pmt/2015 Mark Scheme.pdf"
+      },
+      {
+        "label": "Official STEP 2015 Solutions",
+        "pdf_rel": "step-study-app/data/online_solutions/pmt/2015 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_3_2015_q01",
+      "step_3_2015_q02",
+      "step_3_2015_q03",
+      "step_3_2015_q04",
+      "step_3_2015_q05",
+      "step_3_2015_q06",
+      "step_3_2015_q07",
+      "step_3_2015_q08",
+      "step_3_2015_q09",
+      "step_3_2015_q10",
+      "step_3_2015_q11",
+      "step_3_2015_q12",
+      "step_3_2015_q13"
+    ]
+  },
+  {
+    "id": "paper_step_3_2016",
+    "track": "step",
+    "title": "STEP 3 (2016)",
+    "paper": "STEP 3",
+    "year": 2016,
+    "pages": 8,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 3 2016.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official STEP 2016 Examiners' Report",
+        "pdf_rel": "step-study-app/data/online_solutions/pmt/2016 Examiners' Report.pdf"
+      },
+      {
+        "label": "Official STEP 2016 Mark Scheme",
+        "pdf_rel": "step-study-app/data/online_solutions/pmt/2016 Mark Scheme.pdf"
+      },
+      {
+        "label": "Official STEP 2016 Solutions",
+        "pdf_rel": "step-study-app/data/online_solutions/pmt/2016 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_3_2016_q01",
+      "step_3_2016_q02",
+      "step_3_2016_q03",
+      "step_3_2016_q04",
+      "step_3_2016_q05",
+      "step_3_2016_q06",
+      "step_3_2016_q07",
+      "step_3_2016_q08",
+      "step_3_2016_q09",
+      "step_3_2016_q10",
+      "step_3_2016_q11",
+      "step_3_2016_q12",
+      "step_3_2016_q13"
+    ]
+  },
+  {
+    "id": "paper_step_3_2017",
+    "track": "step",
+    "title": "STEP 3 (2017)",
+    "paper": "STEP 3",
+    "year": 2017,
+    "pages": 8,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 3 2017.pdf",
+    "aux_pdfs": [
+      {
+        "label": "STEP 2017 Mark Schemes",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2017 Mark Schemes.pdf"
+      },
+      {
+        "label": "STEP 2017 Report",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2017 Report.pdf"
+      },
+      {
+        "label": "STEP 2017 Solutions",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 2017 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_3_2017_q01",
+      "step_3_2017_q02",
+      "step_3_2017_q03",
+      "step_3_2017_q04",
+      "step_3_2017_q05",
+      "step_3_2017_q06",
+      "step_3_2017_q07",
+      "step_3_2017_q08",
+      "step_3_2017_q09",
+      "step_3_2017_q10",
+      "step_3_2017_q11",
+      "step_3_2017_q12",
+      "step_3_2017_q13"
+    ]
+  },
+  {
+    "id": "paper_step_3_2018",
+    "track": "step",
+    "title": "STEP 3 (2018)",
+    "paper": "STEP 3",
+    "year": 2018,
+    "pages": 10,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 3 2018.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 3 2018 Mark Scheme.pdf"
+      },
+      {
+        "label": "Official Solutions",
+        "pdf_rel": "step-study-app/data/online_solutions/pmt/2018 STEP 3 Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_3_2018_q01",
+      "step_3_2018_q02",
+      "step_3_2018_q03",
+      "step_3_2018_q04",
+      "step_3_2018_q05",
+      "step_3_2018_q06",
+      "step_3_2018_q07",
+      "step_3_2018_q08",
+      "step_3_2018_q09",
+      "step_3_2018_q10",
+      "step_3_2018_q11",
+      "step_3_2018_q12",
+      "step_3_2018_q13"
+    ]
+  },
+  {
+    "id": "paper_step_3_2019",
+    "track": "step",
+    "title": "STEP 3 (2019)",
+    "paper": "STEP 3",
+    "year": 2019,
+    "pages": 10,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 3 2019.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 3 2019 Mark Scheme.pdf"
+      },
+      {
+        "label": "Official Solutions",
+        "pdf_rel": "step-study-app/data/online_solutions/pmt/2019 STEP 3 Solutions.pdf"
+      },
+      {
+        "label": "Cambridge SSP Worked Paper (2019)",
+        "pdf_rel": "step-study-app/data/online_solutions/cambridge_ssp/STEP3_2019_Mock_0.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_3_2019_q01",
+      "step_3_2019_q02",
+      "step_3_2019_q03",
+      "step_3_2019_q04",
+      "step_3_2019_q05",
+      "step_3_2019_q06",
+      "step_3_2019_q07",
+      "step_3_2019_q08",
+      "step_3_2019_q09",
+      "step_3_2019_q10",
+      "step_3_2019_q11",
+      "step_3_2019_q12"
+    ]
+  },
+  {
+    "id": "paper_step_3_2020",
+    "track": "step",
+    "title": "STEP 3 (2020)",
+    "paper": "STEP 3",
+    "year": 2020,
+    "pages": 12,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 3 2020.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 3 2020 Mark Scheme.pdf"
+      },
+      {
+        "label": "Official Report",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 3 2020 Report.pdf"
+      },
+      {
+        "label": "Official Solutions",
+        "pdf_rel": "step-study-app/data/online_solutions/pmt/2020 STEP 3 Solutions.pdf"
+      },
+      {
+        "label": "Cambridge SSP Worked Paper (2020)",
+        "pdf_rel": "step-study-app/data/online_solutions/cambridge_ssp/STEP_3_2020_Mock.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_3_2020_q01",
+      "step_3_2020_q02",
+      "step_3_2020_q03",
+      "step_3_2020_q04",
+      "step_3_2020_q05",
+      "step_3_2020_q06",
+      "step_3_2020_q07",
+      "step_3_2020_q08",
+      "step_3_2020_q09",
+      "step_3_2020_q10",
+      "step_3_2020_q11",
+      "step_3_2020_q12"
+    ]
+  },
+  {
+    "id": "paper_step_3_2021",
+    "track": "step",
+    "title": "STEP 3 (2021)",
+    "paper": "STEP 3",
+    "year": 2021,
+    "pages": 12,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 3 2021.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 3 2021 Mark Scheme.pdf"
+      },
+      {
+        "label": "Official Solutions",
+        "pdf_rel": "step-study-app/data/online_solutions/pmt/2021 STEP 3 Solutions.pdf"
+      },
+      {
+        "label": "Cambridge SSP Worked Paper (2021)",
+        "pdf_rel": "step-study-app/data/online_solutions/cambridge_ssp/STEP_3_2021_Mock.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_3_2021_q01",
+      "step_3_2021_q02",
+      "step_3_2021_q03",
+      "step_3_2021_q04",
+      "step_3_2021_q05",
+      "step_3_2021_q06",
+      "step_3_2021_q07",
+      "step_3_2021_q08",
+      "step_3_2021_q09",
+      "step_3_2021_q10",
+      "step_3_2021_q11",
+      "step_3_2021_q12"
+    ]
+  },
+  {
+    "id": "paper_step_3_2022",
+    "track": "step",
+    "title": "STEP 3 (2022)",
+    "paper": "STEP 3",
+    "year": 2022,
+    "pages": 12,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 3 2022.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 3 2022 Mark Scheme.pdf"
+      },
+      {
+        "label": "Cambridge SSP Worked Paper (2022)",
+        "pdf_rel": "step-study-app/data/online_solutions/cambridge_ssp/2022STEP3Mock.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_3_2022_q01",
+      "step_3_2022_q02",
+      "step_3_2022_q03",
+      "step_3_2022_q04",
+      "step_3_2022_q05",
+      "step_3_2022_q06",
+      "step_3_2022_q07",
+      "step_3_2022_q08",
+      "step_3_2022_q09",
+      "step_3_2022_q10",
+      "step_3_2022_q11",
+      "step_3_2022_q12"
+    ]
+  },
+  {
+    "id": "paper_step_3_2023",
+    "track": "step",
+    "title": "STEP 3 (2023)",
+    "paper": "STEP 3",
+    "year": 2023,
+    "pages": 16,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 3 2023.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 3 2023 Mark Scheme.pdf"
+      },
+      {
+        "label": "Cambridge SSP Worked Paper (2023)",
+        "pdf_rel": "step-study-app/data/online_solutions/cambridge_ssp/2023STEP3Mock.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_3_2023_q01",
+      "step_3_2023_q02",
+      "step_3_2023_q03",
+      "step_3_2023_q04",
+      "step_3_2023_q05",
+      "step_3_2023_q06",
+      "step_3_2023_q07",
+      "step_3_2023_q08",
+      "step_3_2023_q09",
+      "step_3_2023_q10",
+      "step_3_2023_q11",
+      "step_3_2023_q12"
+    ]
+  },
+  {
+    "id": "paper_step_3_2024",
+    "track": "step",
+    "title": "STEP 3 (2024)",
+    "paper": "STEP 3",
+    "year": 2024,
+    "pages": 16,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 3 2024.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 3 2024 Mark Scheme.pdf"
+      },
+      {
+        "label": "Cambridge SSP Worked Paper (2024)",
+        "pdf_rel": "step-study-app/data/online_solutions/cambridge_ssp/STEP3_2024_Mock.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_3_2024_q01",
+      "step_3_2024_q02",
+      "step_3_2024_q03",
+      "step_3_2024_q04",
+      "step_3_2024_q05",
+      "step_3_2024_q06",
+      "step_3_2024_q07",
+      "step_3_2024_q08",
+      "step_3_2024_q09",
+      "step_3_2024_q10",
+      "step_3_2024_q11",
+      "step_3_2024_q12"
+    ]
+  },
+  {
+    "id": "paper_step_3_2025",
+    "track": "step",
+    "title": "STEP 3 (2025)",
+    "paper": "STEP 3",
+    "year": 2025,
+    "pages": 16,
+    "scanned": false,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 3 2025.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 3 2025 Mark Scheme.pdf"
+      },
+      {
+        "label": "Official Report",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 3 2025 Report.pdf"
+      },
+      {
+        "label": "Worked Solutions PDF",
+        "pdf_rel": "STEP_Worked_Solutions_2001_2026/2025/STEP_3_2025_Worked_Solutions.pdf"
+      },
+      {
+        "label": "Cambridge SSP Worked Paper (2025)",
+        "pdf_rel": "step-study-app/data/online_solutions/cambridge_ssp/STEP3_2025_Mock_0.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_3_2025_q01",
+      "step_3_2025_q02",
+      "step_3_2025_q03",
+      "step_3_2025_q04",
+      "step_3_2025_q05",
+      "step_3_2025_q06",
+      "step_3_2025_q07",
+      "step_3_2025_q08",
+      "step_3_2025_q09",
+      "step_3_2025_q10",
+      "step_3_2025_q11",
+      "step_3_2025_q12"
+    ]
+  },
+  {
+    "id": "paper_step_3_2026",
+    "track": "step",
+    "title": "STEP 3 (2026)",
+    "paper": "STEP 3",
+    "year": 2026,
+    "pages": 13,
+    "scanned": true,
+    "pdf_rel": "STEP Papers (1987-2026)/STEP 3 2026.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official UMS",
+        "pdf_rel": "STEP Papers (1987-2026)/STEP 3 2026 UMS.pdf"
+      },
+      {
+        "label": "Worked Solutions PDF",
+        "pdf_rel": "STEP_Worked_Solutions_2001_2026/2026/STEP_3_2026_Worked_Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "step_3_2026_q01",
+      "step_3_2026_q02",
+      "step_3_2026_q03",
+      "step_3_2026_q04",
+      "step_3_2026_q05",
+      "step_3_2026_q06",
+      "step_3_2026_q07",
+      "step_3_2026_q08",
+      "step_3_2026_q09",
+      "step_3_2026_q10",
+      "step_3_2026_q11",
+      "step_3_2026_q12"
+    ]
+  },
+  {
+    "id": "paper_aea_2002",
+    "track": "aea",
+    "title": "AEA 2002",
+    "paper": "AEA 2002",
+    "year": 2002,
+    "pages": 5,
+    "scanned": false,
+    "pdf_rel": "aea papers/2002/AEA 2002 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AEA 2002 MS.pdf",
+        "pdf_rel": "aea papers/2002/AEA 2002 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "aea_2002_q01",
+      "aea_2002_q02",
+      "aea_2002_q03",
+      "aea_2002_q04",
+      "aea_2002_q05",
+      "aea_2002_q06",
+      "aea_2002_q07"
+    ]
+  },
+  {
+    "id": "paper_aea_2003",
+    "track": "aea",
+    "title": "AEA 2003",
+    "paper": "AEA 2003",
+    "year": 2003,
+    "pages": 5,
+    "scanned": false,
+    "pdf_rel": "aea papers/2003/AEA 2003 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AEA 2003 Better MS.pdf",
+        "pdf_rel": "aea papers/2003/AEA 2003 Better MS.pdf"
+      },
+      {
+        "label": "AEA 2003 MS.pdf",
+        "pdf_rel": "aea papers/2003/AEA 2003 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "aea_2003_q01",
+      "aea_2003_q02",
+      "aea_2003_q03",
+      "aea_2003_q04",
+      "aea_2003_q05",
+      "aea_2003_q06",
+      "aea_2003_q07"
+    ]
+  },
+  {
+    "id": "paper_aea_2004",
+    "track": "aea",
+    "title": "AEA 2004",
+    "paper": "AEA 2004",
+    "year": 2004,
+    "pages": 6,
+    "scanned": false,
+    "pdf_rel": "aea papers/2004/AEA 2004 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AEA 2004 MS.pdf",
+        "pdf_rel": "aea papers/2004/AEA 2004 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "aea_2004_q01",
+      "aea_2004_q02",
+      "aea_2004_q03",
+      "aea_2004_q04",
+      "aea_2004_q05",
+      "aea_2004_q06",
+      "aea_2004_q07"
+    ]
+  },
+  {
+    "id": "paper_aea_2005",
+    "track": "aea",
+    "title": "AEA 2005",
+    "paper": "AEA 2005",
+    "year": 2005,
+    "pages": 6,
+    "scanned": false,
+    "pdf_rel": "aea papers/2005/AEA 2005 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AEA 2005 MS.pdf",
+        "pdf_rel": "aea papers/2005/AEA 2005 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "aea_2005_q01",
+      "aea_2005_q02",
+      "aea_2005_q03",
+      "aea_2005_q04",
+      "aea_2005_q05",
+      "aea_2005_q06",
+      "aea_2005_q07"
+    ]
+  },
+  {
+    "id": "paper_aea_2006",
+    "track": "aea",
+    "title": "AEA 2006",
+    "paper": "AEA 2006",
+    "year": 2006,
+    "pages": 5,
+    "scanned": false,
+    "pdf_rel": "aea papers/2006/AEA 2006 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AEA 2006 MS.pdf",
+        "pdf_rel": "aea papers/2006/AEA 2006 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "aea_2006_q01",
+      "aea_2006_q02",
+      "aea_2006_q03",
+      "aea_2006_q04",
+      "aea_2006_q05",
+      "aea_2006_q06",
+      "aea_2006_q07"
+    ]
+  },
+  {
+    "id": "paper_aea_2007",
+    "track": "aea",
+    "title": "AEA 2007",
+    "paper": "AEA 2007",
+    "year": 2007,
+    "pages": 6,
+    "scanned": false,
+    "pdf_rel": "aea papers/2007/AEA 2007 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AEA 2007 MS.pdf",
+        "pdf_rel": "aea papers/2007/AEA 2007 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "aea_2007_q01",
+      "aea_2007_q02",
+      "aea_2007_q03",
+      "aea_2007_q04",
+      "aea_2007_q05",
+      "aea_2007_q06",
+      "aea_2007_q07"
+    ]
+  },
+  {
+    "id": "paper_aea_2008",
+    "track": "aea",
+    "title": "AEA 2008",
+    "paper": "AEA 2008",
+    "year": 2008,
+    "pages": 8,
+    "scanned": false,
+    "pdf_rel": "aea papers/2008/AEA 2008 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AEA 2008 MS.pdf",
+        "pdf_rel": "aea papers/2008/AEA 2008 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "aea_2008_q01",
+      "aea_2008_q02",
+      "aea_2008_q03",
+      "aea_2008_q04",
+      "aea_2008_q05",
+      "aea_2008_q06",
+      "aea_2008_q07"
+    ]
+  },
+  {
+    "id": "paper_aea_2009",
+    "track": "aea",
+    "title": "AEA 2009",
+    "paper": "AEA 2009",
+    "year": 2009,
+    "pages": 8,
+    "scanned": false,
+    "pdf_rel": "aea papers/2009/AEA 2009 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AEA 2009 MS.pdf",
+        "pdf_rel": "aea papers/2009/AEA 2009 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "aea_2009_q01",
+      "aea_2009_q02",
+      "aea_2009_q03",
+      "aea_2009_q04",
+      "aea_2009_q05",
+      "aea_2009_q06",
+      "aea_2009_q07"
+    ]
+  },
+  {
+    "id": "paper_aea_2010",
+    "track": "aea",
+    "title": "AEA 2010",
+    "paper": "AEA 2010",
+    "year": 2010,
+    "pages": 8,
+    "scanned": false,
+    "pdf_rel": "aea papers/2010/AEA 2010 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AEA 2010 MS.pdf",
+        "pdf_rel": "aea papers/2010/AEA 2010 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "aea_2010_q01",
+      "aea_2010_q02",
+      "aea_2010_q03",
+      "aea_2010_q04",
+      "aea_2010_q05",
+      "aea_2010_q06",
+      "aea_2010_q07"
+    ]
+  },
+  {
+    "id": "paper_aea_2011",
+    "track": "aea",
+    "title": "AEA 2011",
+    "paper": "AEA 2011",
+    "year": 2011,
+    "pages": 8,
+    "scanned": false,
+    "pdf_rel": "aea papers/2011/AEA 2011 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AEA 2011 MS.pdf",
+        "pdf_rel": "aea papers/2011/AEA 2011 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "aea_2011_q01",
+      "aea_2011_q02",
+      "aea_2011_q03",
+      "aea_2011_q04",
+      "aea_2011_q05",
+      "aea_2011_q06",
+      "aea_2011_q07"
+    ]
+  },
+  {
+    "id": "paper_aea_2012",
+    "track": "aea",
+    "title": "AEA 2012",
+    "paper": "AEA 2012",
+    "year": 2012,
+    "pages": 8,
+    "scanned": false,
+    "pdf_rel": "aea papers/2012/AEA 2012 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AEA 2012 MS.pdf",
+        "pdf_rel": "aea papers/2012/AEA 2012 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "aea_2012_q01",
+      "aea_2012_q02",
+      "aea_2012_q03",
+      "aea_2012_q04",
+      "aea_2012_q05",
+      "aea_2012_q06",
+      "aea_2012_q07"
+    ]
+  },
+  {
+    "id": "paper_aea_2013",
+    "track": "aea",
+    "title": "AEA 2013",
+    "paper": "AEA 2013",
+    "year": 2013,
+    "pages": 8,
+    "scanned": false,
+    "pdf_rel": "aea papers/2013/AEA 2013 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AEA 2013 MS.pdf",
+        "pdf_rel": "aea papers/2013/AEA 2013 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "aea_2013_q01",
+      "aea_2013_q02",
+      "aea_2013_q03",
+      "aea_2013_q04",
+      "aea_2013_q05",
+      "aea_2013_q06",
+      "aea_2013_q07"
+    ]
+  },
+  {
+    "id": "paper_aea_2014",
+    "track": "aea",
+    "title": "AEA 2014",
+    "paper": "AEA 2014",
+    "year": 2014,
+    "pages": 8,
+    "scanned": false,
+    "pdf_rel": "aea papers/2014/AEA 2014 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AEA 2014 MS.pdf",
+        "pdf_rel": "aea papers/2014/AEA 2014 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "aea_2014_q01",
+      "aea_2014_q02",
+      "aea_2014_q03",
+      "aea_2014_q04",
+      "aea_2014_q05",
+      "aea_2014_q06",
+      "aea_2014_q07"
+    ]
+  },
+  {
+    "id": "paper_aea_2015",
+    "track": "aea",
+    "title": "AEA 2015",
+    "paper": "AEA 2015",
+    "year": 2015,
+    "pages": 8,
+    "scanned": false,
+    "pdf_rel": "aea papers/2015/AEA 2015 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AEA 2015 MS.pdf",
+        "pdf_rel": "aea papers/2015/AEA 2015 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "aea_2015_q01",
+      "aea_2015_q02",
+      "aea_2015_q03",
+      "aea_2015_q04",
+      "aea_2015_q05",
+      "aea_2015_q06",
+      "aea_2015_q07"
+    ]
+  },
+  {
+    "id": "paper_aea_2016",
+    "track": "aea",
+    "title": "AEA 2016",
+    "paper": "AEA 2016",
+    "year": 2016,
+    "pages": 8,
+    "scanned": false,
+    "pdf_rel": "aea papers/2016/AEA 2016 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AEA 2016 MS.pdf",
+        "pdf_rel": "aea papers/2016/AEA 2016 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "aea_2016_q01",
+      "aea_2016_q02",
+      "aea_2016_q03",
+      "aea_2016_q04",
+      "aea_2016_q05",
+      "aea_2016_q06",
+      "aea_2016_q07"
+    ]
+  },
+  {
+    "id": "paper_aea_2017",
+    "track": "aea",
+    "title": "AEA 2017",
+    "paper": "AEA 2017",
+    "year": 2017,
+    "pages": 8,
+    "scanned": false,
+    "pdf_rel": "aea papers/2017/AEA 2017 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AEA 2017 MS.pdf",
+        "pdf_rel": "aea papers/2017/AEA 2017 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "aea_2017_q01",
+      "aea_2017_q02",
+      "aea_2017_q03",
+      "aea_2017_q04",
+      "aea_2017_q05",
+      "aea_2017_q06",
+      "aea_2017_q07"
+    ]
+  },
+  {
+    "id": "paper_aea_2018",
+    "track": "aea",
+    "title": "AEA 2018",
+    "paper": "AEA 2018",
+    "year": 2018,
+    "pages": 8,
+    "scanned": false,
+    "pdf_rel": "aea papers/2018/AEA 2018 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AEA 2018 MS.pdf",
+        "pdf_rel": "aea papers/2018/AEA 2018 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "aea_2018_q01",
+      "aea_2018_q02",
+      "aea_2018_q03",
+      "aea_2018_q04",
+      "aea_2018_q05",
+      "aea_2018_q06",
+      "aea_2018_q07"
+    ]
+  },
+  {
+    "id": "paper_aea_2019",
+    "track": "aea",
+    "title": "AEA 2019",
+    "paper": "AEA 2019",
+    "year": 2019,
+    "pages": 28,
+    "scanned": false,
+    "pdf_rel": "aea papers/2019/AEA 2019 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AEA 2019 MS.pdf",
+        "pdf_rel": "aea papers/2019/AEA 2019 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "aea_2019_q01",
+      "aea_2019_q02",
+      "aea_2019_q03",
+      "aea_2019_q04",
+      "aea_2019_q05",
+      "aea_2019_q06",
+      "aea_2019_q07"
+    ]
+  },
+  {
+    "id": "paper_aea_2020",
+    "track": "aea",
+    "title": "AEA 2020",
+    "paper": "AEA 2020",
+    "year": 2020,
+    "pages": 36,
+    "scanned": false,
+    "pdf_rel": "aea papers/2020/AEA 2020 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AEA 2020 MS.pdf",
+        "pdf_rel": "aea papers/2020/AEA 2020 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "aea_2020_q01",
+      "aea_2020_q02",
+      "aea_2020_q03",
+      "aea_2020_q04",
+      "aea_2020_q05",
+      "aea_2020_q06"
+    ]
+  },
+  {
+    "id": "paper_aea_2022",
+    "track": "aea",
+    "title": "AEA 2022",
+    "paper": "AEA 2022",
+    "year": 2022,
+    "pages": 36,
+    "scanned": false,
+    "pdf_rel": "aea papers/2022/AEA 2022 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AEA 2022 MS.pdf",
+        "pdf_rel": "aea papers/2022/AEA 2022 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "aea_2022_q01",
+      "aea_2022_q02",
+      "aea_2022_q03",
+      "aea_2022_q04",
+      "aea_2022_q05",
+      "aea_2022_q06",
+      "aea_2022_q07"
+    ]
+  },
+  {
+    "id": "paper_aea_2023",
+    "track": "aea",
+    "title": "AEA 2023",
+    "paper": "AEA 2023",
+    "year": 2023,
+    "pages": 36,
+    "scanned": false,
+    "pdf_rel": "aea papers/2023/AEA 2023 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AEA 2023 MS.pdf",
+        "pdf_rel": "aea papers/2023/AEA 2023 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "aea_2023_q01",
+      "aea_2023_q02",
+      "aea_2023_q03",
+      "aea_2023_q04",
+      "aea_2023_q05",
+      "aea_2023_q06",
+      "aea_2023_q07"
+    ]
+  },
+  {
+    "id": "paper_aea_2024",
+    "track": "aea",
+    "title": "AEA 2024",
+    "paper": "AEA 2024",
+    "year": 2024,
+    "pages": 40,
+    "scanned": false,
+    "pdf_rel": "aea papers/2024/AEA 2024 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AEA 2024 MS.pdf",
+        "pdf_rel": "aea papers/2024/AEA 2024 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "aea_2024_q01",
+      "aea_2024_q02",
+      "aea_2024_q03",
+      "aea_2024_q04",
+      "aea_2024_q05",
+      "aea_2024_q06",
+      "aea_2024_q07"
+    ]
+  },
+  {
+    "id": "paper_aea_2025",
+    "track": "aea",
+    "title": "AEA 2025",
+    "paper": "AEA 2025",
+    "year": 2025,
+    "pages": 32,
+    "scanned": false,
+    "pdf_rel": "aea papers/2025/AEA 2025 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AEA 2025 MS.pdf",
+        "pdf_rel": "aea papers/2025/AEA 2025 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "aea_2025_q01",
+      "aea_2025_q02",
+      "aea_2025_q03",
+      "aea_2025_q04",
+      "aea_2025_q05",
+      "aea_2025_q06",
+      "aea_2025_q07"
+    ]
+  },
+  {
+    "id": "paper_aea_2026",
+    "track": "aea",
+    "title": "AEA 2026",
+    "paper": "AEA 2026",
+    "year": 2026,
+    "pages": 10,
+    "scanned": true,
+    "pdf_rel": "aea papers/2026/2026 AEA QP images.pdf",
+    "aux_pdfs": [
+      {
+        "label": "2606 AEA Mathematics – June 2026 mark scheme (pdf).pdf",
+        "pdf_rel": "aea papers/2026/2606 AEA Mathematics – June 2026 mark scheme (pdf).pdf"
+      }
+    ],
+    "question_ids": []
+  },
+  {
+    "id": "paper_aea_2026",
+    "track": "aea",
+    "title": "AEA 2026",
+    "paper": "AEA 2026",
+    "year": 2026,
+    "pages": 44,
+    "scanned": false,
+    "pdf_rel": "aea papers/2026/2606 AEA Mathematics - June 2026 (pdf).pdf",
+    "aux_pdfs": [
+      {
+        "label": "2606 AEA Mathematics – June 2026 mark scheme (pdf).pdf",
+        "pdf_rel": "aea papers/2026/2606 AEA Mathematics – June 2026 mark scheme (pdf).pdf"
+      }
+    ],
+    "question_ids": [
+      "aea_2026_q01",
+      "aea_2026_q02",
+      "aea_2026_q03",
+      "aea_2026_q04",
+      "aea_2026_q05",
+      "aea_2026_q06",
+      "aea_2026_q07"
+    ]
+  },
+  {
+    "id": "paper_aea_sample_2002",
+    "track": "aea",
+    "title": "AEA Sample 2002",
+    "paper": "AEA Sample 2002",
+    "year": 2002,
+    "pages": 5,
+    "scanned": false,
+    "pdf_rel": "aea papers/Sample 2002/AEA Sample 2002 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AEA Sample 2002 MS.pdf",
+        "pdf_rel": "aea papers/Sample 2002/AEA Sample 2002 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "aea_sample_2002_q01",
+      "aea_sample_2002_q02",
+      "aea_sample_2002_q03",
+      "aea_sample_2002_q04",
+      "aea_sample_2002_q05",
+      "aea_sample_2002_q06",
+      "aea_sample_2002_q07"
+    ]
+  },
+  {
+    "id": "paper_aea_sample_2017",
+    "track": "aea",
+    "title": "AEA Sample 2017",
+    "paper": "AEA Sample 2017",
+    "year": 2017,
+    "pages": 31,
+    "scanned": false,
+    "pdf_rel": "aea papers/Sample 2017/AEA Sample 2017 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AEA Sample 2017 MS.pdf",
+        "pdf_rel": "aea papers/Sample 2017/AEA Sample 2017 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "aea_sample_2017_q01",
+      "aea_sample_2017_q02",
+      "aea_sample_2017_q03",
+      "aea_sample_2017_q04",
+      "aea_sample_2017_q05",
+      "aea_sample_2017_q06",
+      "aea_sample_2017_q07"
+    ]
+  },
+  {
+    "id": "paper_aea_trial_2001",
+    "track": "aea",
+    "title": "AEA Trial 2001",
+    "paper": "AEA Trial 2001",
+    "year": 2001,
+    "pages": 12,
+    "scanned": true,
+    "pdf_rel": "aea papers/Trial 2001/AEA Trial 2001 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AEA Trial 2001 MS.pdf",
+        "pdf_rel": "aea papers/Trial 2001/AEA Trial 2001 MS.pdf"
+      }
+    ],
+    "question_ids": []
+  },
+  {
+    "id": "paper_ial_fp1_2018_06",
+    "track": "alevel_fm",
+    "title": "OxfordAQA IAL Further Maths FP1 (2018-06)",
+    "paper": "IAL FP1",
+    "year": 2018,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/IAL Papers/2018-unitfp1-2018-06-FP1-qp.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "A level fm/IAL Papers/2018-unitfp1-2018-06-FP1-ms.pdf"
+      }
+    ],
+    "question_ids": []
+  },
+  {
+    "id": "paper_ial_fp1_2019_06",
+    "track": "alevel_fm",
+    "title": "OxfordAQA IAL Further Maths FP1 (2019-06)",
+    "paper": "IAL FP1",
+    "year": 2019,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/IAL Papers/2019-unitfp1-2019-06-FP1-qp.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "A level fm/IAL Papers/2019-unitfp1-2019-06-FP1-ms.pdf"
+      }
+    ],
+    "question_ids": [
+      "ial_fp1_2019_06_q01",
+      "ial_fp1_2019_06_q02",
+      "ial_fp1_2019_06_q03",
+      "ial_fp1_2019_06_q04",
+      "ial_fp1_2019_06_q05",
+      "ial_fp1_2019_06_q06",
+      "ial_fp1_2019_06_q07",
+      "ial_fp1_2019_06_q08",
+      "ial_fp1_2019_06_q09",
+      "ial_fp1_2019_06_q10"
+    ]
+  },
+  {
+    "id": "paper_ial_fp2_2019_06",
+    "track": "alevel_fm",
+    "title": "OxfordAQA IAL Further Maths FP2 (2019-06)",
+    "paper": "IAL FP2",
+    "year": 2019,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/IAL Papers/2019-unitfp2-2019-06-FP2-qp.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "A level fm/IAL Papers/2019-unitfp2-2019-06-FP2-ms.pdf"
+      }
+    ],
+    "question_ids": [
+      "ial_fp2_2019_06_q01",
+      "ial_fp2_2019_06_q02",
+      "ial_fp2_2019_06_q03",
+      "ial_fp2_2019_06_q04",
+      "ial_fp2_2019_06_q05",
+      "ial_fp2_2019_06_q06",
+      "ial_fp2_2019_06_q07",
+      "ial_fp2_2019_06_q08",
+      "ial_fp2_2019_06_q09",
+      "ial_fp2_2019_06_q10",
+      "ial_fp2_2019_06_q11",
+      "ial_fp2_2019_06_q12"
+    ]
+  },
+  {
+    "id": "paper_ial_fs2_2019_06",
+    "track": "alevel_fm",
+    "title": "OxfordAQA IAL Further Maths FS2 (2019-06)",
+    "paper": "IAL FS2",
+    "year": 2019,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/IAL Papers/2019-unitfs2-2019-06-FS2-qp.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "A level fm/IAL Papers/2019-unitfs2-2019-06-FS2-ms.pdf"
+      }
+    ],
+    "question_ids": [
+      "ial_fs2_2019_06_q01",
+      "ial_fs2_2019_06_q02",
+      "ial_fs2_2019_06_q03",
+      "ial_fs2_2019_06_q04",
+      "ial_fs2_2019_06_q05",
+      "ial_fs2_2019_06_q06",
+      "ial_fs2_2019_06_q07",
+      "ial_fs2_2019_06_q08"
+    ]
+  },
+  {
+    "id": "paper_ial_fp1_2020_01",
+    "track": "alevel_fm",
+    "title": "OxfordAQA IAL Further Maths FP1 (2020-01)",
+    "paper": "IAL FP1",
+    "year": 2020,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/IAL Papers/2020-unitfp1-2020-01-FP1-qp.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "A level fm/IAL Papers/2020-unitfp1-2020-01-FP1-ms.pdf"
+      }
+    ],
+    "question_ids": [
+      "ial_fp1_2020_01_q01",
+      "ial_fp1_2020_01_q02",
+      "ial_fp1_2020_01_q03",
+      "ial_fp1_2020_01_q04",
+      "ial_fp1_2020_01_q05",
+      "ial_fp1_2020_01_q06",
+      "ial_fp1_2020_01_q07",
+      "ial_fp1_2020_01_q08",
+      "ial_fp1_2020_01_q09"
+    ]
+  },
+  {
+    "id": "paper_ial_fp2_2020_01",
+    "track": "alevel_fm",
+    "title": "OxfordAQA IAL Further Maths FP2 (2020-01)",
+    "paper": "IAL FP2",
+    "year": 2020,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/IAL Papers/2020-unitfp2-2020-01-FP2-qp.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "A level fm/IAL Papers/2020-unitfp2-2020-01-FP2-ms.pdf"
+      }
+    ],
+    "question_ids": [
+      "ial_fp2_2020_01_q01",
+      "ial_fp2_2020_01_q02",
+      "ial_fp2_2020_01_q03",
+      "ial_fp2_2020_01_q04",
+      "ial_fp2_2020_01_q05",
+      "ial_fp2_2020_01_q06",
+      "ial_fp2_2020_01_q07",
+      "ial_fp2_2020_01_q08",
+      "ial_fp2_2020_01_q09",
+      "ial_fp2_2020_01_q10",
+      "ial_fp2_2020_01_q11",
+      "ial_fp2_2020_01_q12",
+      "ial_fp2_2020_01_q13"
+    ]
+  },
+  {
+    "id": "paper_ial_fs2_2020_01",
+    "track": "alevel_fm",
+    "title": "OxfordAQA IAL Further Maths FS2 (2020-01)",
+    "paper": "IAL FS2",
+    "year": 2020,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/IAL Papers/2020-unitfs2-2020-01-FS2-qp.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "A level fm/IAL Papers/2020-unitfs2-2020-01-FS2-ms.pdf"
+      }
+    ],
+    "question_ids": [
+      "ial_fs2_2020_01_q01",
+      "ial_fs2_2020_01_q02",
+      "ial_fs2_2020_01_q03",
+      "ial_fs2_2020_01_q04",
+      "ial_fs2_2020_01_q05",
+      "ial_fs2_2020_01_q06",
+      "ial_fs2_2020_01_q07",
+      "ial_fs2_2020_01_q08",
+      "ial_fs2_2020_01_q09"
+    ]
+  },
+  {
+    "id": "paper_ial_fp1_2021_01",
+    "track": "alevel_fm",
+    "title": "OxfordAQA IAL Further Maths FP1 (2021-01)",
+    "paper": "IAL FP1",
+    "year": 2021,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/IAL Papers/2021-unitfp1-2021-01-FP1-qp.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "A level fm/IAL Papers/2021-unitfp1-2021-01-FP1-ms.pdf"
+      }
+    ],
+    "question_ids": [
+      "ial_fp1_2021_01_q01",
+      "ial_fp1_2021_01_q02",
+      "ial_fp1_2021_01_q03",
+      "ial_fp1_2021_01_q04",
+      "ial_fp1_2021_01_q05",
+      "ial_fp1_2021_01_q06",
+      "ial_fp1_2021_01_q07",
+      "ial_fp1_2021_01_q08",
+      "ial_fp1_2021_01_q09",
+      "ial_fp1_2021_01_q10"
+    ]
+  },
+  {
+    "id": "paper_ial_fp2_2021_01",
+    "track": "alevel_fm",
+    "title": "OxfordAQA IAL Further Maths FP2 (2021-01)",
+    "paper": "IAL FP2",
+    "year": 2021,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/IAL Papers/2021-unitfp2-2021-01-FP2-qp.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "A level fm/IAL Papers/2021-unitfp2-2021-01-FP2-ms.pdf"
+      }
+    ],
+    "question_ids": [
+      "ial_fp2_2021_01_q01",
+      "ial_fp2_2021_01_q02",
+      "ial_fp2_2021_01_q03",
+      "ial_fp2_2021_01_q04",
+      "ial_fp2_2021_01_q05",
+      "ial_fp2_2021_01_q06",
+      "ial_fp2_2021_01_q07",
+      "ial_fp2_2021_01_q08",
+      "ial_fp2_2021_01_q09",
+      "ial_fp2_2021_01_q10",
+      "ial_fp2_2021_01_q11",
+      "ial_fp2_2021_01_q12",
+      "ial_fp2_2021_01_q13"
+    ]
+  },
+  {
+    "id": "paper_ial_fs2_2021_01",
+    "track": "alevel_fm",
+    "title": "OxfordAQA IAL Further Maths FS2 (2021-01)",
+    "paper": "IAL FS2",
+    "year": 2021,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/IAL Papers/2021-unitfs2-2021-01-FS2-qp.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "A level fm/IAL Papers/2021-unitfs2-2021-01-FS2-ms.pdf"
+      }
+    ],
+    "question_ids": [
+      "ial_fs2_2021_01_q01",
+      "ial_fs2_2021_01_q02",
+      "ial_fs2_2021_01_q03",
+      "ial_fs2_2021_01_q04",
+      "ial_fs2_2021_01_q05",
+      "ial_fs2_2021_01_q06",
+      "ial_fs2_2021_01_q07",
+      "ial_fs2_2021_01_q08"
+    ]
+  },
+  {
+    "id": "paper_ial_fp1_2022_01",
+    "track": "alevel_fm",
+    "title": "OxfordAQA IAL Further Maths FP1 (2022-01)",
+    "paper": "IAL FP1",
+    "year": 2022,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/IAL Papers/2022-unitfp1-2022-01-FP1-qp.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "A level fm/IAL Papers/2022-unitfp1-2022-01-FP1-ms.pdf"
+      }
+    ],
+    "question_ids": [
+      "ial_fp1_2022_01_q01",
+      "ial_fp1_2022_01_q02",
+      "ial_fp1_2022_01_q03",
+      "ial_fp1_2022_01_q04",
+      "ial_fp1_2022_01_q05",
+      "ial_fp1_2022_01_q06",
+      "ial_fp1_2022_01_q07",
+      "ial_fp1_2022_01_q08",
+      "ial_fp1_2022_01_q09"
+    ]
+  },
+  {
+    "id": "paper_ial_fp1_2022_06",
+    "track": "alevel_fm",
+    "title": "OxfordAQA IAL Further Maths FP1 (2022-06)",
+    "paper": "IAL FP1",
+    "year": 2022,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/IAL Papers/2022-unitfp1-2022-06-FP1-qp.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "A level fm/IAL Papers/2022-unitfp1-2022-06-FP1-ms.pdf"
+      }
+    ],
+    "question_ids": [
+      "ial_fp1_2022_06_q01",
+      "ial_fp1_2022_06_q02",
+      "ial_fp1_2022_06_q03",
+      "ial_fp1_2022_06_q04",
+      "ial_fp1_2022_06_q05",
+      "ial_fp1_2022_06_q06",
+      "ial_fp1_2022_06_q07",
+      "ial_fp1_2022_06_q08",
+      "ial_fp1_2022_06_q09",
+      "ial_fp1_2022_06_q10"
+    ]
+  },
+  {
+    "id": "paper_ial_fp2_2022_01",
+    "track": "alevel_fm",
+    "title": "OxfordAQA IAL Further Maths FP2 (2022-01)",
+    "paper": "IAL FP2",
+    "year": 2022,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/IAL Papers/2022-unitfp2-2022-01-FP2-qp.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "A level fm/IAL Papers/2022-unitfp2-2022-01-FP2-ms.pdf"
+      }
+    ],
+    "question_ids": [
+      "ial_fp2_2022_01_q01",
+      "ial_fp2_2022_01_q02",
+      "ial_fp2_2022_01_q03",
+      "ial_fp2_2022_01_q04",
+      "ial_fp2_2022_01_q05",
+      "ial_fp2_2022_01_q06",
+      "ial_fp2_2022_01_q07",
+      "ial_fp2_2022_01_q08",
+      "ial_fp2_2022_01_q09",
+      "ial_fp2_2022_01_q10",
+      "ial_fp2_2022_01_q11",
+      "ial_fp2_2022_01_q12",
+      "ial_fp2_2022_01_q13"
+    ]
+  },
+  {
+    "id": "paper_ial_fp2_2022_06",
+    "track": "alevel_fm",
+    "title": "OxfordAQA IAL Further Maths FP2 (2022-06)",
+    "paper": "IAL FP2",
+    "year": 2022,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/IAL Papers/2022-unitfp2-2022-06-FP2-qp.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "A level fm/IAL Papers/2022-unitfp2-2022-06-FP2-ms.pdf"
+      }
+    ],
+    "question_ids": [
+      "ial_fp2_2022_06_q01",
+      "ial_fp2_2022_06_q02",
+      "ial_fp2_2022_06_q03",
+      "ial_fp2_2022_06_q04",
+      "ial_fp2_2022_06_q05",
+      "ial_fp2_2022_06_q06",
+      "ial_fp2_2022_06_q07",
+      "ial_fp2_2022_06_q08",
+      "ial_fp2_2022_06_q09",
+      "ial_fp2_2022_06_q10",
+      "ial_fp2_2022_06_q11",
+      "ial_fp2_2022_06_q12",
+      "ial_fp2_2022_06_q13",
+      "ial_fp2_2022_06_q14"
+    ]
+  },
+  {
+    "id": "paper_ial_fs2_2022_01",
+    "track": "alevel_fm",
+    "title": "OxfordAQA IAL Further Maths FS2 (2022-01)",
+    "paper": "IAL FS2",
+    "year": 2022,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/IAL Papers/2022-unitfs2-2022-01-FS2-qp.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "A level fm/IAL Papers/2022-unitfs2-2022-01-FS2-ms.pdf"
+      }
+    ],
+    "question_ids": [
+      "ial_fs2_2022_01_q01",
+      "ial_fs2_2022_01_q02",
+      "ial_fs2_2022_01_q03",
+      "ial_fs2_2022_01_q04",
+      "ial_fs2_2022_01_q05",
+      "ial_fs2_2022_01_q06",
+      "ial_fs2_2022_01_q07",
+      "ial_fs2_2022_01_q08"
+    ]
+  },
+  {
+    "id": "paper_ial_fs2_2022_06",
+    "track": "alevel_fm",
+    "title": "OxfordAQA IAL Further Maths FS2 (2022-06)",
+    "paper": "IAL FS2",
+    "year": 2022,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/IAL Papers/2022-unitfs2-2022-06-FS2-qp.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "A level fm/IAL Papers/2022-unitfs2-2022-06-FS2-ms.pdf"
+      }
+    ],
+    "question_ids": [
+      "ial_fs2_2022_06_q01",
+      "ial_fs2_2022_06_q02",
+      "ial_fs2_2022_06_q03",
+      "ial_fs2_2022_06_q04",
+      "ial_fs2_2022_06_q05",
+      "ial_fs2_2022_06_q06",
+      "ial_fs2_2022_06_q07",
+      "ial_fs2_2022_06_q08"
+    ]
+  },
+  {
+    "id": "paper_ial_fp1_2023_01",
+    "track": "alevel_fm",
+    "title": "OxfordAQA IAL Further Maths FP1 (2023-01)",
+    "paper": "IAL FP1",
+    "year": 2023,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/IAL Papers/2023-unitfp1-2023-01-FP1-qp.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "A level fm/IAL Papers/2023-unitfp1-2023-01-FP1-ms.pdf"
+      }
+    ],
+    "question_ids": [
+      "ial_fp1_2023_01_q01",
+      "ial_fp1_2023_01_q02",
+      "ial_fp1_2023_01_q03",
+      "ial_fp1_2023_01_q04",
+      "ial_fp1_2023_01_q05",
+      "ial_fp1_2023_01_q06",
+      "ial_fp1_2023_01_q07",
+      "ial_fp1_2023_01_q08",
+      "ial_fp1_2023_01_q09",
+      "ial_fp1_2023_01_q10"
+    ]
+  },
+  {
+    "id": "paper_ial_fp1_2023_06",
+    "track": "alevel_fm",
+    "title": "OxfordAQA IAL Further Maths FP1 (2023-06)",
+    "paper": "IAL FP1",
+    "year": 2023,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/IAL Papers/2023-unitfp1-2023-06-FP1-qp.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "A level fm/IAL Papers/2023-unitfp1-2023-06-FP1-ms.pdf"
+      }
+    ],
+    "question_ids": [
+      "ial_fp1_2023_06_q01",
+      "ial_fp1_2023_06_q02",
+      "ial_fp1_2023_06_q03",
+      "ial_fp1_2023_06_q04",
+      "ial_fp1_2023_06_q05",
+      "ial_fp1_2023_06_q06",
+      "ial_fp1_2023_06_q07",
+      "ial_fp1_2023_06_q08",
+      "ial_fp1_2023_06_q09",
+      "ial_fp1_2023_06_q10",
+      "ial_fp1_2023_06_q11"
+    ]
+  },
+  {
+    "id": "paper_ial_fp2_2023_01",
+    "track": "alevel_fm",
+    "title": "OxfordAQA IAL Further Maths FP2 (2023-01)",
+    "paper": "IAL FP2",
+    "year": 2023,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/IAL Papers/2023-unitfp2-2023-01-FP2-qp.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "A level fm/IAL Papers/2023-unitfp2-2023-01-FP2-ms.pdf"
+      }
+    ],
+    "question_ids": [
+      "ial_fp2_2023_01_q01",
+      "ial_fp2_2023_01_q02",
+      "ial_fp2_2023_01_q03",
+      "ial_fp2_2023_01_q04",
+      "ial_fp2_2023_01_q05",
+      "ial_fp2_2023_01_q06",
+      "ial_fp2_2023_01_q07",
+      "ial_fp2_2023_01_q08",
+      "ial_fp2_2023_01_q09",
+      "ial_fp2_2023_01_q10",
+      "ial_fp2_2023_01_q11",
+      "ial_fp2_2023_01_q12",
+      "ial_fp2_2023_01_q13",
+      "ial_fp2_2023_01_q14"
+    ]
+  },
+  {
+    "id": "paper_ial_fp2_2023_06",
+    "track": "alevel_fm",
+    "title": "OxfordAQA IAL Further Maths FP2 (2023-06)",
+    "paper": "IAL FP2",
+    "year": 2023,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/IAL Papers/2023-unitfp2-2023-06-FP2-qp.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "A level fm/IAL Papers/2023-unitfp2-2023-06-FP2-ms.pdf"
+      }
+    ],
+    "question_ids": [
+      "ial_fp2_2023_06_q01",
+      "ial_fp2_2023_06_q02",
+      "ial_fp2_2023_06_q03",
+      "ial_fp2_2023_06_q04",
+      "ial_fp2_2023_06_q05",
+      "ial_fp2_2023_06_q06",
+      "ial_fp2_2023_06_q07",
+      "ial_fp2_2023_06_q08",
+      "ial_fp2_2023_06_q09",
+      "ial_fp2_2023_06_q10",
+      "ial_fp2_2023_06_q11",
+      "ial_fp2_2023_06_q12",
+      "ial_fp2_2023_06_q13",
+      "ial_fp2_2023_06_q14"
+    ]
+  },
+  {
+    "id": "paper_ial_fs2_2023_01",
+    "track": "alevel_fm",
+    "title": "OxfordAQA IAL Further Maths FS2 (2023-01)",
+    "paper": "IAL FS2",
+    "year": 2023,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/IAL Papers/2023-unitfs2-2023-01-FS2-qp.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "A level fm/IAL Papers/2023-unitfs2-2023-01-FS2-ms.pdf"
+      }
+    ],
+    "question_ids": [
+      "ial_fs2_2023_01_q01",
+      "ial_fs2_2023_01_q02",
+      "ial_fs2_2023_01_q03",
+      "ial_fs2_2023_01_q04",
+      "ial_fs2_2023_01_q05",
+      "ial_fs2_2023_01_q06",
+      "ial_fs2_2023_01_q07",
+      "ial_fs2_2023_01_q08",
+      "ial_fs2_2023_01_q09"
+    ]
+  },
+  {
+    "id": "paper_ial_fs2_2023_06",
+    "track": "alevel_fm",
+    "title": "OxfordAQA IAL Further Maths FS2 (2023-06)",
+    "paper": "IAL FS2",
+    "year": 2023,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/IAL Papers/2023-unitfs2-2023-06-FS2-qp.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "A level fm/IAL Papers/2023-unitfs2-2023-06-FS2-ms.pdf"
+      }
+    ],
+    "question_ids": [
+      "ial_fs2_2023_06_q01",
+      "ial_fs2_2023_06_q02",
+      "ial_fs2_2023_06_q03",
+      "ial_fs2_2023_06_q04",
+      "ial_fs2_2023_06_q05",
+      "ial_fs2_2023_06_q06",
+      "ial_fs2_2023_06_q07",
+      "ial_fs2_2023_06_q08",
+      "ial_fs2_2023_06_q09"
+    ]
+  },
+  {
+    "id": "paper_ial_fp1_2024_01",
+    "track": "alevel_fm",
+    "title": "OxfordAQA IAL Further Maths FP1 (2024-01)",
+    "paper": "IAL FP1",
+    "year": 2024,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/IAL Papers/2024-unitfp1-2024-01-FP1-qp.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "A level fm/IAL Papers/2024-unitfp1-2024-01-FP1-ms.pdf"
+      }
+    ],
+    "question_ids": [
+      "ial_fp1_2024_01_q01",
+      "ial_fp1_2024_01_q02",
+      "ial_fp1_2024_01_q03",
+      "ial_fp1_2024_01_q04",
+      "ial_fp1_2024_01_q05",
+      "ial_fp1_2024_01_q06",
+      "ial_fp1_2024_01_q07",
+      "ial_fp1_2024_01_q08",
+      "ial_fp1_2024_01_q09",
+      "ial_fp1_2024_01_q10"
+    ]
+  },
+  {
+    "id": "paper_ial_fp1_2024_06",
+    "track": "alevel_fm",
+    "title": "OxfordAQA IAL Further Maths FP1 (2024-06)",
+    "paper": "IAL FP1",
+    "year": 2024,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/IAL Papers/2024-unitfp1-2024-06-FP1-qp.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "A level fm/IAL Papers/2024-unitfp1-2024-06-FP1-ms.pdf"
+      }
+    ],
+    "question_ids": [
+      "ial_fp1_2024_06_q01",
+      "ial_fp1_2024_06_q02",
+      "ial_fp1_2024_06_q03",
+      "ial_fp1_2024_06_q04",
+      "ial_fp1_2024_06_q05",
+      "ial_fp1_2024_06_q06",
+      "ial_fp1_2024_06_q07",
+      "ial_fp1_2024_06_q08",
+      "ial_fp1_2024_06_q09",
+      "ial_fp1_2024_06_q10"
+    ]
+  },
+  {
+    "id": "paper_ial_fp2_2024_01",
+    "track": "alevel_fm",
+    "title": "OxfordAQA IAL Further Maths FP2 (2024-01)",
+    "paper": "IAL FP2",
+    "year": 2024,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/IAL Papers/2024-unitfp2-2024-01-FP2-qp.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "A level fm/IAL Papers/2024-unitfp2-2024-01-FP2-ms.pdf"
+      }
+    ],
+    "question_ids": [
+      "ial_fp2_2024_01_q01",
+      "ial_fp2_2024_01_q02",
+      "ial_fp2_2024_01_q03",
+      "ial_fp2_2024_01_q04",
+      "ial_fp2_2024_01_q05",
+      "ial_fp2_2024_01_q06",
+      "ial_fp2_2024_01_q07",
+      "ial_fp2_2024_01_q08",
+      "ial_fp2_2024_01_q09",
+      "ial_fp2_2024_01_q10",
+      "ial_fp2_2024_01_q11",
+      "ial_fp2_2024_01_q12",
+      "ial_fp2_2024_01_q13",
+      "ial_fp2_2024_01_q14"
+    ]
+  },
+  {
+    "id": "paper_ial_fp2_2024_06",
+    "track": "alevel_fm",
+    "title": "OxfordAQA IAL Further Maths FP2 (2024-06)",
+    "paper": "IAL FP2",
+    "year": 2024,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/IAL Papers/2024-unitfp2-2024-06-FP2-qp.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "A level fm/IAL Papers/2024-unitfp2-2024-06-FP2-ms.pdf"
+      }
+    ],
+    "question_ids": [
+      "ial_fp2_2024_06_q01",
+      "ial_fp2_2024_06_q02",
+      "ial_fp2_2024_06_q03",
+      "ial_fp2_2024_06_q04",
+      "ial_fp2_2024_06_q05",
+      "ial_fp2_2024_06_q06",
+      "ial_fp2_2024_06_q07",
+      "ial_fp2_2024_06_q08",
+      "ial_fp2_2024_06_q09",
+      "ial_fp2_2024_06_q10",
+      "ial_fp2_2024_06_q11",
+      "ial_fp2_2024_06_q12",
+      "ial_fp2_2024_06_q13",
+      "ial_fp2_2024_06_q14"
+    ]
+  },
+  {
+    "id": "paper_ial_fs2_2024_01",
+    "track": "alevel_fm",
+    "title": "OxfordAQA IAL Further Maths FS2 (2024-01)",
+    "paper": "IAL FS2",
+    "year": 2024,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/IAL Papers/2024-unitfs2-2024-01-FS2-qp.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "A level fm/IAL Papers/2024-unitfs2-2024-01-FS2-ms.pdf"
+      }
+    ],
+    "question_ids": [
+      "ial_fs2_2024_01_q01",
+      "ial_fs2_2024_01_q02",
+      "ial_fs2_2024_01_q03",
+      "ial_fs2_2024_01_q04",
+      "ial_fs2_2024_01_q05",
+      "ial_fs2_2024_01_q06",
+      "ial_fs2_2024_01_q07",
+      "ial_fs2_2024_01_q08",
+      "ial_fs2_2024_01_q09",
+      "ial_fs2_2024_01_q10"
+    ]
+  },
+  {
+    "id": "paper_ial_fs2_2024_06",
+    "track": "alevel_fm",
+    "title": "OxfordAQA IAL Further Maths FS2 (2024-06)",
+    "paper": "IAL FS2",
+    "year": 2024,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/IAL Papers/2024-unitfs2-2024-06-FS2-qp.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "A level fm/IAL Papers/2024-unitfs2-2024-06-FS2-ms.pdf"
+      }
+    ],
+    "question_ids": [
+      "ial_fs2_2024_06_q01",
+      "ial_fs2_2024_06_q02",
+      "ial_fs2_2024_06_q03",
+      "ial_fs2_2024_06_q04",
+      "ial_fs2_2024_06_q05",
+      "ial_fs2_2024_06_q06",
+      "ial_fs2_2024_06_q07",
+      "ial_fs2_2024_06_q08",
+      "ial_fs2_2024_06_q09",
+      "ial_fs2_2024_06_q10"
+    ]
+  },
+  {
+    "id": "paper_ial_fp1_2025_01",
+    "track": "alevel_fm",
+    "title": "OxfordAQA IAL Further Maths FP1 (2025-01)",
+    "paper": "IAL FP1",
+    "year": 2025,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/IAL Papers/2025-unitfp1-2025-01-FP1-qp.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "A level fm/IAL Papers/2025-unitfp1-2025-01-FP1-ms.pdf"
+      }
+    ],
+    "question_ids": [
+      "ial_fp1_2025_01_q01",
+      "ial_fp1_2025_01_q02",
+      "ial_fp1_2025_01_q03",
+      "ial_fp1_2025_01_q04",
+      "ial_fp1_2025_01_q05",
+      "ial_fp1_2025_01_q06",
+      "ial_fp1_2025_01_q07",
+      "ial_fp1_2025_01_q08",
+      "ial_fp1_2025_01_q09",
+      "ial_fp1_2025_01_q10"
+    ]
+  },
+  {
+    "id": "paper_ial_fp1_2025_06",
+    "track": "alevel_fm",
+    "title": "OxfordAQA IAL Further Maths FP1 (2025-06)",
+    "paper": "IAL FP1",
+    "year": 2025,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/IAL Papers/2025-unitfp1-2025-06-FP1-qp.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "A level fm/IAL Papers/2025-unitfp1-2025-06-FP1-ms.pdf"
+      }
+    ],
+    "question_ids": [
+      "ial_fp1_2025_06_q01",
+      "ial_fp1_2025_06_q02",
+      "ial_fp1_2025_06_q03",
+      "ial_fp1_2025_06_q04",
+      "ial_fp1_2025_06_q05",
+      "ial_fp1_2025_06_q06",
+      "ial_fp1_2025_06_q07",
+      "ial_fp1_2025_06_q08",
+      "ial_fp1_2025_06_q09"
+    ]
+  },
+  {
+    "id": "paper_ial_fp2_2025_01",
+    "track": "alevel_fm",
+    "title": "OxfordAQA IAL Further Maths FP2 (2025-01)",
+    "paper": "IAL FP2",
+    "year": 2025,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/IAL Papers/2025-unitfp2-2025-01-FP2-qp.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "A level fm/IAL Papers/2025-unitfp2-2025-01-FP2-ms.pdf"
+      }
+    ],
+    "question_ids": [
+      "ial_fp2_2025_01_q01",
+      "ial_fp2_2025_01_q02",
+      "ial_fp2_2025_01_q03",
+      "ial_fp2_2025_01_q04",
+      "ial_fp2_2025_01_q05",
+      "ial_fp2_2025_01_q06",
+      "ial_fp2_2025_01_q07",
+      "ial_fp2_2025_01_q08",
+      "ial_fp2_2025_01_q09",
+      "ial_fp2_2025_01_q10",
+      "ial_fp2_2025_01_q11",
+      "ial_fp2_2025_01_q12",
+      "ial_fp2_2025_01_q13",
+      "ial_fp2_2025_01_q14",
+      "ial_fp2_2025_01_q15"
+    ]
+  },
+  {
+    "id": "paper_ial_fp2_2025_06",
+    "track": "alevel_fm",
+    "title": "OxfordAQA IAL Further Maths FP2 (2025-06)",
+    "paper": "IAL FP2",
+    "year": 2025,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/IAL Papers/2025-unitfp2-2025-06-FP2-qp.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "A level fm/IAL Papers/2025-unitfp2-2025-06-FP2-ms.pdf"
+      }
+    ],
+    "question_ids": [
+      "ial_fp2_2025_06_q01",
+      "ial_fp2_2025_06_q02",
+      "ial_fp2_2025_06_q03",
+      "ial_fp2_2025_06_q04",
+      "ial_fp2_2025_06_q05",
+      "ial_fp2_2025_06_q06",
+      "ial_fp2_2025_06_q07",
+      "ial_fp2_2025_06_q08",
+      "ial_fp2_2025_06_q09",
+      "ial_fp2_2025_06_q10",
+      "ial_fp2_2025_06_q11",
+      "ial_fp2_2025_06_q12",
+      "ial_fp2_2025_06_q13",
+      "ial_fp2_2025_06_q14",
+      "ial_fp2_2025_06_q15"
+    ]
+  },
+  {
+    "id": "paper_ial_fs2_2025_01",
+    "track": "alevel_fm",
+    "title": "OxfordAQA IAL Further Maths FS2 (2025-01)",
+    "paper": "IAL FS2",
+    "year": 2025,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/IAL Papers/2025-unitfs2-2025-01-FS2-qp.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "A level fm/IAL Papers/2025-unitfs2-2025-01-FS2-ms.pdf"
+      }
+    ],
+    "question_ids": [
+      "ial_fs2_2025_01_q01",
+      "ial_fs2_2025_01_q02",
+      "ial_fs2_2025_01_q03",
+      "ial_fs2_2025_01_q04",
+      "ial_fs2_2025_01_q05",
+      "ial_fs2_2025_01_q06",
+      "ial_fs2_2025_01_q07",
+      "ial_fs2_2025_01_q08"
+    ]
+  },
+  {
+    "id": "paper_ial_fs2_2025_06",
+    "track": "alevel_fm",
+    "title": "OxfordAQA IAL Further Maths FS2 (2025-06)",
+    "paper": "IAL FS2",
+    "year": 2025,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/IAL Papers/2025-unitfs2-2025-06-FS2-qp.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Official Mark Scheme",
+        "pdf_rel": "A level fm/IAL Papers/2025-unitfs2-2025-06-FS2-ms.pdf"
+      }
+    ],
+    "question_ids": [
+      "ial_fs2_2025_06_q01",
+      "ial_fs2_2025_06_q02",
+      "ial_fs2_2025_06_q03",
+      "ial_fs2_2025_06_q04",
+      "ial_fs2_2025_06_q05",
+      "ial_fs2_2025_06_q06",
+      "ial_fs2_2025_06_q07",
+      "ial_fs2_2025_06_q08",
+      "ial_fs2_2025_06_q09"
+    ]
+  },
+  {
+    "id": "paper_aqa_pure_june_2019",
+    "track": "alevel_fm",
+    "title": "AQA Further Maths 7367/1 Pure (June 2019)",
+    "paper": "7367/1 Pure",
+    "year": 2019,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/pure pps/June 2019 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/pure pps/June 2019 MS.pdf"
+      }
+    ],
+    "question_ids": []
+  },
+  {
+    "id": "paper_aqa_pure_june_2020",
+    "track": "alevel_fm",
+    "title": "AQA Further Maths 7367/1 Pure (June 2020)",
+    "paper": "7367/1 Pure",
+    "year": 2020,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/pure pps/June 2020 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/pure pps/June 2020 MS.pdf"
+      }
+    ],
+    "question_ids": []
+  },
+  {
+    "id": "paper_aqa_pure_june_2021",
+    "track": "alevel_fm",
+    "title": "AQA Further Maths 7367/1 Pure (June 2021)",
+    "paper": "7367/1 Pure",
+    "year": 2021,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/pure pps/June 2021 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/pure pps/June 2021 MS.pdf"
+      }
+    ],
+    "question_ids": []
+  },
+  {
+    "id": "paper_aqa_pure_june_2022",
+    "track": "alevel_fm",
+    "title": "AQA Further Maths 7367/1 Pure (June 2022)",
+    "paper": "7367/1 Pure",
+    "year": 2022,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/pure pps/June 2022 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/pure pps/June 2022 MS.pdf"
+      }
+    ],
+    "question_ids": []
+  },
+  {
+    "id": "paper_aqa_pure_june_2023",
+    "track": "alevel_fm",
+    "title": "AQA Further Maths 7367/1 Pure (June 2023)",
+    "paper": "7367/1 Pure",
+    "year": 2023,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/pure pps/June 2023 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/pure pps/June 2023 MS.pdf"
+      }
+    ],
+    "question_ids": []
+  },
+  {
+    "id": "paper_aqa_pure_june_2024",
+    "track": "alevel_fm",
+    "title": "AQA Further Maths 7367/1 Pure (June 2024)",
+    "paper": "7367/1 Pure",
+    "year": 2024,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/pure pps/June 2024 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/pure pps/June 2024 MS.pdf"
+      }
+    ],
+    "question_ids": []
+  },
+  {
+    "id": "paper_aqa_pure_specimen",
+    "track": "alevel_fm",
+    "title": "AQA Further Maths 7367/1 Pure (Specimen)",
+    "paper": "7367/1 Pure",
+    "year": 2018,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/pure pps/Specimen QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/pure pps/Specimen MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "aqa_fm_7367_1_spec_q02",
+      "aqa_fm_7367_1_spec_q04",
+      "aqa_fm_7367_1_spec_q06"
+    ]
+  },
+  {
+    "id": "paper_aqa_discrete_june_2019",
+    "track": "alevel_fm",
+    "title": "AQA Further Maths 7367/3D Discrete (June 2019)",
+    "paper": "7367/3D Discrete",
+    "year": 2019,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/discrete pps/June 2019 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/discrete pps/June 2019 MS.pdf"
+      }
+    ],
+    "question_ids": []
+  },
+  {
+    "id": "paper_aqa_discrete_june_2020",
+    "track": "alevel_fm",
+    "title": "AQA Further Maths 7367/3D Discrete (June 2020)",
+    "paper": "7367/3D Discrete",
+    "year": 2020,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/discrete pps/June 2020 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/discrete pps/June 2020 MS.pdf"
+      }
+    ],
+    "question_ids": []
+  },
+  {
+    "id": "paper_aqa_discrete_june_2021",
+    "track": "alevel_fm",
+    "title": "AQA Further Maths 7367/3D Discrete (June 2021)",
+    "paper": "7367/3D Discrete",
+    "year": 2021,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/discrete pps/June 2021 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/discrete pps/June 2021 MS.pdf"
+      }
+    ],
+    "question_ids": []
+  },
+  {
+    "id": "paper_aqa_discrete_june_2022",
+    "track": "alevel_fm",
+    "title": "AQA Further Maths 7367/3D Discrete (June 2022)",
+    "paper": "7367/3D Discrete",
+    "year": 2022,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/discrete pps/June 2022 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/discrete pps/June 2022 MS.pdf"
+      }
+    ],
+    "question_ids": []
+  },
+  {
+    "id": "paper_aqa_discrete_june_2023",
+    "track": "alevel_fm",
+    "title": "AQA Further Maths 7367/3D Discrete (June 2023)",
+    "paper": "7367/3D Discrete",
+    "year": 2023,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/discrete pps/June 2023 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/discrete pps/June 2023 MS.pdf"
+      }
+    ],
+    "question_ids": []
+  },
+  {
+    "id": "paper_aqa_discrete_june_2024",
+    "track": "alevel_fm",
+    "title": "AQA Further Maths 7367/3D Discrete (June 2024)",
+    "paper": "7367/3D Discrete",
+    "year": 2024,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/discrete pps/June 2024 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/discrete pps/June 2024 MS.pdf"
+      }
+    ],
+    "question_ids": []
+  },
+  {
+    "id": "paper_aqa_discrete_specimen",
+    "track": "alevel_fm",
+    "title": "AQA Further Maths 7367/3D Discrete (Specimen)",
+    "paper": "7367/3D Discrete",
+    "year": 2018,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/discrete pps/Specimen QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/discrete pps/Specimen MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "aqa_fm_7367_3d_spec_q02"
+    ]
+  },
+  {
+    "id": "paper_ial_al_algebra_and_functions_pdf",
+    "track": "alevel_maths",
+    "title": "OxfordAQA IAL Maths QBT — Algebra and Functions",
+    "paper": "IAL Maths QBT",
+    "year": 2023,
+    "pages": 30,
+    "scanned": false,
+    "pdf_rel": "A level fm/A LEVEL MATHS/IAL QBT/Algebra_and_Functions.pdf",
+    "aux_pdfs": [],
+    "question_ids": []
+  },
+  {
+    "id": "paper_ial_al_coordinate_geometry_pdf",
+    "track": "alevel_maths",
+    "title": "OxfordAQA IAL Maths QBT — Coordinate Geometry",
+    "paper": "IAL Maths QBT",
+    "year": 2023,
+    "pages": 30,
+    "scanned": false,
+    "pdf_rel": "A level fm/A LEVEL MATHS/IAL QBT/Coordinate_Geometry.pdf",
+    "aux_pdfs": [],
+    "question_ids": []
+  },
+  {
+    "id": "paper_ial_al_differentiation_pdf",
+    "track": "alevel_maths",
+    "title": "OxfordAQA IAL Maths QBT — Differentiation",
+    "paper": "IAL Maths QBT",
+    "year": 2023,
+    "pages": 30,
+    "scanned": false,
+    "pdf_rel": "A level fm/A LEVEL MATHS/IAL QBT/Differentiation.pdf",
+    "aux_pdfs": [],
+    "question_ids": []
+  },
+  {
+    "id": "paper_ial_al_exponentials_and_logarithms_pdf",
+    "track": "alevel_maths",
+    "title": "OxfordAQA IAL Maths QBT — Exponentials and Logarithms",
+    "paper": "IAL Maths QBT",
+    "year": 2023,
+    "pages": 30,
+    "scanned": false,
+    "pdf_rel": "A level fm/A LEVEL MATHS/IAL QBT/Exponentials_and_Logarithms.pdf",
+    "aux_pdfs": [],
+    "question_ids": []
+  },
+  {
+    "id": "paper_ial_al_integration_pdf",
+    "track": "alevel_maths",
+    "title": "OxfordAQA IAL Maths QBT — Integration",
+    "paper": "IAL Maths QBT",
+    "year": 2023,
+    "pages": 30,
+    "scanned": false,
+    "pdf_rel": "A level fm/A LEVEL MATHS/IAL QBT/Integration.pdf",
+    "aux_pdfs": [],
+    "question_ids": []
+  },
+  {
+    "id": "paper_ial_al_numerical_methods_pdf",
+    "track": "alevel_maths",
+    "title": "OxfordAQA IAL Maths QBT — Numerical Methods",
+    "paper": "IAL Maths QBT",
+    "year": 2023,
+    "pages": 30,
+    "scanned": false,
+    "pdf_rel": "A level fm/A LEVEL MATHS/IAL QBT/Numerical_Methods.pdf",
+    "aux_pdfs": [],
+    "question_ids": []
+  },
+  {
+    "id": "paper_ial_al_proof_pdf",
+    "track": "alevel_maths",
+    "title": "OxfordAQA IAL Maths QBT — Proof",
+    "paper": "IAL Maths QBT",
+    "year": 2023,
+    "pages": 30,
+    "scanned": false,
+    "pdf_rel": "A level fm/A LEVEL MATHS/IAL QBT/Proof.pdf",
+    "aux_pdfs": [],
+    "question_ids": []
+  },
+  {
+    "id": "paper_ial_al_sequences_and_series_pdf",
+    "track": "alevel_maths",
+    "title": "OxfordAQA IAL Maths QBT — Sequences and Series",
+    "paper": "IAL Maths QBT",
+    "year": 2023,
+    "pages": 30,
+    "scanned": false,
+    "pdf_rel": "A level fm/A LEVEL MATHS/IAL QBT/Sequences_and_Series.pdf",
+    "aux_pdfs": [],
+    "question_ids": []
+  },
+  {
+    "id": "paper_ial_al_trigonometry_pdf",
+    "track": "alevel_maths",
+    "title": "OxfordAQA IAL Maths QBT — Trigonometry",
+    "paper": "IAL Maths QBT",
+    "year": 2023,
+    "pages": 30,
+    "scanned": false,
+    "pdf_rel": "A level fm/A LEVEL MATHS/IAL QBT/Trigonometry.pdf",
+    "aux_pdfs": [],
+    "question_ids": []
+  },
+  {
+    "id": "paper_ial_fs_a_variance_tests_qp_pdf",
+    "track": "alevel_fm",
+    "title": "OxfordAQA IAL Stats QBT — A Variance Tests",
+    "paper": "IAL Stats QBT",
+    "year": 2023,
+    "pages": 20,
+    "scanned": true,
+    "pdf_rel": "A level fm/stats qbt/international a level qbt/A_Variance_Tests_QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Mark Scheme",
+        "pdf_rel": "A level fm/stats qbt/international a level qbt/A_Variance_Tests_MS.pdf"
+      }
+    ],
+    "question_ids": []
+  },
+  {
+    "id": "paper_ial_fs_b_t_tests_qp_pdf",
+    "track": "alevel_fm",
+    "title": "OxfordAQA IAL Stats QBT — B t tests",
+    "paper": "IAL Stats QBT",
+    "year": 2023,
+    "pages": 20,
+    "scanned": true,
+    "pdf_rel": "A level fm/stats qbt/international a level qbt/B_t_tests_QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Mark Scheme",
+        "pdf_rel": "A level fm/stats qbt/international a level qbt/B_t_tests_MS.pdf"
+      }
+    ],
+    "question_ids": []
+  },
+  {
+    "id": "paper_ial_fs_c_chi_squared_tests_qp_pdf",
+    "track": "alevel_fm",
+    "title": "OxfordAQA IAL Stats QBT — C Chi Squared Tests",
+    "paper": "IAL Stats QBT",
+    "year": 2023,
+    "pages": 20,
+    "scanned": true,
+    "pdf_rel": "A level fm/stats qbt/international a level qbt/C_Chi_Squared_Tests_QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Mark Scheme",
+        "pdf_rel": "A level fm/stats qbt/international a level qbt/C_Chi_Squared_Tests_MS.pdf"
+      }
+    ],
+    "question_ids": []
+  },
+  {
+    "id": "paper_ial_fs_d_power_of_tests_qp_pdf",
+    "track": "alevel_fm",
+    "title": "OxfordAQA IAL Stats QBT — D Power of Tests",
+    "paper": "IAL Stats QBT",
+    "year": 2023,
+    "pages": 20,
+    "scanned": true,
+    "pdf_rel": "A level fm/stats qbt/international a level qbt/D_Power_of_Tests_QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Mark Scheme",
+        "pdf_rel": "A level fm/A LEVEL MATHS/IAL QBT/D_Power_of_Tests_MS.pdf"
+      }
+    ],
+    "question_ids": []
+  },
+  {
+    "id": "paper_ial_fs_h_hypothesis_testing_normal_qp_pdf",
+    "track": "alevel_fm",
+    "title": "OxfordAQA IAL Stats QBT — H Hypothesis Testing Normal",
+    "paper": "IAL Stats QBT",
+    "year": 2023,
+    "pages": 20,
+    "scanned": true,
+    "pdf_rel": "A level fm/stats qbt/international a level qbt/H_Hypothesis_Testing_Normal_QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Mark Scheme",
+        "pdf_rel": "A level fm/stats qbt/international a level qbt/H_Hypothesis_Testing_Normal_MS.pdf"
+      }
+    ],
+    "question_ids": []
+  },
+  {
+    "id": "paper_ial_fs_i_continuous_distributions_qp_pdf",
+    "track": "alevel_fm",
+    "title": "OxfordAQA IAL Stats QBT — I Continuous Distributions",
+    "paper": "IAL Stats QBT",
+    "year": 2023,
+    "pages": 20,
+    "scanned": true,
+    "pdf_rel": "A level fm/stats qbt/international a level qbt/I_Continuous_Distributions_QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Mark Scheme",
+        "pdf_rel": "A level fm/stats qbt/international a level qbt/I_Continuous_Distributions_MS.pdf"
+      }
+    ],
+    "question_ids": []
+  },
+  {
+    "id": "paper_aqa_fm_qbt_01_proof_by_induction_qbt_pdf",
+    "track": "alevel_fm",
+    "title": "AQA FM Pure Topic Pack — 01 Proof by Induction",
+    "paper": "AQA FM QBT",
+    "year": 2024,
+    "pages": 16,
+    "scanned": false,
+    "pdf_rel": "A level fm/pure pps/Questions_By_Topic/01_Proof_by_Induction_QBT.pdf",
+    "aux_pdfs": [],
+    "question_ids": []
+  },
+  {
+    "id": "paper_aqa_fm_qbt_02_complex_numbers_qbt_pdf",
+    "track": "alevel_fm",
+    "title": "AQA FM Pure Topic Pack — 02 Complex Numbers",
+    "paper": "AQA FM QBT",
+    "year": 2024,
+    "pages": 16,
+    "scanned": false,
+    "pdf_rel": "A level fm/pure pps/Questions_By_Topic/02_Complex_Numbers_QBT.pdf",
+    "aux_pdfs": [],
+    "question_ids": []
+  },
+  {
+    "id": "paper_aqa_fm_qbt_03_matrices_and_linear_transformations_qbt_pdf",
+    "track": "alevel_fm",
+    "title": "AQA FM Pure Topic Pack — 03 Matrices and Linear Transformations",
+    "paper": "AQA FM QBT",
+    "year": 2024,
+    "pages": 16,
+    "scanned": false,
+    "pdf_rel": "A level fm/pure pps/Questions_By_Topic/03_Matrices_and_Linear_Transformations_QBT.pdf",
+    "aux_pdfs": [],
+    "question_ids": []
+  },
+  {
+    "id": "paper_aqa_fm_qbt_04_roots_of_polynomials_qbt_pdf",
+    "track": "alevel_fm",
+    "title": "AQA FM Pure Topic Pack — 04 Roots of Polynomials",
+    "paper": "AQA FM QBT",
+    "year": 2024,
+    "pages": 16,
+    "scanned": false,
+    "pdf_rel": "A level fm/pure pps/Questions_By_Topic/04_Roots_of_Polynomials_QBT.pdf",
+    "aux_pdfs": [],
+    "question_ids": []
+  },
+  {
+    "id": "paper_aqa_fm_qbt_05_series_and_method_of_differences_qbt_pdf",
+    "track": "alevel_fm",
+    "title": "AQA FM Pure Topic Pack — 05 Series and Method of Differences",
+    "paper": "AQA FM QBT",
+    "year": 2024,
+    "pages": 16,
+    "scanned": false,
+    "pdf_rel": "A level fm/pure pps/Questions_By_Topic/05_Series_and_Method_of_Differences_QBT.pdf",
+    "aux_pdfs": [],
+    "question_ids": []
+  },
+  {
+    "id": "paper_aqa_fm_qbt_06_maclaurin_series_and_limits_qbt_pdf",
+    "track": "alevel_fm",
+    "title": "AQA FM Pure Topic Pack — 06 Maclaurin Series and Limits",
+    "paper": "AQA FM QBT",
+    "year": 2024,
+    "pages": 16,
+    "scanned": false,
+    "pdf_rel": "A level fm/pure pps/Questions_By_Topic/06_Maclaurin_Series_and_Limits_QBT.pdf",
+    "aux_pdfs": [],
+    "question_ids": []
+  },
+  {
+    "id": "paper_aqa_fm_qbt_07_graphs_conics_inequalities_and_transformations_qbt_pdf",
+    "track": "alevel_fm",
+    "title": "AQA FM Pure Topic Pack — 07 Graphs Conics Inequalities and Transformations",
+    "paper": "AQA FM QBT",
+    "year": 2024,
+    "pages": 16,
+    "scanned": false,
+    "pdf_rel": "A level fm/pure pps/Questions_By_Topic/07_Graphs_Conics_Inequalities_and_Transformations_QBT.pdf",
+    "aux_pdfs": [],
+    "question_ids": []
+  },
+  {
+    "id": "paper_aqa_fm_qbt_08_further_calculus_qbt_pdf",
+    "track": "alevel_fm",
+    "title": "AQA FM Pure Topic Pack — 08 Further Calculus",
+    "paper": "AQA FM QBT",
+    "year": 2024,
+    "pages": 16,
+    "scanned": false,
+    "pdf_rel": "A level fm/pure pps/Questions_By_Topic/08_Further_Calculus_QBT.pdf",
+    "aux_pdfs": [],
+    "question_ids": []
+  },
+  {
+    "id": "paper_aqa_fm_qbt_09_vectors_and_3d_geometry_qbt_pdf",
+    "track": "alevel_fm",
+    "title": "AQA FM Pure Topic Pack — 09 Vectors and 3D Geometry",
+    "paper": "AQA FM QBT",
+    "year": 2024,
+    "pages": 16,
+    "scanned": false,
+    "pdf_rel": "A level fm/pure pps/Questions_By_Topic/09_Vectors_and_3D_Geometry_QBT.pdf",
+    "aux_pdfs": [],
+    "question_ids": []
+  },
+  {
+    "id": "paper_aqa_fm_qbt_10_polar_coordinates_qbt_pdf",
+    "track": "alevel_fm",
+    "title": "AQA FM Pure Topic Pack — 10 Polar Coordinates",
+    "paper": "AQA FM QBT",
+    "year": 2024,
+    "pages": 16,
+    "scanned": false,
+    "pdf_rel": "A level fm/pure pps/Questions_By_Topic/10_Polar_Coordinates_QBT.pdf",
+    "aux_pdfs": [],
+    "question_ids": []
+  },
+  {
+    "id": "paper_aqa_fm_qbt_11_hyperbolic_functions_qbt_pdf",
+    "track": "alevel_fm",
+    "title": "AQA FM Pure Topic Pack — 11 Hyperbolic Functions",
+    "paper": "AQA FM QBT",
+    "year": 2024,
+    "pages": 16,
+    "scanned": false,
+    "pdf_rel": "A level fm/pure pps/Questions_By_Topic/11_Hyperbolic_Functions_QBT.pdf",
+    "aux_pdfs": [],
+    "question_ids": []
+  },
+  {
+    "id": "paper_aqa_fm_qbt_12_differential_equations_qbt_pdf",
+    "track": "alevel_fm",
+    "title": "AQA FM Pure Topic Pack — 12 Differential Equations",
+    "paper": "AQA FM QBT",
+    "year": 2024,
+    "pages": 16,
+    "scanned": false,
+    "pdf_rel": "A level fm/pure pps/Questions_By_Topic/12_Differential_Equations_QBT.pdf",
+    "aux_pdfs": [],
+    "question_ids": []
+  },
+  {
+    "id": "paper_aqa_fm_qbt_13_numerical_methods_qbt_pdf",
+    "track": "alevel_fm",
+    "title": "AQA FM Pure Topic Pack — 13 Numerical Methods",
+    "paper": "AQA FM QBT",
+    "year": 2024,
+    "pages": 16,
+    "scanned": false,
+    "pdf_rel": "A level fm/pure pps/Questions_By_Topic/13_Numerical_Methods_QBT.pdf",
+    "aux_pdfs": [],
+    "question_ids": []
+  },
+  {
+    "id": "paper_tmua_beyond_horizon_set_1_paper_1_qp_pdf",
+    "track": "tmua",
+    "title": "TMUA — Beyond Horizon Set 1 Paper 1 QP",
+    "paper": "TMUA",
+    "year": 2024,
+    "pages": 20,
+    "scanned": false,
+    "pdf_rel": "A level fm/TMUA/Beyond Horizon Set 1 Paper 1 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Worked Solutions",
+        "pdf_rel": "A level fm/TMUA/Beyond Horizon Set 2 Paper 1 Solutions.pdf"
+      },
+      {
+        "label": "Worked Solutions",
+        "pdf_rel": "A level fm/TMUA/Beyond Horizon Set 2 Paper 2 Solutions.pdf"
+      },
+      {
+        "label": "Worked Solutions",
+        "pdf_rel": "A level fm/TMUA/Beyond Horizon Set 3 Paper 1 Solutions.pdf"
+      },
+      {
+        "label": "Worked Solutions",
+        "pdf_rel": "A level fm/TMUA/Beyond Horizon Set 3 Paper 2 Solutions.pdf"
+      },
+      {
+        "label": "Worked Solutions",
+        "pdf_rel": "A level fm/TMUA/Beyond Horizon Set 4 Paper 1 Solutions.pdf"
+      }
+    ],
+    "question_ids": []
+  },
+  {
+    "id": "paper_tmua_beyond_horizon_set_1_paper_2_qp_pdf",
+    "track": "tmua",
+    "title": "TMUA — Beyond Horizon Set 1 Paper 2 QP",
+    "paper": "TMUA",
+    "year": 2024,
+    "pages": 20,
+    "scanned": false,
+    "pdf_rel": "A level fm/TMUA/Beyond Horizon Set 1 Paper 2 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Worked Solutions",
+        "pdf_rel": "A level fm/TMUA/Beyond Horizon Set 2 Paper 1 Solutions.pdf"
+      },
+      {
+        "label": "Worked Solutions",
+        "pdf_rel": "A level fm/TMUA/Beyond Horizon Set 2 Paper 2 Solutions.pdf"
+      },
+      {
+        "label": "Worked Solutions",
+        "pdf_rel": "A level fm/TMUA/Beyond Horizon Set 3 Paper 1 Solutions.pdf"
+      },
+      {
+        "label": "Worked Solutions",
+        "pdf_rel": "A level fm/TMUA/Beyond Horizon Set 3 Paper 2 Solutions.pdf"
+      },
+      {
+        "label": "Worked Solutions",
+        "pdf_rel": "A level fm/TMUA/Beyond Horizon Set 4 Paper 1 Solutions.pdf"
+      }
+    ],
+    "question_ids": []
+  },
+  {
+    "id": "paper_tmua_beyond_horizon_set_2_paper_1_qp_pdf",
+    "track": "tmua",
+    "title": "TMUA — Beyond Horizon Set 2 Paper 1 QP",
+    "paper": "TMUA",
+    "year": 2024,
+    "pages": 20,
+    "scanned": false,
+    "pdf_rel": "A level fm/TMUA/Beyond Horizon Set 2 Paper 1 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Worked Solutions",
+        "pdf_rel": "A level fm/TMUA/Beyond Horizon Set 2 Paper 1 Solutions.pdf"
+      },
+      {
+        "label": "Worked Solutions",
+        "pdf_rel": "A level fm/TMUA/Beyond Horizon Set 2 Paper 2 Solutions.pdf"
+      },
+      {
+        "label": "Worked Solutions",
+        "pdf_rel": "A level fm/TMUA/Beyond Horizon Set 3 Paper 1 Solutions.pdf"
+      },
+      {
+        "label": "Worked Solutions",
+        "pdf_rel": "A level fm/TMUA/Beyond Horizon Set 3 Paper 2 Solutions.pdf"
+      },
+      {
+        "label": "Worked Solutions",
+        "pdf_rel": "A level fm/TMUA/Beyond Horizon Set 4 Paper 1 Solutions.pdf"
+      }
+    ],
+    "question_ids": []
+  },
+  {
+    "id": "paper_tmua_beyond_horizon_set_2_paper_2_qp_pdf",
+    "track": "tmua",
+    "title": "TMUA — Beyond Horizon Set 2 Paper 2 QP",
+    "paper": "TMUA",
+    "year": 2024,
+    "pages": 20,
+    "scanned": false,
+    "pdf_rel": "A level fm/TMUA/Beyond Horizon Set 2 Paper 2 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Worked Solutions",
+        "pdf_rel": "A level fm/TMUA/Beyond Horizon Set 2 Paper 1 Solutions.pdf"
+      },
+      {
+        "label": "Worked Solutions",
+        "pdf_rel": "A level fm/TMUA/Beyond Horizon Set 2 Paper 2 Solutions.pdf"
+      },
+      {
+        "label": "Worked Solutions",
+        "pdf_rel": "A level fm/TMUA/Beyond Horizon Set 3 Paper 1 Solutions.pdf"
+      },
+      {
+        "label": "Worked Solutions",
+        "pdf_rel": "A level fm/TMUA/Beyond Horizon Set 3 Paper 2 Solutions.pdf"
+      },
+      {
+        "label": "Worked Solutions",
+        "pdf_rel": "A level fm/TMUA/Beyond Horizon Set 4 Paper 1 Solutions.pdf"
+      }
+    ],
+    "question_ids": []
+  },
+  {
+    "id": "paper_tmua_beyond_horizon_set_3_paper_1_qp_pdf",
+    "track": "tmua",
+    "title": "TMUA — Beyond Horizon Set 3 Paper 1 QP",
+    "paper": "TMUA",
+    "year": 2024,
+    "pages": 20,
+    "scanned": false,
+    "pdf_rel": "A level fm/TMUA/Beyond Horizon Set 3 Paper 1 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Worked Solutions",
+        "pdf_rel": "A level fm/TMUA/Beyond Horizon Set 2 Paper 1 Solutions.pdf"
+      },
+      {
+        "label": "Worked Solutions",
+        "pdf_rel": "A level fm/TMUA/Beyond Horizon Set 2 Paper 2 Solutions.pdf"
+      },
+      {
+        "label": "Worked Solutions",
+        "pdf_rel": "A level fm/TMUA/Beyond Horizon Set 3 Paper 1 Solutions.pdf"
+      },
+      {
+        "label": "Worked Solutions",
+        "pdf_rel": "A level fm/TMUA/Beyond Horizon Set 3 Paper 2 Solutions.pdf"
+      },
+      {
+        "label": "Worked Solutions",
+        "pdf_rel": "A level fm/TMUA/Beyond Horizon Set 4 Paper 1 Solutions.pdf"
+      }
+    ],
+    "question_ids": []
+  },
+  {
+    "id": "paper_tmua_beyond_horizon_set_3_paper_2_qp_pdf",
+    "track": "tmua",
+    "title": "TMUA — Beyond Horizon Set 3 Paper 2 QP",
+    "paper": "TMUA",
+    "year": 2024,
+    "pages": 20,
+    "scanned": false,
+    "pdf_rel": "A level fm/TMUA/Beyond Horizon Set 3 Paper 2 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Worked Solutions",
+        "pdf_rel": "A level fm/TMUA/Beyond Horizon Set 2 Paper 1 Solutions.pdf"
+      },
+      {
+        "label": "Worked Solutions",
+        "pdf_rel": "A level fm/TMUA/Beyond Horizon Set 2 Paper 2 Solutions.pdf"
+      },
+      {
+        "label": "Worked Solutions",
+        "pdf_rel": "A level fm/TMUA/Beyond Horizon Set 3 Paper 1 Solutions.pdf"
+      },
+      {
+        "label": "Worked Solutions",
+        "pdf_rel": "A level fm/TMUA/Beyond Horizon Set 3 Paper 2 Solutions.pdf"
+      },
+      {
+        "label": "Worked Solutions",
+        "pdf_rel": "A level fm/TMUA/Beyond Horizon Set 4 Paper 1 Solutions.pdf"
+      }
+    ],
+    "question_ids": []
+  },
+  {
+    "id": "paper_tmua_beyond_horizon_set_4_paper_1_qp_pdf",
+    "track": "tmua",
+    "title": "TMUA — Beyond Horizon Set 4 Paper 1 QP",
+    "paper": "TMUA",
+    "year": 2024,
+    "pages": 20,
+    "scanned": false,
+    "pdf_rel": "A level fm/TMUA/Beyond Horizon Set 4 Paper 1 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Worked Solutions",
+        "pdf_rel": "A level fm/TMUA/Beyond Horizon Set 2 Paper 1 Solutions.pdf"
+      },
+      {
+        "label": "Worked Solutions",
+        "pdf_rel": "A level fm/TMUA/Beyond Horizon Set 2 Paper 2 Solutions.pdf"
+      },
+      {
+        "label": "Worked Solutions",
+        "pdf_rel": "A level fm/TMUA/Beyond Horizon Set 3 Paper 1 Solutions.pdf"
+      },
+      {
+        "label": "Worked Solutions",
+        "pdf_rel": "A level fm/TMUA/Beyond Horizon Set 3 Paper 2 Solutions.pdf"
+      },
+      {
+        "label": "Worked Solutions",
+        "pdf_rel": "A level fm/TMUA/Beyond Horizon Set 4 Paper 1 Solutions.pdf"
+      }
+    ],
+    "question_ids": []
+  },
+  {
+    "id": "paper_tmua_hercules_set_2_paper_2_qp_pdf",
+    "track": "tmua",
+    "title": "TMUA — Hercules Set 2 Paper 2 QP",
+    "paper": "TMUA",
+    "year": 2024,
+    "pages": 20,
+    "scanned": false,
+    "pdf_rel": "A level fm/TMUA/Hercules Set 2 Paper 2 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Worked Solutions",
+        "pdf_rel": "A level fm/TMUA/Hercules Set 2 Paper 2 Solutions.pdf"
+      }
+    ],
+    "question_ids": []
+  },
+  {
+    "id": "paper_tmua_hercules_set_3_paper_2_qp_pdf",
+    "track": "tmua",
+    "title": "TMUA — Hercules Set 3 Paper 2 QP",
+    "paper": "TMUA",
+    "year": 2024,
+    "pages": 20,
+    "scanned": false,
+    "pdf_rel": "A level fm/TMUA/Hercules Set 3 Paper 2 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Worked Solutions",
+        "pdf_rel": "A level fm/TMUA/Hercules Set 3 Paper 2 Solutions.pdf"
+      }
+    ],
+    "question_ids": []
+  },
+  {
+    "id": "paper_tmua_tmua_2024_paper_4_1_pdf",
+    "track": "tmua",
+    "title": "TMUA — TMUA 2024 Paper (4)",
+    "paper": "TMUA",
+    "year": 2024,
+    "pages": 20,
+    "scanned": false,
+    "pdf_rel": "A level fm/TMUA/TMUA 2024 Paper (4) (1).pdf",
+    "aux_pdfs": [],
+    "question_ids": []
+  },
+  {
+    "id": "paper_tmua_tmua_paper_1_set_2_formatted_1_pdf",
+    "track": "tmua",
+    "title": "TMUA — TMUA Paper 1 (Set 2) FORMATTED",
+    "paper": "TMUA",
+    "year": 2024,
+    "pages": 20,
+    "scanned": false,
+    "pdf_rel": "A level fm/TMUA/TMUA Paper 1 (Set 2) FORMATTED (1).pdf",
+    "aux_pdfs": [
+      {
+        "label": "Worked Solutions",
+        "pdf_rel": "A level fm/TMUA/TMUA Paper 1 (Set 2) Solutions FORMATTED (1).pdf"
+      },
+      {
+        "label": "Worked Solutions",
+        "pdf_rel": "A level fm/TMUA/TMUA Paper 1 (Set 3) Solutions FORMATTED (1).pdf"
+      }
+    ],
+    "question_ids": []
+  },
+  {
+    "id": "paper_tmua_tmua_paper_1_set_3_formatted_1_pdf",
+    "track": "tmua",
+    "title": "TMUA — TMUA Paper 1 (Set 3) FORMATTED",
+    "paper": "TMUA",
+    "year": 2024,
+    "pages": 20,
+    "scanned": false,
+    "pdf_rel": "A level fm/TMUA/TMUA Paper 1 (Set 3) FORMATTED (1).pdf",
+    "aux_pdfs": [
+      {
+        "label": "Worked Solutions",
+        "pdf_rel": "A level fm/TMUA/TMUA Paper 1 (Set 2) Solutions FORMATTED (1).pdf"
+      },
+      {
+        "label": "Worked Solutions",
+        "pdf_rel": "A level fm/TMUA/TMUA Paper 1 (Set 3) Solutions FORMATTED (1).pdf"
+      }
+    ],
+    "question_ids": []
+  },
+  {
+    "id": "paper_tmua_tmua_paper_2_set_1_formatted_1_pdf",
+    "track": "tmua",
+    "title": "TMUA — TMUA Paper 2 (Set 1) FORMATTED",
+    "paper": "TMUA",
+    "year": 2024,
+    "pages": 20,
+    "scanned": false,
+    "pdf_rel": "A level fm/TMUA/TMUA Paper 2 (Set 1) FORMATTED (1).pdf",
+    "aux_pdfs": [
+      {
+        "label": "Worked Solutions",
+        "pdf_rel": "A level fm/TMUA/TMUA Paper 2 (Set 1) Solutions FORMATTED (1).pdf"
+      }
+    ],
+    "question_ids": []
+  },
+  {
+    "id": "paper_tmua_tmua2025_pdf",
+    "track": "tmua",
+    "title": "TMUA — Tmua2025",
+    "paper": "TMUA",
+    "year": 2024,
+    "pages": 20,
+    "scanned": false,
+    "pdf_rel": "A level fm/TMUA/Tmua2025.pdf",
+    "aux_pdfs": [],
+    "question_ids": []
+  },
+  {
+    "id": "paper_oxbridge_actual_past",
+    "track": "interview",
+    "title": "Actual Past Oxbridge Mathematics Interviews Archive",
+    "paper": "Oxbridge Past Interviews",
+    "year": 2024,
+    "pages": 0,
+    "scanned": false,
+    "pdf_rel": "Maths and extra interesting stuff/interview prep/Actual_Past_Interview_Questions_Compiled.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Worked Solutions & Hints Guide",
+        "pdf_rel": "Oxford_and_Cambridge_Mathematics_Interview_Questions_Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "oxb_past_001",
+      "oxb_past_002",
+      "oxb_past_003",
+      "oxb_past_004",
+      "oxb_past_005",
+      "oxb_past_006",
+      "oxb_past_007",
+      "oxb_past_008",
+      "oxb_past_009",
+      "oxb_past_010",
+      "oxb_past_011",
+      "oxb_past_012",
+      "oxb_past_013",
+      "oxb_past_014",
+      "oxb_past_015",
+      "oxb_past_016",
+      "oxb_past_017",
+      "oxb_past_018",
+      "oxb_past_019",
+      "oxb_past_020",
+      "oxb_past_021",
+      "oxb_past_022",
+      "oxb_past_023",
+      "oxb_past_024",
+      "oxb_past_025",
+      "oxb_past_026",
+      "oxb_past_027",
+      "oxb_past_028",
+      "oxb_past_029",
+      "oxb_past_030",
+      "oxb_past_031",
+      "oxb_past_032",
+      "oxb_past_033",
+      "oxb_past_034",
+      "oxb_past_035",
+      "oxb_past_036",
+      "oxb_past_037",
+      "oxb_past_038",
+      "oxb_past_040",
+      "oxb_past_041",
+      "oxb_past_042",
+      "oxb_past_043",
+      "oxb_past_044",
+      "oxb_past_045",
+      "oxb_past_046",
+      "oxb_past_047",
+      "oxb_past_048",
+      "oxb_past_049",
+      "oxb_past_050",
+      "oxb_past_051",
+      "oxb_past_052",
+      "oxb_past_054",
+      "oxb_past_055",
+      "oxb_past_057",
+      "oxb_past_058",
+      "oxb_past_059",
+      "oxb_past_060",
+      "oxb_past_061",
+      "oxb_past_062",
+      "oxb_past_063",
+      "oxb_past_064",
+      "oxb_past_065",
+      "oxb_past_066",
+      "oxb_past_067",
+      "oxb_past_068",
+      "oxb_past_069",
+      "oxb_past_070",
+      "oxb_past_071",
+      "oxb_past_072",
+      "oxb_past_073",
+      "oxb_past_074",
+      "oxb_past_076",
+      "oxb_past_077",
+      "oxb_past_078",
+      "oxb_past_079",
+      "oxb_past_080",
+      "oxb_past_081",
+      "oxb_past_082",
+      "oxb_past_083",
+      "oxb_past_084",
+      "oxb_past_085",
+      "oxb_past_086",
+      "oxb_past_087",
+      "oxb_past_088",
+      "oxb_past_089",
+      "oxb_past_090",
+      "oxb_past_091",
+      "oxb_past_092",
+      "oxb_past_093",
+      "oxb_past_094",
+      "oxb_past_095",
+      "oxb_past_096",
+      "oxb_past_097",
+      "oxb_past_098",
+      "oxb_past_099",
+      "oxb_past_100",
+      "oxb_past_101",
+      "oxb_past_102",
+      "oxb_past_103",
+      "oxb_past_104",
+      "oxb_past_105",
+      "oxb_past_106",
+      "oxb_past_107",
+      "oxb_past_108",
+      "oxb_past_109",
+      "oxb_past_110",
+      "oxb_past_111",
+      "oxb_past_112",
+      "oxb_past_113",
+      "oxb_past_114",
+      "oxb_past_115",
+      "oxb_past_116",
+      "oxb_past_117",
+      "oxb_past_118",
+      "oxb_past_119",
+      "oxb_past_120",
+      "oxb_past_121",
+      "oxb_past_122",
+      "oxb_past_123",
+      "oxb_past_124",
+      "oxb_past_125",
+      "oxb_past_126",
+      "oxb_past_127",
+      "oxb_past_128",
+      "oxb_past_129",
+      "oxb_past_130",
+      "oxb_past_131",
+      "oxb_past_132",
+      "oxb_past_133",
+      "oxb_past_134",
+      "oxb_past_135",
+      "oxb_past_136",
+      "oxb_past_137",
+      "oxb_past_138",
+      "oxb_past_139",
+      "oxb_past_140",
+      "oxb_past_141",
+      "oxb_past_142",
+      "oxb_past_143",
+      "oxb_past_144",
+      "oxb_past_145",
+      "oxb_past_146",
+      "oxb_past_147",
+      "oxb_past_148",
+      "oxb_past_149",
+      "oxb_past_150",
+      "oxb_past_151",
+      "oxb_past_153",
+      "oxb_past_154",
+      "oxb_past_155",
+      "oxb_past_156",
+      "oxb_past_157",
+      "oxb_past_158",
+      "oxb_past_159",
+      "oxb_past_160",
+      "oxb_past_161",
+      "oxb_past_162",
+      "oxb_past_163",
+      "oxb_past_164"
+    ]
+  },
+  {
+    "id": "paper_oxbridge_mock_1",
+    "track": "interview",
+    "title": "Oxbridge Mock Interview 1 (Curve Sketching, Number Theory & 3D Geometry)",
+    "paper": "Mock Interview 1",
+    "year": 2026,
+    "pages": 0,
+    "scanned": false,
+    "pdf_rel": "mock interviews/Mock Interview 1.pdf",
+    "aux_pdfs": [],
+    "question_ids": [
+      "oxb_mock_1_q01",
+      "oxb_mock_1_q02",
+      "oxb_mock_1_q03",
+      "oxb_mock_1_q04",
+      "oxb_mock_1_q05"
+    ]
+  },
+  {
+    "id": "paper_oxbridge_mock_2",
+    "track": "interview",
+    "title": "Oxbridge Mock Interview 2 (Primes, Prime Gaps & Euler Polynomial)",
+    "paper": "Mock Interview 2",
+    "year": 2026,
+    "pages": 0,
+    "scanned": false,
+    "pdf_rel": "mock interviews/Mock Interview 2.pdf",
+    "aux_pdfs": [],
+    "question_ids": [
+      "oxb_mock_2_q01",
+      "oxb_mock_2_q02",
+      "oxb_mock_2_q03",
+      "oxb_mock_2_q04"
+    ]
+  },
+  {
+    "id": "paper_interview_bridge_fm",
+    "track": "interview",
+    "title": "AQA Further Maths Interview Questions by Topic",
+    "paper": "FM Interview Bridge",
+    "year": 2026,
+    "pages": 0,
+    "scanned": false,
+    "pdf_rel": "AQA_A_Level_Further_Maths_Interview_Questions/AQA_A_Level_Further_Maths_Interview_Questions.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Worked Solutions",
+        "pdf_rel": "AQA_A_Level_Further_Maths_Interview_Questions/AQA_A_Level_Further_Maths_Interview_Questions_Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "aqa_fm_s01_q01",
+      "aqa_fm_s01_q02",
+      "aqa_fm_s01_q03",
+      "aqa_fm_s01_q04",
+      "aqa_fm_s01_q05",
+      "aqa_fm_s02_q01",
+      "aqa_fm_s02_q02",
+      "aqa_fm_s02_q03",
+      "aqa_fm_s02_q04",
+      "aqa_fm_s02_q05",
+      "aqa_fm_s02_q06",
+      "aqa_fm_s03_q01",
+      "aqa_fm_s03_q02",
+      "aqa_fm_s03_q03",
+      "aqa_fm_s03_q04",
+      "aqa_fm_s03_q05",
+      "aqa_fm_s03_q06",
+      "aqa_fm_s04_q01",
+      "aqa_fm_s04_q02",
+      "aqa_fm_s04_q03",
+      "aqa_fm_s04_q04",
+      "aqa_fm_s04_q05",
+      "aqa_fm_s04_q06",
+      "aqa_fm_s04_q07",
+      "aqa_fm_s05_q01",
+      "aqa_fm_s05_q02",
+      "aqa_fm_s05_q03",
+      "aqa_fm_s05_q04",
+      "aqa_fm_s05_q05",
+      "aqa_fm_s05_q06",
+      "aqa_fm_s06_q01",
+      "aqa_fm_s06_q02",
+      "aqa_fm_s06_q03",
+      "aqa_fm_s06_q04",
+      "aqa_fm_s06_q05",
+      "aqa_fm_s07_q01",
+      "aqa_fm_s07_q02",
+      "aqa_fm_s07_q03",
+      "aqa_fm_s07_q04",
+      "aqa_fm_s08_q01",
+      "aqa_fm_s08_q02",
+      "aqa_fm_s08_q03",
+      "aqa_fm_s08_q04",
+      "aqa_fm_s08_q05",
+      "aqa_fm_s09_q01",
+      "aqa_fm_s09_q02",
+      "aqa_fm_s09_q03",
+      "aqa_fm_s09_q04",
+      "aqa_fm_s09_q05",
+      "aqa_fm_s10_q01",
+      "aqa_fm_s10_q02",
+      "aqa_fm_s10_q03",
+      "aqa_fm_s10_q04",
+      "aqa_fm_s11_q01",
+      "aqa_fm_s11_q02",
+      "aqa_fm_s11_q03",
+      "aqa_fm_s11_q04",
+      "aqa_fm_s11_q05",
+      "aqa_fm_s12_q01",
+      "aqa_fm_s12_q02",
+      "aqa_fm_s12_q03",
+      "aqa_fm_s12_q04",
+      "aqa_fm_s12_q05",
+      "aqa_fm_s13_q01",
+      "aqa_fm_s13_q02",
+      "aqa_fm_s13_q03",
+      "aqa_fm_s13_q04",
+      "aqa_fm_s13_q05",
+      "aqa_fm_s14_q01",
+      "aqa_fm_s14_q02",
+      "aqa_fm_s14_q03",
+      "aqa_fm_s14_q04",
+      "aqa_fm_s14_q05",
+      "aqa_fm_s15_q01",
+      "aqa_fm_s15_q02",
+      "aqa_fm_s15_q03",
+      "aqa_fm_s15_q04",
+      "aqa_fm_s15_q05",
+      "aqa_fm_s16_q01",
+      "aqa_fm_s16_q02",
+      "aqa_fm_s16_q03",
+      "aqa_fm_s16_q04",
+      "aqa_fm_s17_q01",
+      "aqa_fm_s17_q02",
+      "aqa_fm_s17_q03",
+      "aqa_fm_s17_q04",
+      "aqa_fm_s18_q01",
+      "aqa_fm_s18_q02",
+      "aqa_fm_s18_q03",
+      "aqa_fm_s18_q04",
+      "aqa_fm_s18_q05"
+    ]
+  },
+  {
+    "id": "paper_interview_bridge_maths",
+    "track": "interview",
+    "title": "AQA A-Level Maths Interview Questions by Topic",
+    "paper": "Maths Interview Bridge",
+    "year": 2026,
+    "pages": 0,
+    "scanned": false,
+    "pdf_rel": "AQA_A_Level_Maths_Interview_Questions/AQA_A_Level_Maths_Interview_Questions.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Worked Solutions",
+        "pdf_rel": "AQA_A_Level_Maths_Interview_Questions/AQA_A_Level_Maths_Interview_Questions_Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "aqa_al_s01_q01",
+      "aqa_al_s01_q02",
+      "aqa_al_s01_q03",
+      "aqa_al_s01_q04",
+      "aqa_al_s01_q05",
+      "aqa_al_s02_q01",
+      "aqa_al_s02_q02",
+      "aqa_al_s02_q03",
+      "aqa_al_s02_q04",
+      "aqa_al_s02_q05",
+      "aqa_al_s03_q01",
+      "aqa_al_s03_q02",
+      "aqa_al_s03_q03",
+      "aqa_al_s03_q04",
+      "aqa_al_s04_q01",
+      "aqa_al_s04_q02",
+      "aqa_al_s04_q03",
+      "aqa_al_s04_q04",
+      "aqa_al_s04_q05",
+      "aqa_al_s05_q01",
+      "aqa_al_s05_q02",
+      "aqa_al_s05_q03",
+      "aqa_al_s05_q04",
+      "aqa_al_s06_q01",
+      "aqa_al_s06_q02",
+      "aqa_al_s06_q03",
+      "aqa_al_s06_q04",
+      "aqa_al_s06_q05",
+      "aqa_al_s06_q06",
+      "aqa_al_s07_q01",
+      "aqa_al_s07_q02",
+      "aqa_al_s07_q03",
+      "aqa_al_s07_q04",
+      "aqa_al_s08_q01",
+      "aqa_al_s08_q02",
+      "aqa_al_s08_q03",
+      "aqa_al_s08_q04",
+      "aqa_al_s09_q01",
+      "aqa_al_s09_q02",
+      "aqa_al_s09_q03",
+      "aqa_al_s09_q04",
+      "aqa_al_s09_q05",
+      "aqa_al_s10_q01",
+      "aqa_al_s10_q02",
+      "aqa_al_s10_q03",
+      "aqa_al_s10_q04",
+      "aqa_al_s10_q05",
+      "aqa_al_s11_q01",
+      "aqa_al_s11_q02",
+      "aqa_al_s11_q03",
+      "aqa_al_s11_q04",
+      "aqa_al_s11_q05",
+      "aqa_al_s12_q01",
+      "aqa_al_s12_q02",
+      "aqa_al_s12_q03",
+      "aqa_al_s12_q04",
+      "aqa_al_s12_q05",
+      "aqa_al_s13_q01",
+      "aqa_al_s13_q02",
+      "aqa_al_s13_q03",
+      "aqa_al_s13_q04",
+      "aqa_al_s13_q05",
+      "aqa_al_s14_q01",
+      "aqa_al_s14_q02",
+      "aqa_al_s14_q03",
+      "aqa_al_s14_q04",
+      "aqa_al_s14_q05",
+      "aqa_al_s14_q06",
+      "aqa_al_s15_q01",
+      "aqa_al_s15_q02",
+      "aqa_al_s15_q03",
+      "aqa_al_s15_q04",
+      "aqa_al_s15_q05",
+      "aqa_al_s16_q01",
+      "aqa_al_s16_q02",
+      "aqa_al_s16_q03",
+      "aqa_al_s16_q04",
+      "aqa_al_s17_q01",
+      "aqa_al_s17_q02",
+      "aqa_al_s17_q03",
+      "aqa_al_s17_q04"
+    ]
+  },
+  {
+    "id": "paper_cambridge_ia_interviews",
+    "track": "cambridge_ia",
+    "title": "Cambridge Part IA Interview Example Sheet Problems",
+    "paper": "Cambridge IA",
+    "year": 2026,
+    "pages": 0,
+    "scanned": false,
+    "pdf_rel": "camb maths example sheets + int/Cambridge_IA_Interview_Questions_By_Topic.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Hints & Solutions",
+        "pdf_rel": "camb maths example sheets + int/Cambridge_IA_Interview_Hints_and_Solutions.pdf"
+      }
+    ],
+    "question_ids": [
+      "camb_ia_q01",
+      "camb_ia_q02",
+      "camb_ia_q03",
+      "camb_ia_q04",
+      "camb_ia_q05",
+      "camb_ia_q07",
+      "camb_ia_q08",
+      "camb_ia_q09",
+      "camb_ia_q11",
+      "camb_ia_q12",
+      "camb_ia_q14",
+      "camb_ia_q15",
+      "camb_ia_q16",
+      "camb_ia_q17",
+      "camb_ia_q18",
+      "camb_ia_q19",
+      "camb_ia_q20",
+      "camb_ia_q21",
+      "camb_ia_q22",
+      "camb_ia_q23",
+      "camb_ia_q24",
+      "camb_ia_q26",
+      "camb_ia_q27",
+      "camb_ia_q28",
+      "camb_ia_q29",
+      "camb_ia_q30",
+      "camb_ia_q31",
+      "camb_ia_q32",
+      "camb_ia_q33",
+      "camb_ia_q34",
+      "camb_ia_q35",
+      "camb_ia_q36",
+      "camb_ia_q37",
+      "camb_ia_q38"
+    ]
+  },
+  {
+    "id": "paper_aqa_fm_practice",
+    "track": "alevel_fm",
+    "title": "AQA Further Maths Practice Paper",
+    "paper": "AQA FM Practice",
+    "year": 2024,
+    "pages": 8,
+    "scanned": false,
+    "pdf_rel": "fm textbook/16_Practice_Paper_and_Formulae/16_Practice_Paper_and_Formulae.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Practice Paper Answers",
+        "pdf_rel": "fm textbook/16_Practice_Paper_and_Formulae/16_Practice_Paper_Answers.pdf"
+      }
+    ],
+    "question_ids": []
+  }
+]

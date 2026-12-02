@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>window.KMATHS_STATIC_HOST = true;</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="kmaths" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./static/icons/kmaths-icon.svg" />
+  <link rel="icon" type="image/svg+xml" href="./static/icons/kmaths-icon.svg" />
+  <title>kmaths — STEP, A-Level Maths &amp; Further Maths</title>
+  <link rel="stylesheet" href="./static/vendor/katex/katex.min.css" />
+  <link rel="stylesheet" href="./static/css/styles.css?v=20261202e" />
+</head>
+<body data-theme="light">
+  <div class="app-shell">
+    <!-- Left Navigation Rail -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">k</div>
+        <div>
+          <div class="brand-title">kmaths</div>
+          <div class="brand-sub">kmaths Papers &amp; Study</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="nav-list">
+        <div class="nav-group-label">Daily Practice</div>
+        <button class="nav-item active" data-view="today">
+          <span class="nav-dot"></span>
+          <span>Today</span>
+          <span class="nav-pill" id="nav-today-badge">9</span>
+        </button>
+        <button class="nav-item" data-view="sunday">
+          <span class="nav-dot"></span>
+          <span>Wrong Bank</span>
+          <span class="nav-pill warn" id="nav-wrong-badge">0</span>
+        </button>
+        <button class="nav-item" data-view="completed">
+          <span class="nav-dot"></span>
+          <span>Done &amp; Notes</span>
+        </button>
+        <button class="nav-item" data-view="flashcards">
+          <span class="nav-dot"></span>
+          <span>Flashcards</span>
+          <span class="nav-pill" id="nav-fc-badge">0</span>
+        </button>
+
+        <div class="nav-group-label">Library &amp; Papers</div>
+        <button class="nav-item" data-view="explore">
+          <span class="nav-dot"></span>
+          <span>Explore &amp; PDFs</span>
+        </button>
+        <button class="nav-item" data-view="interviews">
+          <span class="nav-dot"></span>
+          <span>Oxbridge Interviews</span>
+          <span class="nav-pill" id="nav-interview-badge">0</span>
+        </button>
+        <button class="nav-item" data-view="papers">
+          <span class="nav-dot"></span>
+          <span>kmaths Papers</span>
+        </button>
+        <button class="nav-item" data-view="timed_exam">
+          <span class="nav-dot"></span>
+          <span>Online Papers &amp; Mocks</span>
+        </button>
+
+        <div class="nav-group-label">Insights &amp; Studio</div>
+        <button class="nav-item" data-view="analytics">
+          <span class="nav-dot"></span>
+          <span>Topic Heatmap</span>
+        </button>
+        <button class="nav-item" data-view="tools">
+          <span class="nav-dot"></span>
+          <span>Crops &amp; Data</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="streak-box">
+          <span class="streak-label">Study Streak</span>
+          <span class="streak-val" id="sidebar-streak">0 days</span>
+        </div>
+        <button class="btn-ghost btn-sm full-width" id="theme-toggle-btn">Switch Theme</button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Menu">☰</button>
+        <div class="topbar-title" id="topbar-title">Today</div>
+        <div class="topbar-actions" id="topbar-actions">
+          <button class="btn btn-sm" id="ipad-connect-btn" title="Connect iPad, add to Home Screen &amp; live sync">📱 iPad &amp; Board</button>
+          <a class="btn-primary btn-sm" id="open-board-top-btn" href="./board.html" target="_blank" style="text-decoration:none;">✏️ Drawing Board ↗</a>
+          <span class="meta-chip" id="topbar-bank-count">Loading bank...</span>
+        </div>
+      </header>
+
+      <main class="content" id="app-content">
+        <div class="loading-state">Loading your study studio...</div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Lightbox / Modal Container -->
+  <div class="modal-backdrop hidden" id="modal-backdrop">
+    <div class="modal-card" id="modal-card">
+      <div class="modal-header">
+        <h3 id="modal-title">Modal</h3>
+        <button class="btn-icon" id="modal-close">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="./static/vendor/katex/katex.min.js"></script>
+  <script src="./static/vendor/katex/contrib/auto-render.min.js"></script>
+  <script type="module" src="./static/js/app.js?v=20261202e"></script>
+</body>
+</html>
