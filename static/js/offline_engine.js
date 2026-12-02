@@ -9,6 +9,8 @@ const LS_EVENT_KEY = 'kmaths_local_sync_evt';
 const LS_FORCE_KEY = 'kmaths_force_standalone';
 const LS_PC_URL_KEY = 'kmaths_remote_pc_url';
 const LS_ACTIVE_QID_KEY = 'kmaths_local_active_qid';
+const LS_CLOUD_KEY = 'kmaths_cloud_creds';
+const CLOUD_GIST_FILE = 'kmaths_sync_state.json';
 
 const BASE_URL = new URL('../../', import.meta.url).toString();
 const rawFetch = window.fetch.bind(window);
@@ -362,6 +364,9 @@ function startStaticImageObserver() {
 // ---------------------------------------------------------------------------
 // Local Store Loading & Persisting
 // ---------------------------------------------------------------------------
+let _initPromise = null;
+let _catalogPromise = null;
+
 async function loadUserTablesFromIdb() {
   const saved = await idbGet('user', 'tables');
   if (saved && typeof saved === 'object') {
@@ -376,48 +381,70 @@ async function saveUserTablesToIdb(markOutbox = true) {
   if (markOutbox) mem.outboxDirty = true;
   await idbSet('user', 'tables', mem.tables);
   await idbSet('user', 'outbox_dirty', mem.outboxDirty);
+  if (markOutbox && isStaticOrigin()) scheduleCloudPush();
 }
 
 async function ensureCatalogLoaded() {
   if (mem.catalog && mem.qMap) return mem.catalog;
-  const cachedCat = await idbGet('meta', 'catalog');
-  if (Array.isArray(cachedCat) && cachedCat.length) {
-    mem.catalog = cachedCat;
-    mem.papers = (await idbGet('meta', 'papers')) || [];
-    mem.similarity = (await idbGet('meta', 'similarity')) || {};
-    mem.resourcesHub = (await idbGet('meta', 'resources_hub')) || [];
-    mem.tracks = (await idbGet('meta', 'tracks')) || DEFAULT_TRACKS;
-  } else {
-    // Load directly from static data files or offline API
-    const catUrl = isStaticOrigin() ? `${BASE_URL}data/catalog.json` : '/api/offline-catalog';
-    const papUrl = isStaticOrigin() ? `${BASE_URL}data/papers_index.json` : '/api/papers';
-    const simUrl = isStaticOrigin() ? `${BASE_URL}data/similarity.json` : '/api/offline-similarity';
-    const hubUrl = isStaticOrigin() ? `${BASE_URL}data/resources_hub.json` : '/api/resources-hub';
+  if (_catalogPromise) return _catalogPromise;
+  _catalogPromise = (async () => {
+    const cachedCat = await idbGet('meta', 'catalog');
+    if (Array.isArray(cachedCat) && cachedCat.length) {
+      mem.catalog = cachedCat;
+      mem.papers = (await idbGet('meta', 'papers')) || [];
+      mem.similarity = (await idbGet('meta', 'similarity')) || {};
+      mem.resourcesHub = (await idbGet('meta', 'resources_hub')) || [];
+      mem.tracks = (await idbGet('meta', 'tracks')) || DEFAULT_TRACKS;
+    } else {
+      const catUrl = isStaticOrigin() ? `${BASE_URL}data/catalog.json` : '/api/offline-catalog';
+      const papUrl = isStaticOrigin() ? `${BASE_URL}data/papers_index.json` : '/api/papers';
+      const simUrl = isStaticOrigin() ? `${BASE_URL}data/similarity.json` : '/api/offline-similarity';
+      const hubUrl = isStaticOrigin() ? `${BASE_URL}data/resources_hub.json` : '/api/resources-hub';
 
-    const catRes = await rawFetch(catUrl);
-    if (!catRes.ok) throw new Error('Offline question bank not yet cached. Connect to host once and click "Download Offline School Pack".');
-    mem.catalog = await catRes.json();
-    await idbSet('meta', 'catalog', mem.catalog);
+      const catRes = await rawFetch(catUrl);
+      if (!catRes.ok) throw new Error('Offline question bank not yet cached. Connect to host once and click "Download Offline School Pack".');
+      mem.catalog = await catRes.json();
+      await idbSet('meta', 'catalog', mem.catalog);
 
-    try {
-      const pRes = await rawFetch(papUrl);
-      if (pRes.ok) {
-        const pj = await pRes.json();
-        mem.papers = Array.isArray(pj) ? pj : (pj.items || []);
-        await idbSet('meta', 'papers', mem.papers);
-      }
-    } catch (_) {}
+      try {
+        const pRes = await rawFetch(papUrl);
+        if (pRes.ok) {
+          const pj = await pRes.json();
+          mem.papers = Array.isArray(pj) ? pj : (pj.items || []);
+          await idbSet('meta', 'papers', mem.papers);
+        }
+      } catch (_) {}
 
-    try {
-      const sRes = await rawFetch(simUrl);
-      if (sRes.ok) {
-        mem.similarity = await sRes.json();
-        await idbSet('meta', 'similarity', mem.similarity);
-      }
-    } catch (_) {}
+      try {
+        const sRes = await rawFetch(simUrl);
+        if (sRes.ok) {
+          mem.similarity = await sRes.json();
+          await idbSet('meta', 'similarity', mem.similarity);
+        }
+      } catch (_) {}
 
-    try {
-      const hRes = await rawFetch(hubUrl);
+      try {
+        const hRes = await rawFetch(hubUrl);
+        if (hRes.ok) {
+          const hj = await hRes.json();
+          mem.resourcesHub = Array.isArray(hj) ? hj : (hj.sections || []);
+          await idbSet('meta', 'resources_hub', mem.resourcesHub);
+        }
+      } catch (_) {}
+
+      await idbSet('meta', 'cached_at', nowIso());
+    }
+
+    mem.qMap = new Map();
+    for (const q of mem.catalog) mem.qMap.set(q.id, q);
+    return mem.catalog;
+  })();
+  try {
+    return await _catalogPromise;
+  } finally {
+    _catalogPromise = null;
+  }
+}
       if (hRes.ok) {
         const hj = await hRes.json();
         mem.resourcesHub = Array.isArray(hj) ? hj : (hj.sections || []);
@@ -1013,6 +1040,7 @@ async function handleApiLocally(urlStr, opts = {}) {
   const path = url.pathname;
   const method = (opts.method || 'GET').toUpperCase();
 
+  await initOfflineEngine();
   await ensureCatalogLoaded();
 
   if (path === '/api/sync-state') {
@@ -1622,8 +1650,10 @@ async function handleApiLocally(urlStr, opts = {}) {
     const qid = (body.question_id || '').trim();
     if (qid && qid !== mem.activeQid) {
       mem.activeQid = qid;
+      _cloudState.activeQidTs = nowIso();
       mem.boardRev += 1;
       broadcastLocalSync({ active_question_id: qid, board_rev: mem.boardRev });
+      if (isStaticOrigin()) scheduleCloudPush();
     }
     return jsonResp({ ok: true, active_question_id: mem.activeQid, board_rev: mem.boardRev });
   }
@@ -1861,6 +1891,7 @@ export async function importOfflineSyncPayload(payload) {
 export async function getOfflineStatus() {
   const cachedCat = mem.catalog || (await idbGet('meta', 'catalog')) || [];
   const cachedAt = (await idbGet('meta', 'cached_at')) || null;
+  const creds = getCloudCreds();
   return {
     cachedQuestions: cachedCat.length || 0,
     cachedAt,
@@ -1869,6 +1900,10 @@ export async function getOfflineStatus() {
     outboxDirty: mem.outboxDirty,
     remotePcUrl: localStorage.getItem(LS_PC_URL_KEY) || '',
     swControlled: Boolean(navigator.serviceWorker?.controller),
+    cloudPaired: Boolean(creds?.gist_id && creds?.token),
+    cloudGistId: creds?.gist_id || '',
+    cloudLastSyncAt: _cloudState.lastSyncAt || '',
+    cloudError: _cloudState.lastError || '',
   };
 }
 
@@ -1879,9 +1914,354 @@ export function setForceStandalone(enabled) {
   } catch (_) {}
 }
 
+// ---------------------------------------------------------------------------
+// Two-Way Secret GitHub Gist Cloud Sync (PC <-> GitHub Website / iPad)
+// ---------------------------------------------------------------------------
+const _cloudState = {
+  lastEtag: '',
+  lastRemoteUpdatedAt: '',
+  lastPushedHash: '',
+  lastSyncAt: '',
+  lastError: '',
+  activeQidTs: '',
+  pushTimer: null,
+  syncing: false,
+};
+
+function getCloudCreds() {
+  try {
+    const raw = localStorage.getItem(LS_CLOUD_KEY);
+    if (!raw) return null;
+    const obj = JSON.parse(raw);
+    if (obj && obj.gist_id && obj.token) return obj;
+  } catch (_) {}
+  return null;
+}
+
+function saveCloudCreds(creds) {
+  if (!creds || !creds.gist_id || !creds.token) return;
+  try { localStorage.setItem(LS_CLOUD_KEY, JSON.stringify(creds)); } catch (_) {}
+  idbSet('meta', 'cloud_creds', creds).catch(() => {});
+}
+
+async function loadCloudCredsFromHashOrLocal() {
+  try {
+    const h = window.location.hash || '';
+    const idx = h.indexOf('kmaths_pair=');
+    if (idx >= 0) {
+      let b64 = h.slice(idx + 'kmaths_pair='.length).split('&')[0].replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      const decoded = JSON.parse(atob(b64));
+      if (decoded?.gist_id && decoded?.token) {
+        saveCloudCreds({ gist_id: decoded.gist_id, token: decoded.token, owner: decoded.owner || '' });
+      }
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  } catch (_) {}
+
+  let creds = getCloudCreds();
+  if (!creds) {
+    const stored = await idbGet('meta', 'cloud_creds').catch(() => null);
+    if (stored?.gist_id && stored?.token) {
+      saveCloudCreds(stored);
+      creds = stored;
+    }
+  }
+  if (!creds && isStaticOrigin()) {
+    // Zero-click auto-pair when opened on the user's own PC alongside Flask (:5050)
+    try {
+      const ctrl = new AbortController();
+      const tm = setTimeout(() => ctrl.abort(), 1400);
+      const r = await rawFetch('http://127.0.0.1:5050/api/cloud-sync-local-pair', { signal: ctrl.signal });
+      clearTimeout(tm);
+      if (r.ok) {
+        const d = await r.json();
+        if (d?.ok && d.gist_id && d.token) {
+          creds = { gist_id: d.gist_id, token: d.token, owner: d.owner || '' };
+          saveCloudCreds(creds);
+        }
+      }
+    } catch (_) {}
+  }
+  return creds;
+}
+
+function mergeRemoteTablesIntoLocal(remoteTables = {}, remActiveQid = '', remActiveTs = '') {
+  let changed = false;
+  let boardChanged = false;
+
+  // 1. attempts
+  const attUids = new Set();
+  const attFallback = new Set();
+  for (const a of (mem.tables.attempts || [])) {
+    if (a.client_uid) attUids.add(a.client_uid);
+    attFallback.add(`${a.question_id}|${a.attempted_at}|${Number(a.marks_awarded || 0)}`);
+  }
+  for (const r of (remoteTables.attempts || [])) {
+    if (!r || !r.question_id) continue;
+    const fk = `${r.question_id}|${r.attempted_at}|${Number(r.marks_awarded || 0)}`;
+    if ((r.client_uid && attUids.has(r.client_uid)) || attFallback.has(fk)) continue;
+    mem.tables.attempts.push({ ...r, client_uid: r.client_uid || makeUid('att') });
+    if (r.client_uid) attUids.add(r.client_uid);
+    attFallback.add(fk);
+    changed = true;
+  }
+
+  // 2. question_boards
+  const bMap = new Map((mem.tables.question_boards || []).map((b) => [b.question_id, b]));
+  for (const r of (remoteTables.question_boards || [])) {
+    if (!r || !r.question_id) continue;
+    const ex = bMap.get(r.question_id);
+    if (!ex || (r.updated_at || '') > (ex.updated_at || '')) {
+      bMap.set(r.question_id, { ...r });
+      boardChanged = true;
+      changed = true;
+    }
+  }
+  mem.tables.question_boards = Array.from(bMap.values());
+
+  // 3. question_notes
+  const nMap = new Map((mem.tables.question_notes || []).map((n) => [n.question_id, n]));
+  for (const r of (remoteTables.question_notes || [])) {
+    if (!r || !r.question_id) continue;
+    const ex = nMap.get(r.question_id);
+    if (!ex || (r.updated_at || '') > (ex.updated_at || '')) {
+      nMap.set(r.question_id, { ...r });
+      changed = true;
+    }
+  }
+  mem.tables.question_notes = Array.from(nMap.values());
+
+  // 4. wrong_queue
+  const wMap = new Map((mem.tables.wrong_queue || []).map((w) => [w.question_id, w]));
+  for (const r of (remoteTables.wrong_queue || [])) {
+    if (!r || !r.question_id) continue;
+    const ex = wMap.get(r.question_id);
+    if (!ex) {
+      wMap.set(r.question_id, { ...r });
+      changed = true;
+    } else if ((r.added_at || '') > (ex.added_at || '') || (r.status === 'graduated' && ex.status !== 'graduated')) {
+      wMap.set(r.question_id, { ...ex, ...r });
+      changed = true;
+    }
+  }
+  mem.tables.wrong_queue = Array.from(wMap.values());
+
+  // 5. flashcards
+  const fcUidMap = new Map();
+  for (const c of (mem.tables.flashcards || [])) {
+    const k = c.client_uid || `id_${c.id}`;
+    fcUidMap.set(k, c);
+  }
+  for (const r of (remoteTables.flashcards || [])) {
+    if (!r) continue;
+    const k = r.client_uid || `id_${r.id}`;
+    const ex = fcUidMap.get(k);
+    if (!ex) {
+      fcUidMap.set(k, { ...r, client_uid: r.client_uid || makeUid('fc') });
+      changed = true;
+    } else if ((r.last_review || '') > (ex.last_review || '') || (r.notes || '') !== (ex.notes || '') && (r.created_at || '') >= (ex.created_at || '')) {
+      fcUidMap.set(k, { ...ex, ...r });
+      changed = true;
+    }
+  }
+  mem.tables.flashcards = Array.from(fcUidMap.values());
+
+  // 6. timed_exams
+  const exMap = new Map();
+  for (const e of (mem.tables.timed_exams || [])) {
+    const k = e.client_uid || `${e.title}|${e.started_at}`;
+    exMap.set(k, e);
+  }
+  for (const r of (remoteTables.timed_exams || [])) {
+    if (!r || !r.title) continue;
+    const k = r.client_uid || `${r.title}|${r.started_at}`;
+    const ex = exMap.get(k);
+    if (!ex) {
+      exMap.set(k, { ...r });
+      changed = true;
+    } else if (r.submitted_at && !ex.submitted_at) {
+      exMap.set(k, { ...ex, ...r });
+      changed = true;
+    }
+  }
+  mem.tables.timed_exams = Array.from(exMap.values());
+
+  // 7. daily_sets
+  const dsMap = new Map((mem.tables.daily_sets || []).map((d) => [`${d.date_str}|${d.track}|${d.slot_index}`, d]));
+  for (const r of (remoteTables.daily_sets || [])) {
+    if (!r || !r.date_str || !r.track) continue;
+    const k = `${r.date_str}|${r.track}|${r.slot_index}`;
+    const ex = dsMap.get(k);
+    if (!ex) {
+      dsMap.set(k, { ...r });
+      changed = true;
+    } else if (r.status === 'done' && ex.status !== 'done') {
+      ex.status = 'done';
+      changed = true;
+    }
+  }
+  mem.tables.daily_sets = Array.from(dsMap.values());
+
+  // 8. crop_overrides & settings
+  const coMap = new Map((mem.tables.crop_overrides || []).map((c) => [c.question_id, c]));
+  for (const r of (remoteTables.crop_overrides || [])) {
+    if (!r || !r.question_id) continue;
+    const ex = coMap.get(r.question_id);
+    if (!ex || (r.updated_at || '') > (ex.updated_at || '')) {
+      coMap.set(r.question_id, { ...r });
+      changed = true;
+    }
+  }
+  mem.tables.crop_overrides = Array.from(coMap.values());
+
+  const sMap = new Map((mem.tables.settings || []).map((s) => [s.key, s.value]));
+  for (const r of (remoteTables.settings || [])) {
+    if (!r || !r.key || r.key === 'ai_api_key') continue;
+    if (sMap.get(r.key) !== r.value) {
+      sMap.set(r.key, r.value);
+      changed = true;
+    }
+  }
+  mem.tables.settings = Array.from(sMap.entries()).map(([key, value]) => ({ key, value }));
+
+  if (remActiveQid && remActiveTs > (_cloudState.activeQidTs || '') && remActiveQid !== mem.activeQid) {
+    mem.activeQid = remActiveQid;
+    _cloudState.activeQidTs = remActiveTs;
+    try { localStorage.setItem(LS_ACTIVE_QID_KEY, mem.activeQid); } catch (_) {}
+    boardChanged = true;
+  }
+
+  return { changed, boardChanged };
+}
+
+export async function pullCloudGist(force = false) {
+  const creds = getCloudCreds();
+  if (!creds || navigator.onLine === false) return false;
+  const headers = {
+    Authorization: `Bearer ${creds.token}`,
+    Accept: 'application/vnd.github+json',
+  };
+  if (!force && _cloudState.lastEtag) headers['If-None-Match'] = _cloudState.lastEtag;
+
+  const res = await rawFetch(`https://api.github.com/gists/${creds.gist_id}`, { headers, cache: 'no-store' });
+  if (res.status === 304) return false;
+  if (!res.ok) throw new Error(`Cloud sync HTTP ${res.status}`);
+  const et = res.headers.get('ETag');
+  if (et) _cloudState.lastEtag = et;
+
+  const gist = await res.json();
+  const fentry = gist.files?.[CLOUD_GIST_FILE];
+  if (!fentry) return false;
+  let content = fentry.content || '';
+  if (fentry.truncated && fentry.raw_url) {
+    const rr = await rawFetch(fentry.raw_url, { headers: { Authorization: `Bearer ${creds.token}` } });
+    if (rr.ok) content = await rr.text();
+  }
+  if (!content.trim()) return false;
+  const remote = JSON.parse(content);
+  const rTs = remote.updated_at || '';
+  if (!force && rTs && rTs <= (_cloudState.lastRemoteUpdatedAt || '')) {
+    return false;
+  }
+
+  const { changed, boardChanged } = mergeRemoteTablesIntoLocal(
+    remote.tables || {},
+    remote.active_question_id || '',
+    remote.active_question_ts || '',
+  );
+  _cloudState.lastRemoteUpdatedAt = rTs || nowIso();
+  _cloudState.lastSyncAt = nowIso();
+  _cloudState.lastError = '';
+
+  if (changed || boardChanged) {
+    await saveUserTablesToIdb(false);
+    if (changed) mem.dataRev += 1;
+    if (boardChanged) mem.boardRev += 1;
+    broadcastLocalSync({ data_rev: mem.dataRev, board_rev: mem.boardRev, active_question_id: mem.activeQid });
+  }
+  return changed || boardChanged;
+}
+
+export async function pushCloudGist() {
+  const creds = getCloudCreds();
+  if (!creds || navigator.onLine === false || _cloudState.syncing) return false;
+  _cloudState.syncing = true;
+  try {
+    // Pull & merge remote updates first so we never clobber PC edits
+    await pullCloudGist(false).catch(() => {});
+    const safeSettings = (mem.tables.settings || []).filter((s) => s.key !== 'ai_api_key');
+    const tables = { ...mem.tables, settings: safeSettings };
+    const sigStr = JSON.stringify({ tables, active_question_id: mem.activeQid });
+    if (sigStr === _cloudState.lastPushedHash && !mem.outboxDirty) {
+      return false;
+    }
+
+    const payload = {
+      version: 2,
+      source: 'web',
+      updated_at: nowIso(),
+      active_question_id: mem.activeQid || '',
+      active_question_ts: _cloudState.activeQidTs || nowIso(),
+      tables,
+    };
+
+    const res = await rawFetch(`https://api.github.com/gists/${creds.gist_id}`, {
+      method: 'PATCH',
+      headers: {
+        Authorization: `Bearer ${creds.token}`,
+        Accept: 'application/vnd.github+json',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ files: { [CLOUD_GIST_FILE]: { content: JSON.stringify(payload) } } }),
+    });
+    if (!res.ok) throw new Error(`Cloud push HTTP ${res.status}`);
+    const newEt = res.headers.get('ETag');
+    if (newEt) _cloudState.lastEtag = newEt;
+    _cloudState.lastPushedHash = sigStr;
+    _cloudState.lastRemoteUpdatedAt = payload.updated_at;
+    _cloudState.lastSyncAt = payload.updated_at;
+    _cloudState.lastError = '';
+    mem.outboxDirty = false;
+    await idbSet('user', 'outbox_dirty', false);
+    return true;
+  } catch (err) {
+    _cloudState.lastError = err.message;
+    return false;
+  } finally {
+    _cloudState.syncing = false;
+  }
+}
+
+function scheduleCloudPush() {
+  if (!getCloudCreds()) return;
+  if (_cloudState.pushTimer) clearTimeout(_cloudState.pushTimer);
+  _cloudState.pushTimer = setTimeout(() => {
+    _cloudState.pushTimer = null;
+    pushCloudGist();
+  }, 1100);
+}
+
+let _cloudLoopStarted = false;
+function startCloudSyncLoop() {
+  if (_cloudLoopStarted || !isStaticOrigin()) return;
+  _cloudLoopStarted = true;
+  setInterval(() => {
+    if (getCloudCreds() && document.visibilityState !== 'hidden') {
+      pullCloudGist(false).catch(() => {});
+    }
+  }, 6000);
+  const wakeSync = () => {
+    if (getCloudCreds() && document.visibilityState === 'visible') {
+      pullCloudGist(false).catch(() => {});
+    }
+  };
+  window.addEventListener('focus', wakeSync);
+  document.addEventListener('visibilitychange', wakeSync);
+}
+
 async function registerServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
-  // iOS/Chrome only allow Service Workers on https:// or localhost
   const isSecure = window.location.protocol === 'https:'
     || window.location.hostname === 'localhost'
     || window.location.hostname === '127.0.0.1';
@@ -1894,47 +2274,61 @@ async function registerServiceWorker() {
   } catch (_) {}
 }
 
+// Install fetch wrapper synchronously at module load so NO initial API call can slip past!
+installFetchWrapper();
+
 export async function initOfflineEngine() {
-  if (mem.initialized) return;
-  mem.initialized = true;
+  if (_initPromise) return _initPromise;
+  _initPromise = (async () => {
+    mem.initialized = true;
+    await loadUserTablesFromIdb();
+    startStaticImageObserver();
+    registerServiceWorker();
 
-  await loadUserTablesFromIdb();
-  installFetchWrapper();
-  startStaticImageObserver();
-  registerServiceWorker();
-
-  // Background check: when connected to home PC, flush outbox and mirror user DB + catalog silently
-  if (!isStaticOrigin()) {
-    try {
-      const probe = await rawFetch('/api/sync-state');
-      mem.backendReachable = probe.ok;
-      if (probe.ok) {
-        if (mem.outboxDirty) {
-          await syncWithPcNow(window.location.origin).catch(() => {});
-        } else {
-          const br = await rawFetch('/api/offline-bundle');
-          if (br.ok) {
-            const b = await br.json();
-            if (b.backup?.tables) {
-              for (const [k, v] of Object.entries(b.backup.tables)) {
-                if (Array.isArray(v)) mem.tables[k] = v;
+    if (!isStaticOrigin()) {
+      try {
+        const probe = await rawFetch('/api/sync-state');
+        mem.backendReachable = probe.ok;
+        if (probe.ok) {
+          if (mem.outboxDirty) {
+            await syncWithPcNow(window.location.origin).catch(() => {});
+          } else {
+            const br = await rawFetch('/api/offline-bundle');
+            if (br.ok) {
+              const b = await br.json();
+              if (b.backup?.tables) {
+                for (const [k, v] of Object.entries(b.backup.tables)) {
+                  if (Array.isArray(v)) mem.tables[k] = v;
+                }
+                await saveUserTablesToIdb(false);
               }
-              await saveUserTablesToIdb(false);
             }
           }
+          const hasCat = await idbGet('meta', 'catalog');
+          if (!hasCat) {
+            setTimeout(() => { ensureCatalogLoaded().catch(() => {}); }, 2500);
+          }
         }
-        // Silently ensure catalog is cached once
-        const hasCat = await idbGet('meta', 'catalog');
-        if (!hasCat) {
-          setTimeout(() => { ensureCatalogLoaded().catch(() => {}); }, 2500);
-        }
+      } catch (_) {
+        mem.backendReachable = false;
       }
-    } catch (_) {
-      mem.backendReachable = false;
+    } else {
+      await loadCloudCredsFromHashOrLocal();
+      const creds = getCloudCreds();
+      const catPromise = ensureCatalogLoaded().catch(() => {});
+      if (creds) {
+        // Pull latest PC state with short 1.8s timeout so UI boots fast & synced
+        await Promise.race([
+          pullCloudGist(true).catch(() => false),
+          new Promise((r) => setTimeout(r, 1800)),
+        ]);
+        if (mem.outboxDirty) scheduleCloudPush();
+      }
+      await catPromise;
+      startCloudSyncLoop();
     }
-  } else {
-    await ensureCatalogLoaded().catch(() => {});
-  }
+  })();
+  return _initPromise;
 }
 
 window.kmathsOffline = {
@@ -1944,6 +2338,8 @@ window.kmathsOffline = {
   getOfflineStatus,
   cacheOfflineSchoolPack,
   syncWithPcNow,
+  pullCloudGist,
+  pushCloudGist,
   exportOfflineSyncPayload,
   importOfflineSyncPayload,
 };

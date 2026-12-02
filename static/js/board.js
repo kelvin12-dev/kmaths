@@ -2,7 +2,7 @@
 // 0ms desynchronized wet-ink layer, Apple Pencil + capacitive stylus palm rejection,
 // kinetic 1F/2F touch scroll & pinch-zoom, and PC/iPad offline + Split-View sync.
 
-import { broadcastLocalSync, initOfflineEngine, isStandaloneHost, onLocalSync } from './offline_engine.js?v=20261202e';
+import { broadcastLocalSync, initOfflineEngine, isStandaloneHost, onLocalSync } from './offline_engine.js';
 
 const LOGICAL_WIDTH = 1040;
 const BASE_Q_WIDTH = 640;

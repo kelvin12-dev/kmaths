@@ -1,5 +1,5 @@
 // kmaths Service Worker: offline app-shell + static data + diagram caching
-const CACHE_NAME = 'kmaths-pwa-20261202230211';
+const CACHE_NAME = 'kmaths-pwa-20261202233238';
 
 const APP_SHELL_REL = [
   '',
@@ -44,7 +44,7 @@ self.addEventListener('install', (event) => {
       }
       await Promise.all(
         urls.map((u) =>
-          fetch(u, { cache: 'no-cache' })
+          fetch(u, { cache: 'reload' })
             .then((res) => (res.ok ? cache.put(u, res) : null))
             .catch(() => null)
         )
@@ -66,7 +66,7 @@ async function networkFirst(request, timeoutMs = 2500) {
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
-    const res = await fetch(request, { signal: controller.signal });
+    const res = await fetch(request, { cache: 'no-cache', signal: controller.signal });
     clearTimeout(timer);
     if (res && res.ok) {
       cache.put(request, res.clone()).catch(() => {});

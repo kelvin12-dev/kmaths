@@ -21,8 +21,10 @@ import {
   isStandaloneHost,
   isStaticOrigin,
   onLocalSync,
+  pullCloudGist,
+  pushCloudGist,
   syncWithPcNow,
-} from './offline_engine.js?v=20261202e';
+} from './offline_engine.js';
 
 export const state = {
   bootstrap: null,
@@ -304,6 +306,13 @@ export function diffLabel(d) {
   return ['', 'Intro', 'Standard', 'Challenging', 'Hard', 'Extension'][d] || `Lvl ${d}`;
 }
 
+export function setSidebarOpen(open) {
+  const sb = document.getElementById('sidebar');
+  const bd = document.getElementById('sidebar-backdrop');
+  if (sb) sb.classList.toggle('open', Boolean(open));
+  if (bd) bd.classList.toggle('open', Boolean(open));
+}
+
 export function navigate(view, params = {}, pushHistory = true) {
   if (pushHistory && state.currentView && state.currentView !== 'solve') {
     state.historyStack.push({ view: state.currentView, params: state.viewParams });
@@ -313,7 +322,7 @@ export function navigate(view, params = {}, pushHistory = true) {
   document.querySelectorAll('.nav-item').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.view === view);
   });
-  document.getElementById('sidebar').classList.remove('open');
+  setSidebarOpen(false);
   renderCurrentView();
 }
 
@@ -610,7 +619,12 @@ function startAutoSync() {
     if (msg.data_rev) _syncDataRev = msg.data_rev;
   };
 
-  onLocalSync((msg) => { handlePayload(msg); });
+  onLocalSync((msg) => {
+    if (msg && msg.data_rev && (_syncDataRev === null || msg.data_rev > _syncDataRev)) {
+      _syncDataRev = msg.data_rev - 1;
+    }
+    handlePayload(msg);
+  });
 
   if (!isStandaloneHost() && window.EventSource) {
     try {
@@ -633,9 +647,10 @@ function startAutoSync() {
 
 async function showIpadConnectModal() {
   try {
-    const [info, offStatus] = await Promise.all([
+    const [info, offStatus, cloudStatus] = await Promise.all([
       api('/api/network-info').catch(() => ({ app_urls: [window.location.origin], board_urls: [`${window.location.origin}/board`] })),
       getOfflineStatus(),
+      !isStaticOrigin() ? api('/api/cloud-sync-status').catch(() => null) : Promise.resolve(null),
     ]);
     const appUrls = info.app_urls?.length ? info.app_urls : [window.location.origin];
     const boardUrls = info.board_urls?.length ? info.board_urls : [`${window.location.origin}/board`];
@@ -649,26 +664,41 @@ async function showIpadConnectModal() {
         <button class="btn btn-sm" data-copy-url="${escHtml(url)}">Copy</button>
       </div>
     `;
-    openModal('iPad Hosting, School Offline Mode & Drawing Board', `
+    const pairUrl = cloudStatus?.pair_url || '';
+    const pairBoardUrl = cloudStatus?.pair_board_url || '';
+    openModal('iPad Hosting, Two-Way Cloud Auto-Sync & Drawing Board', `
       <div style="padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:var(--surface-subtle);margin-bottom:14px;">
         <div class="flex items-center justify-between wrap gap-2">
           <div>
-            <div style="font-weight:700;font-size:14px;">Standalone iPad Host Status (Works at School / Offline)</div>
-            <div class="muted" id="offline-pack-status" style="font-size:12.5px;margin-top:2px;">
-              ${offStatus.cachedQuestions ? `Cached ${offStatus.cachedQuestions} questions in iPad storage${offStatus.cachedAt ? ` (updated ${offStatus.cachedAt.slice(0, 10)})` : ''}.` : 'Offline bank not cached on this device yet — click Download below.'}
-              ${offStatus.standaloneActive ? ' · Currently running Locally on Device.' : ''}
+            <div style="font-weight:700;font-size:14px;">Automatic Two-Way Cloud Sync (PC ↔ GitHub Website)</div>
+            <div class="muted" id="cloud-sync-status-line" style="font-size:12.5px;margin-top:2px;">
+              ${isStaticOrigin()
+                ? (offStatus.cloudPaired ? `☁️ Paired & Auto-Syncing (${offStatus.cloudLastSyncAt ? `last ${offStatus.cloudLastSyncAt.slice(11, 19)} UTC` : 'active'}).` : 'Not paired yet — open the 1-Time Pairing Link from your PC to enable two-way sync.')
+                : (cloudStatus?.ok ? `☁️ Active on PC (Gist ${cloudStatus.gist_id.slice(0, 8)}… · ${cloudStatus.last_sync_at ? `last ${cloudStatus.last_sync_at.slice(11, 19)} UTC` : 'ready'}).` : 'Sign into GitHub in Git Credential Manager on PC to activate.')}
+            </div>
+            <div class="muted" id="offline-pack-status" style="font-size:12px;margin-top:2px;">
+              ${offStatus.cachedQuestions ? `Cached ${offStatus.cachedQuestions} questions offline.` : 'Offline pack not cached yet.'}
             </div>
           </div>
-          <button class="btn-primary btn-sm" id="btn-cache-school-pack">Download Offline School Pack</button>
+          <div class="flex gap-2 wrap">
+            ${isStaticOrigin() ? '<button class="btn-primary btn-sm" id="btn-cloud-sync-now">☁️ Sync Cloud Now</button>' : ''}
+            <button class="btn btn-sm" id="btn-cache-school-pack">Download Offline School Pack</button>
+          </div>
         </div>
+        ${pairUrl ? `
+          <div class="flex items-center gap-2 wrap mt-2">
+            <button class="btn-primary btn-sm" data-copy-url="${escHtml(pairUrl)}">Copy 1-Time iPad Studio Auto-Sync Link</button>
+            <button class="btn btn-sm" data-copy-url="${escHtml(pairBoardUrl)}">Copy 1-Time iPad Board Auto-Sync Link</button>
+          </div>
+          <div class="muted" style="font-size:11.5px;margin-top:4px;">
+            Open the 1-Time iPad Link once on your iPad Safari (before Add to Home Screen) so changes made on your iPad or PC sync automatically in the background!
+          </div>
+        ` : ''}
         <div class="flex items-center gap-2 wrap mt-2">
           <input type="url" id="pc-sync-url-inp" value="${escHtml(offStatus.remotePcUrl || (!isStaticOrigin() ? appUrls[0] : ''))}" placeholder="Home PC or Tailscale URL (e.g. http://192.168.1.35:5050)" style="flex:1;min-width:200px;font-size:12.5px;" />
           <button class="btn btn-sm" id="btn-sync-pc-now">Sync With PC Now</button>
           <button class="btn btn-sm" id="btn-export-school-json">Export Sync File</button>
           <label class="btn btn-sm" style="cursor:pointer;margin:0;">Import Sync File<input type="file" id="inp-import-school-json" accept=".json" class="hidden" /></label>
-        </div>
-        <div class="muted" style="font-size:11.5px;margin-top:6px;">
-          Live on GitHub Pages — open the HTTPS website below on your iPad at school and use Safari <strong>Share → Add to Home Screen</strong>. Your iPad runs all 5,096 questions &amp; Drawing Boards standalone (including Split View!).
         </div>
       </div>
 
@@ -694,6 +724,22 @@ async function showIpadConnectModal() {
       ${boardUrls.map((u, idx) => copyRow(u, idx === 0 ? 'Dedicated Drawing Board Website (Port 5051)' : 'Alternate Board URL')).join('')}
       ${copyRow(`${appUrls[0]}/board`, 'Board Path on Main Port (/board)')}
     `);
+
+    document.getElementById('btn-cloud-sync-now')?.addEventListener('click', async (ev) => {
+      const btn = ev.currentTarget;
+      btn.disabled = true;
+      try {
+        await pushCloudGist();
+        await pullCloudGist(true);
+        toast('Cloud sync complete (PC ↔ GitHub)!');
+        await refreshBootstrap();
+        await renderCurrentView();
+      } catch (err) {
+        toast(`Cloud sync error: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+      }
+    });
 
     document.getElementById('btn-publish-github')?.addEventListener('click', async (ev) => {
       const btn = ev.currentTarget;
@@ -784,6 +830,8 @@ async function showIpadConnectModal() {
 }
 
 async function init() {
+  if (window.__kmathsAppBooted) return;
+  window.__kmathsAppBooted = true;
   await initOfflineEngine();
   const topBoardBtn = document.getElementById('open-board-top-btn');
   if (topBoardBtn && (isStaticOrigin() || window.location.pathname.endsWith('index.html'))) {
@@ -793,9 +841,12 @@ async function init() {
     const btn = e.target.closest('.nav-item');
     if (btn) navigate(btn.dataset.view);
   });
-  document.getElementById('mobile-menu-btn').addEventListener('click', () => {
-    document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('mobile-menu-btn')?.addEventListener('click', () => {
+    const isOpen = document.getElementById('sidebar')?.classList.contains('open');
+    setSidebarOpen(!isOpen);
   });
+  document.getElementById('sidebar-backdrop')?.addEventListener('click', () => setSidebarOpen(false));
+  document.getElementById('sidebar-close-btn')?.addEventListener('click', () => setSidebarOpen(false));
   document.getElementById('modal-close').addEventListener('click', closeModal);
   document.getElementById('modal-backdrop').addEventListener('click', (e) => {
     if (e.target.id === 'modal-backdrop') closeModal();
