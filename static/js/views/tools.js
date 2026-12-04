@@ -37,7 +37,7 @@ export async function renderToolsView(container, params = {}) {
             ${!currentQ ? '<div class="muted">Choose a question on the left (or click "Fix Crop" inside any question) to adjust its PDF crop bounds or enter modern LaTeX text.</div>' : `
               <div class="flex items-center justify-between wrap gap-2 mb-2">
                 <div style="font-weight:600;">${escHtml(currentQ.title)}</div>
-                ${currentQ.crop_images?.length ? `<img src="/api/crops/${currentQ.crop_images[0].replace(/^crops\//, '')}?v=${Date.now()}" style="max-height:90px;border:1px solid var(--border);border-radius:4px;background:#fff;" />` : ''}
+                ${currentQ.crop_images?.length ? `<img src="/api/crops/${currentQ.crop_images[0].replace(/^crops\//, '')}" style="max-height:90px;border:1px solid var(--border);border-radius:4px;background:#fff;" />` : ''}
               </div>
               ${currentQ.crop_meta?.pdf_rel ? `
                 <div class="flex items-center gap-3 wrap mb-2">

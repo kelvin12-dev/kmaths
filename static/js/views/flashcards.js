@@ -59,7 +59,7 @@ export async function renderFlashcardsView(container) {
 
             <div class="flashcard-face ${trackClass}" id="fc-face">
               <div class="muted mb-2" style="font-size:11.5px;text-transform:uppercase;letter-spacing:0.05em;">Front</div>
-              ${current.front_image ? `<img src="/api/crops/${current.front_image.replace(/^crops\//, '')}" style="max-width:100%;height:auto;background:#fff;padding:8px;border-radius:6px;margin-bottom:10px;" />` : ''}
+              ${current.front_image ? `<img src="${current.front_image.startsWith('diagrams/') ? `/api/diagrams/${current.front_image.slice(9)}` : `/api/crops/${current.front_image.replace(/^crops\//, '')}`}" style="max-width:100%;height:auto;background:#fff;padding:8px;border-radius:6px;margin-bottom:10px;" />` : ''}
               ${current.front_content ? `<div class="math-prose">${formatMarkdownMath(current.front_content)}</div>` : ''}
 
               ${flipped ? `

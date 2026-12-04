@@ -176,10 +176,11 @@ export async function renderTimedExamView(container, params = {}) {
     const renderBody = () => {
       if (!q) return '<div class="muted">No questions loaded.</div>';
       if (curMode === 'image' && activeScan) {
-        const cropSrc = `/api/crops/${activeScan.replace(/^crops\//, '')}`;
+        const scans = (q.full_scan_images && q.full_scan_images.length) ? q.full_scan_images : (q.crop_images || []);
+        const toUrl = (r) => (r.startsWith('diagrams/') ? `/api/diagrams/${r.slice(9)}` : `/api/crops/${r.replace(/^crops\//, '')}`);
         return `
-          <div class="question-canvas">
-            <img src="${cropSrc}" class="question-crop-img" id="te-main-img" style="cursor:zoom-in;" title="Click to enlarge" />
+          <div class="question-canvas" style="display:flex;flex-direction:column;gap:10px;">
+            ${scans.map((r, i) => `<img src="${toUrl(r)}" class="question-crop-img" ${i === 0 ? 'id="te-main-img"' : `data-lightbox="${toUrl(r)}"`} style="cursor:zoom-in;" title="Click to enlarge" />`).join('')}
           </div>
         `;
       }

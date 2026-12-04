@@ -506,7 +506,7 @@ function renderQuestionCard() {
     return;
   }
 
-  const scanCandidates = [...(q.full_scan_images || []), ...(q.crop_images || [])];
+  const scanCandidates = (q.full_scan_images && q.full_scan_images.length) ? q.full_scan_images : (q.crop_images || []);
   const hasScan = scanCandidates.length > 0;
   const hasLatex = Boolean(q.latex_question);
   const modeBtn = document.getElementById('btn-q-mode');
@@ -528,10 +528,9 @@ function renderQuestionCard() {
   bqTitle.textContent = q.title || q.id;
 
   if (boardState.qMode === 'image' && hasScan) {
-    const src = `/api/crops/${scanCandidates[0].replace(/^crops\//, '')}`;
-    bqBody.innerHTML = `<img src="${escHtml(src)}" alt="${escHtml(q.title)}" />`;
-    const im = bqBody.querySelector('img');
-    im?.addEventListener('load', () => { updateQuestionLayout(); scheduleRender(); });
+    const toUrl = (r) => (r.startsWith('diagrams/') ? `/api/diagrams/${r.slice(9)}` : `/api/crops/${r.replace(/^crops\//, '')}`);
+    bqBody.innerHTML = scanCandidates.map((r) => `<img src="${escHtml(toUrl(r))}" alt="${escHtml(q.title)}" />`).join('');
+    bqBody.querySelectorAll('img').forEach((im) => im.addEventListener('load', () => { updateQuestionLayout(); scheduleRender(); }));
   } else {
     bqBody.innerHTML = formatMarkdownMath(q.latex_question || q.plain_text || '');
     renderMathIn(bqBody);
