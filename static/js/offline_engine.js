@@ -2244,6 +2244,13 @@ function startCloudSyncLoop() {
   };
   window.addEventListener('focus', wakeSync);
   document.addEventListener('visibilitychange', wakeSync);
+  // Flush pending saves immediately when the tab is hidden / closed
+  const flush = () => {
+    if (getCloudCreds() && mem.outboxDirty) pushCloudGist().catch(() => {});
+  };
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); });
+  window.addEventListener('pagehide', flush);
+  setInterval(() => { if (mem.outboxDirty) flush(); }, 20000);
 }
 
 async function registerServiceWorker() {
@@ -2267,6 +2274,7 @@ export async function initOfflineEngine() {
   if (_initPromise) return _initPromise;
   _initPromise = (async () => {
     mem.initialized = true;
+    try { navigator.storage?.persist?.(); } catch (_) {}
     await loadUserTablesFromIdb();
     startStaticImageObserver();
     registerServiceWorker();
