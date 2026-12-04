@@ -74,6 +74,35 @@ export function closeModal() {
   document.getElementById('modal-backdrop').classList.add('hidden');
 }
 
+export function resolveScanUrl(rel = '') {
+  const r = String(rel || '').replace(/^\/+/, '');
+  if (r.startsWith('diagrams/')) return `/api/diagrams/${r.slice('diagrams/'.length)}`;
+  return `/api/crops/${r.replace(/^crops\//, '')}`;
+}
+
+export function getQuestionScans(q) {
+  if (!q) return [];
+  const list = (q.full_scan_images && q.full_scan_images.length) ? q.full_scan_images : (q.crop_images || []);
+  return Array.from(new Set(list.filter(Boolean)));
+}
+
+export async function copyQuestionText(q) {
+  const txt = `${q.title || ''}\n\n${(q.latex_question || q.plain_text || '').replace(/!\[[^\]]*\]\([^)]*\)/g, '[diagram]')}`.trim();
+  try {
+    await navigator.clipboard.writeText(txt);
+  } catch (_) {
+    const ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (_) {}
+    ta.remove();
+  }
+  toast('Question copied — paste it into your notes app.');
+}
+
 export function openImageLightbox(src, title = 'Question Image') {
   openModal(title, `<div style="text-align:center"><img src="${src}" style="max-width:100%;height:auto;border-radius:6px;background:#fff;padding:8px;" /></div>`);
 }

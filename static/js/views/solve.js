@@ -1,9 +1,11 @@
 import {
   api,
   closeModal,
+  copyQuestionText,
   diffLabel,
   escHtml,
   formatMarkdownMath,
+  getQuestionScans,
   navigate,
   navigateBack,
   notifyActiveBoardQuestion,
@@ -11,6 +13,7 @@ import {
   openModal,
   refreshBootstrap,
   renderMathIn,
+  resolveScanUrl,
   state,
   toast,
   trackLabel,
@@ -38,12 +41,13 @@ export async function renderSolveView(container, params = {}) {
 
   let elapsedSec = 0;
   let running = true;
-  let viewMode = q.render_mode === 'image' && q.crop_images?.length ? 'image' : (q.latex_question ? 'modern_latex' : 'image');
+  const scanList = getQuestionScans(q);
+  let viewMode = q.render_mode === 'image' && scanList.length ? 'image' : (q.latex_question ? 'modern_latex' : 'image');
   let revealedHints = 0;
   let spoilerSafe = state.bootstrap?.settings?.spoiler_safe === 'true';
   let spoilerRevealed = false;
 
-  const hasBothModes = Boolean(q.crop_images?.length && q.latex_question);
+  const hasBothModes = Boolean(scanList.length && q.latex_question);
   const lastAttempt = q.attempts?.[0];
   const hideSpoilers = spoilerSafe && !spoilerRevealed;
 
@@ -62,6 +66,7 @@ export async function renderSolveView(container, params = {}) {
       </div>
       <div class="flex items-center gap-2 wrap">
         <button class="btn-primary btn-sm" id="fullscreen-q-btn" title="Focus Mode: hide hints, solutions &amp; controls">⛶ Full Screen</button>
+        <button class="btn btn-sm" id="copy-q-btn" title="Copy question text">📋 Copy</button>
         <a class="btn btn-sm" id="solve-board-btn" href="${(window.KMATHS_STATIC_HOST || window.location.pathname.endsWith('index.html')) ? './board.html' : '/board'}?qid=${encodeURIComponent(q.id)}" target="_blank" style="text-decoration:none;">✏️ Open Board ↗</a>
         <button class="btn btn-sm" id="spoiler-toggle-btn">${spoilerSafe ? 'Spoiler-Safe: ON' : 'Spoiler-Safe: OFF'}</button>
         ${hasBothModes ? `<button class="btn btn-sm" id="toggle-render-btn">${viewMode === 'image' ? 'View Modern Font' : 'View Original Scan'}</button>` : ''}
@@ -170,14 +175,13 @@ export async function renderSolveView(container, params = {}) {
   const renderQuestionContent = () => {
     const wrap = container.querySelector('#question-display-wrap');
     const trackClass = (q.track === 'alevel_maths' || q.track === 'alevel_fm') ? 'q-canvas-alevel' : 'q-canvas-step';
-    if (viewMode === 'image' && q.crop_images?.length) {
-      const imgUrl = `/api/crops/${q.crop_images[0].replace(/^crops\//, '')}?v=${Date.now()}`;
+    if (viewMode === 'image' && scanList.length) {
       wrap.innerHTML = `
-        <div class="question-canvas ${trackClass}">
-          <img src="${imgUrl}" class="question-crop-img" id="q-crop-img" alt="${escHtml(q.title)}" />
+        <div class="question-canvas ${trackClass}" style="display:flex;flex-direction:column;gap:10px;">
+          ${scanList.map((p) => `<img src="${resolveScanUrl(p)}" class="question-crop-img q-scan-img" alt="${escHtml(q.title)}" />`).join('')}
         </div>
       `;
-      wrap.querySelector('#q-crop-img')?.addEventListener('click', () => openImageLightbox(imgUrl, q.title));
+      wrap.querySelectorAll('.q-scan-img').forEach((im) => im.addEventListener('click', () => openImageLightbox(im.src, q.title)));
     } else {
       wrap.innerHTML = `
         <div class="question-canvas latex-mode ${trackClass}">
@@ -266,6 +270,21 @@ export async function renderSolveView(container, params = {}) {
   };
   document.addEventListener('keydown', onFsKeyDown);
   container.querySelector('#fullscreen-q-btn')?.addEventListener('click', () => setFullScreen(true));
+  container.querySelector('#copy-q-btn')?.addEventListener('click', () => copyQuestionText(q));
+
+  // Auto-save note as you type (local + cloud sync)
+  let noteTimer = null;
+  container.querySelector('#key-idea-input')?.addEventListener('input', (e) => {
+    clearTimeout(noteTimer);
+    const val = e.target.value;
+    noteTimer = setTimeout(() => {
+      api(`/api/questions/${encodeURIComponent(q.id)}/note`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key_idea: val }),
+      }).catch(() => {});
+    }, 800);
+  });
   container.querySelector('#fs-exit-btn')?.addEventListener('click', () => setFullScreen(false));
 
   container.querySelector('#solve-back-btn').addEventListener('click', () => {
