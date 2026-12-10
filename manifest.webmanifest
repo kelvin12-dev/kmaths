@@ -1,0 +1,15 @@
+{
+  "name": "kmaths \u2014 Study Studio",
+  "short_name": "kmaths",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f5f1",
+  "theme_color": "#1e3a5f",
+  "icons": [
+    {
+      "src": "./static/icons/kmaths-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

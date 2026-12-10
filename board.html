@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>window.KMATHS_STATIC_HOST = true;window.KMATHS_BUILD_ID = "20261210234256";</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="kmaths Board" />
+  <link rel="manifest" href="./board-manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./static/icons/kmaths-icon.svg" />
+  <link rel="icon" type="image/svg+xml" href="./static/icons/kmaths-icon.svg" />
+  <title>kmaths Drawing Board</title>
+  <link rel="stylesheet" href="./static/vendor/katex/katex.min.css" />
+  <link rel="stylesheet" href="./static/css/board.css?v=20261202f" />
+</head>
+<body>
+  <div class="board-shell">
+    <header class="board-toolbar" id="board-toolbar">
+      <div class="tb-group">
+        <span class="tb-brand">kmaths Board</span>
+        <button class="tb-btn active" id="btn-follow-pc" title="Automatically switch to whichever question is open in kmaths Studio (PC or iPad Split View)">● Follow Studio</button>
+        <button class="tb-btn" id="btn-pick-q" title="Choose any question directly">Switch Question</button>
+        <a class="tb-btn tb-link" id="btn-open-app" href="./index.html" target="_blank" title="Open main kmaths Study Studio">Studio ↗</a>
+      </div>
+
+      <div class="tb-group">
+        <button class="tb-btn active" data-tool="pen">Pen</button>
+        <button class="tb-btn" data-tool="highlighter">Highlight</button>
+        <button class="tb-btn" data-tool="eraser">Eraser</button>
+        <button class="tb-btn" data-tool="pan" title="Drag with mouse/touch to pan &amp; inspect question">Hand</button>
+        <button class="tb-btn active" id="btn-mode-pencil" data-stylus-mode="pencil" title="Apple Pencil draws at 0ms with palm rejection; 1 finger scrolls; 2 fingers zoom">✏️ Pencil (1F Scroll)</button>
+        <button class="tb-btn" id="btn-mode-stylus" data-stylus-mode="stylus" title="For non-Bluetooth styluses detected as touch: 1-tip stylus draws with palm rejection; 2 fingers scroll &amp; zoom">🖊️ Stylus (2F Scroll)</button>
+      </div>
+
+      <div class="tb-group">
+        <button class="swatch active" data-color="#111827" style="background:#111827;" title="Black"></button>
+        <button class="swatch" data-color="#1d4ed8" style="background:#1d4ed8;" title="Blue"></button>
+        <button class="swatch" data-color="#dc2626" style="background:#dc2626;" title="Red"></button>
+        <button class="swatch" data-color="#047857" style="background:#047857;" title="Green"></button>
+        <select id="pen-size-sel" class="tb-select" title="Stroke width">
+          <option value="2">Thin</option>
+          <option value="3.5" selected>Medium</option>
+          <option value="6">Bold</option>
+        </select>
+      </div>
+
+      <div class="tb-group">
+        <button class="tb-btn" id="btn-undo" title="Undo (Ctrl+Z)">Undo</button>
+        <button class="tb-btn" id="btn-redo" title="Redo (Ctrl+Y)">Redo</button>
+        <button class="tb-btn tb-danger" id="btn-clear">Clear Board</button>
+      </div>
+
+      <div class="tb-group">
+        <select id="grid-size-sel" class="tb-select" title="Square grid size">
+          <option value="18">Fine Grid</option>
+          <option value="24" selected>Medium Grid</option>
+          <option value="32">Large Grid</option>
+        </select>
+        <button class="tb-btn" id="btn-zoom-out" title="Zoom out">−</button>
+        <button class="tb-btn" id="btn-zoom-reset" title="Reset zoom to 100%">100%</button>
+        <button class="tb-btn" id="btn-zoom-in" title="Zoom in">+</button>
+        <button class="tb-btn" id="btn-more-space" title="Extend working page downward">+ Space</button>
+        <button class="tb-btn" id="btn-q-smaller" title="Make question box smaller (or hold question + drag corner)">Q−</button>
+        <button class="tb-btn" id="btn-q-larger" title="Make question box larger (or hold question + drag corner)">Q+</button>
+        <button class="tb-btn hidden" id="btn-q-mode">Original Scan</button>
+        <span class="tb-input-badge" id="board-input-badge" title="Detected stylus/touch input mode">Pencil Mode</span>
+        <span class="tb-status" id="board-sync-status">Synced</span>
+      </div>
+    </header>
+
+    <div class="board-viewport" id="board-viewport">
+      <div class="board-sheet" id="board-sheet">
+        <div class="canvas-sticky-holder">
+          <canvas id="board-grid-canvas" class="board-canvas-layer"></canvas>
+        </div>
+
+        <div class="board-question-wrap" id="board-question-wrap">
+          <div class="board-question-box" id="board-question-box">
+            <div class="board-question-scaler" id="board-question-scaler">
+              <div class="bq-meta" id="bq-meta"></div>
+              <h1 class="bq-title" id="bq-title">Loading question...</h1>
+              <div class="bq-body" id="bq-body"></div>
+            </div>
+            <div class="bq-corner-hint" title="Hold question, then drag corner to resize">◢</div>
+            <div class="bq-resize-hud" id="bq-resize-hud">
+              <span id="bq-scale-label">78%</span>
+              <span>· Drag corner</span>
+              <button type="button" id="bq-scale-reset">Reset</button>
+              <button type="button" id="bq-scale-done">Done</button>
+            </div>
+            <div class="bq-handle nw" data-corner="nw"></div>
+            <div class="bq-handle ne" data-corner="ne"></div>
+            <div class="bq-handle sw" data-corner="sw"></div>
+            <div class="bq-handle se" data-corner="se"></div>
+          </div>
+        </div>
+
+        <div class="canvas-sticky-holder ink-holder" id="ink-holder">
+          <canvas id="board-ink-canvas" class="board-canvas-layer"></canvas>
+          <canvas id="board-wet-canvas" class="board-canvas-layer"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Question Picker Modal -->
+  <div class="bq-modal-backdrop hidden" id="bq-picker-modal">
+    <div class="bq-modal-card">
+      <div class="bq-modal-head">
+        <strong>Load Question Onto Drawing Board</strong>
+        <button class="tb-btn" id="bq-picker-close">✕</button>
+      </div>
+      <div class="bq-modal-filters">
+        <input type="search" id="bq-search-input" placeholder="Search STEP 2012 Q11, matrices, AQA, OCR..." />
+        <select id="bq-track-select" class="tb-select">
+          <option value="">All Tracks</option>
+          <option value="step">STEP</option>
+          <option value="alevel_fm">Further Maths</option>
+          <option value="alevel_maths">A-Level Maths</option>
+          <option value="aea">AEA</option>
+          <option value="interview">Oxbridge Interviews</option>
+        </select>
+      </div>
+      <div class="bq-picker-list" id="bq-picker-list"></div>
+    </div>
+  </div>
+
+  <script src="./static/vendor/katex/katex.min.js"></script>
+  <script src="./static/vendor/katex/contrib/auto-render.min.js"></script>
+  <script type="module" src="./static/js/board.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 220" style="max-width:100%;height:auto;background:#ffffff;border-radius:8px;border:1px solid #e5e7eb;"><defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b"/>
+  </marker>
+  <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#1a73e8"/>
+  </marker>
+</defs><style>text{font-family:"Inter","Segoe UI",sans-serif;fill:#111827;font-size:12px}.m{font-family:Georgia,serif;font-style:italic}.b{font-weight:600}.sub{fill:#6b7280;font-size:11px}</style>
+      <polygon points="70,175 330,175 330,55 170,55" fill="rgba(26,115,232,0.12)" stroke="#1a73e8" stroke-width="2"/>
+      <polygon points="70,175 70,55 170,55" fill="rgba(220,38,38,0.08)" stroke="#dc2626" stroke-dasharray="4,3" stroke-width="1.5"/>
+      <line x1="70" y1="175" x2="235" y2="122" stroke="#15803d" stroke-dasharray="4,3" stroke-width="1.6"/>
+      <circle cx="235" cy="122" r="4" fill="#15803d"/>
+      <text x="56" y="190" class="b">A(0,0)</text>
+      <text x="322" y="190" class="b">D(p,0)</text>
+      <text x="322" y="47" class="b">C(p,q)</text>
+      <text x="58" y="47" class="sub">B(0,q)</text>
+      <text x="165" y="47" class="b" style="fill:#dc2626">X(r,q)</text>
+      <text x="242" y="126" class="b" style="fill:#15803d">G(a,b)</text>
+    </svg>
