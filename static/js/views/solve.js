@@ -331,10 +331,11 @@ export async function renderSolveView(container, params = {}) {
   container.querySelector('#fs-copy-q-btn')?.addEventListener('click', doCopyCurrent);
   container.querySelector('#copy-alt-btn')?.addEventListener('click', doCopyAlt);
 
-  container.querySelector('#toggle-siklos-panel-btn')?.addEventListener('click', (e) => {
+ container.querySelector('#toggle-siklos-panel-btn')?.addEventListener('click', (e) => {
     const body = container.querySelector('#siklos-panel-body');
     if (!body) return;
-    const showing = body.style.display !== 'none';
+    const showing = !body.classList.contains('hidden') && body.style.display !== 'none';
+    body.classList.toggle('hidden', showing);
     body.style.display = showing ? 'none' : 'block';
     e.target.textContent = showing ? 'Show Siklos Insights' : 'Hide Siklos Insights';
     if (!showing) {
@@ -510,13 +511,15 @@ export async function renderSolveView(container, params = {}) {
     });
   };
 
-  container.querySelector('#toggle-sol-btn').addEventListener('click', async (e) => {
+container.querySelector('#toggle-sol-btn').addEventListener('click', async (e) => {
     const box = container.querySelector('#solution-container');
-    const showing = box.style.display !== 'none';
+    const showing = !box.classList.contains('hidden') && box.style.display !== 'none';
     if (showing) {
+      box.classList.add('hidden');
       box.style.display = 'none';
       e.target.textContent = 'Show Solution / Mark Scheme';
     } else {
+      box.classList.remove('hidden');
       box.style.display = 'block';
       e.target.textContent = 'Hide Solution';
       await renderSolutionPanel();
