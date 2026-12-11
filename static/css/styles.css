@@ -364,16 +364,19 @@ textarea { width: 100%; resize: vertical; }
   color: #111827;
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 22px 26px;
+  padding: 16px 18px;
   overflow-x: auto;
 }
 .question-crop-img {
   display: block;
+  width: auto;
   max-width: 100%;
   height: auto;
+  align-self: center;
   margin: 0 auto;
   border-radius: 4px;
   cursor: zoom-in;
+  image-rendering: -webkit-optimize-contrast;
 }
 .math-prose {
   font-family: var(--font-math);
@@ -721,8 +724,7 @@ body.q-fullscreen-mode #app-content {
   padding: 74px 28px 48px !important;
   max-width: none !important;
 }
-body.q-fullscreen-mode #app-content > :not(#solve-question-card):not(#fs-floating-bar):not(#te-workspace-grid):not(#te-fs-bar) {
-  display: none !important;
+body.q-fullscreen-mode #app-content > div > :not(#solve-question-card):not(#fs-floating-bar):not(#te-workspace-grid):not(#te-fs-bar) {  display: none !important;
 }
 body.q-fullscreen-mode #fs-floating-bar {
   display: flex !important;
