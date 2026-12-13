@@ -478,6 +478,12 @@ function rewriteApiAssetPath(urlStr) {
   if (urlStr.startsWith('/api/crops/')) {
     return `${BASE_URL}data/crops/${urlStr.slice('/api/crops/'.length)}`;
   }
+  if (urlStr.startsWith('/api/solution-crop-img/')) {
+    return `${BASE_URL}data/solution_crops/${urlStr.slice('/api/solution-crop-img/'.length)}`;
+  }
+  if (urlStr.startsWith('/api/topic-pdf/')) {
+    return `${BASE_URL}data/topic_pdfs/${urlStr.slice('/api/topic-pdf/'.length)}`;
+  }
   if (urlStr.startsWith('/board')) {
     return `${BASE_URL}board.html${urlStr.slice('/board'.length)}`;
   }
@@ -488,7 +494,9 @@ function rewriteTextAssetPaths(text) {
   if (!text || (!isStaticOrigin() && mem.backendReachable)) return text;
   return text
     .replace(/\/api\/diagrams\//g, `${BASE_URL}data/diagrams/`)
-    .replace(/\/api\/crops\//g, `${BASE_URL}data/crops/`);
+    .replace(/\/api\/crops\//g, `${BASE_URL}data/crops/`)
+    .replace(/\/api\/solution-crop-img\//g, `${BASE_URL}data/solution_crops/`)
+    .replace(/\/api\/topic-pdf\//g, `${BASE_URL}data/topic_pdfs/`);
 }
 
 let _imgObserverStarted = false;
@@ -499,16 +507,16 @@ function startStaticImageObserver() {
     if (!el || el.nodeType !== 1) return;
     if (el.tagName === 'IMG') {
       const src = el.getAttribute('src') || '';
-      if (src.startsWith('/api/diagrams/') || src.startsWith('/api/crops/')) {
+      if (src.startsWith('/api/diagrams/') || src.startsWith('/api/crops/') || src.startsWith('/api/solution-crop-img/')) {
         el.setAttribute('src', rewriteApiAssetPath(src));
       }
       const lb = el.getAttribute('data-lightbox') || '';
-      if (lb.startsWith('/api/diagrams/') || lb.startsWith('/api/crops/')) {
+      if (lb.startsWith('/api/diagrams/') || lb.startsWith('/api/crops/') || lb.startsWith('/api/solution-crop-img/')) {
         el.setAttribute('data-lightbox', rewriteApiAssetPath(lb));
       }
     } else if (el.tagName === 'A') {
       const href = el.getAttribute('href') || '';
-      if (href === '/board' || href.startsWith('/board?')) {
+      if (href === '/board' || href.startsWith('/board?') || href.startsWith('/api/topic-pdf/')) {
         el.setAttribute('href', rewriteApiAssetPath(href));
       }
     }
@@ -525,13 +533,39 @@ function startStaticImageObserver() {
     const href = a.getAttribute('href') || '';
     const origText = a.textContent;
     a.style.pointerEvents = 'none';
-    a.textContent = 'Building PDF...';
+    a.textContent = 'Opening PDF...';
     try {
       const qIdx = href.indexOf('?');
       const sp = new URLSearchParams(qIdx >= 0 ? href.slice(qIdx + 1) : '');
       const normRel = (s) => String(s || '').replace(/\\/g, '/').trim();
       const rel = normRel(sp.get('rel') || '');
-      await ensureLoaded();
+      await ensureCatalogLoaded();
+
+      if (!mem.sourcePdfMap) {
+        try {
+          const mapRes = await rawFetch(`${BASE_URL}data/source_pdfs_map.json`);
+          mem.sourcePdfMap = mapRes.ok ? await mapRes.json() : {};
+        } catch (_) {
+          mem.sourcePdfMap = {};
+        }
+      }
+      const mappedStatic = mem.sourcePdfMap?.[rel];
+      if (mappedStatic) {
+        const pdfUrl = `${BASE_URL}${String(mappedStatic).replace(/^\/+/, '')}`;
+        const win = window.open(pdfUrl, '_blank', 'noopener');
+        if (!win) {
+          const link = document.createElement('a');
+          link.href = pdfUrl;
+          link.target = '_blank';
+          link.download = rel.split('/').pop() || 'paper.pdf';
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+        }
+        return;
+      }
+
+      a.textContent = 'Building PDF...';
       const matchedPaper = (mem.papers || []).find(
         (p) => normRel(p.pdf_rel) === rel || (p.aux_pdfs || []).some((x) => normRel(x.pdf_rel) === rel),
       );
@@ -590,7 +624,7 @@ function startStaticImageObserver() {
       a.style.pointerEvents = '';
       a.textContent = origText;
     }
-  });
+  }, true);
   const mo = new MutationObserver((muts) => {
     for (const m of muts) {
       if (m.type === 'attributes') {
@@ -2218,7 +2252,20 @@ async function handleApiLocally(urlStr, opts = {}) {
 
   if (path.startsWith('/api/solution-crops/')) {
     const qid = decodeURIComponent(path.slice('/api/solution-crops/'.length));
-    return jsonResp({ question_id: qid, sources: [] });
+    if (!mem.solCropsIndex) {
+      try {
+        const res = await rawFetch(`${BASE_URL}data/solution_crops_index.json`);
+        mem.solCropsIndex = res.ok ? await res.json() : {};
+      } catch (_) {
+        mem.solCropsIndex = {};
+      }
+    }
+    const rawSources = mem.solCropsIndex?.[qid] || [];
+    const sources = rawSources.map((src) => ({
+      ...src,
+      images: (src.images || []).map((im) => `${BASE_URL}data/solution_crops/${String(im).replace(/^\/+/, '')}`),
+    }));
+    return jsonResp({ question_id: qid, sources });
   }
 
   if (path.startsWith('/api/questions/') && path.endsWith('/note')) {
@@ -2512,6 +2559,9 @@ async function handleApiLocally(urlStr, opts = {}) {
       include_solutions: body.include_solutions,
       step_level: body.step_level || spec.step_level,
       paper_type: body.paper_type || spec.paper_type,
+      pdf_format: body.pdf_format || 'auto',
+      subject_heading: body.subject_heading || '',
+      level_heading: body.level_heading || '',
     });
     return new Response(new Blob([pdfBytes], { type: 'application/pdf' }), {
       status: 200,

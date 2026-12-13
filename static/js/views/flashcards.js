@@ -1,4 +1,4 @@
-import { api, closeModal, escHtml, formatMarkdownMath, getCascadingOptions, mountTopicCombobox, openModal, refreshBootstrap, renderMathIn, toast, trackLabel } from '../app.js';
+import { api, closeModal, escHtml, formatMarkdownMath, getCascadingOptions, mountTopicCombobox, openModal, refreshBootstrap, renderMathIn, resolveScanUrl, toast, trackLabel } from '../app.js';
 
 function safeSnippet(txt, maxLen = 180) {
   const s = (txt || '').trim();
@@ -59,7 +59,7 @@ export async function renderFlashcardsView(container) {
 
             <div class="flashcard-face ${trackClass}" id="fc-face">
               <div class="muted mb-2" style="font-size:11.5px;text-transform:uppercase;letter-spacing:0.05em;">Front</div>
-              ${current.front_image ? `<img src="${current.front_image.startsWith('diagrams/') ? `/api/diagrams/${current.front_image.slice(9)}` : `/api/crops/${current.front_image.replace(/^crops\//, '')}`}" style="max-width:100%;height:auto;background:#fff;padding:8px;border-radius:6px;margin-bottom:10px;" />` : ''}
+              ${current.front_image ? `<img src="${resolveScanUrl(current.front_image)}" class="question-crop-img" style="max-width:100%;height:auto;background:#fff;padding:8px;border-radius:6px;margin-bottom:10px;" />` : ''}
               ${current.front_content ? `<div class="math-prose">${formatMarkdownMath(current.front_content)}</div>` : ''}
 
               ${flipped ? `
@@ -113,7 +113,7 @@ export async function renderFlashcardsView(container) {
               <div class="mt-2 math-prose" style="font-size:14px;">${formatMarkdownMath(safeSnippet(c.front_content, 180))}</div>
               <div class="muted mt-2" style="font-size:12.5px;"><strong>Back:</strong> ${escHtml(safeSnippet(c.back_content, 140))}</div>
               ${c.notes ? `<div class="mt-2" style="font-size:12px;background:var(--warn-soft);padding:6px 10px;border-radius:6px;"><strong>Note:</strong> ${escHtml(c.notes)}</div>` : ''}
-              <div class="mt-2 hidden" id="fc-note-editor-${c.id}" style="display:none;">
+              <div class="mt-2 hidden" id="fc-note-editor-${c.id}">
                 <textarea rows="2" id="fc-note-inp-${c.id}" placeholder="Write personal flashcard note...">${escHtml(c.notes || '')}</textarea>
                 <div class="mt-1 flex justify-between items-center">
                   <span class="muted" style="font-size:11.5px;">Press Save Note to persist</span>
@@ -176,7 +176,7 @@ export async function renderFlashcardsView(container) {
     container.querySelectorAll('[data-edit-fc-note]').forEach((b) => {
       b.addEventListener('click', () => {
         const ed = container.querySelector(`#fc-note-editor-${b.dataset.editFcNote}`);
-        if (ed) ed.style.display = ed.style.display === 'none' ? 'block' : 'none';
+        if (ed) ed.classList.toggle('hidden');
       });
     });
 

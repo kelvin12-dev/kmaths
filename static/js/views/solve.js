@@ -21,6 +21,7 @@ import { isStaticOrigin } from '../offline_engine.js';
 import { copyQuestionScreenshot } from '../screenshot_copy.js';
 
 let timerInterval = null;
+let timerVisHandler = null;
 
 function formatTimer(sec) {
   const m = Math.floor(sec / 60);
@@ -30,6 +31,10 @@ function formatTimer(sec) {
 
 export async function renderSolveView(container, params = {}) {
   if (timerInterval) clearInterval(timerInterval);
+  if (timerVisHandler) {
+    document.removeEventListener('visibilitychange', timerVisHandler);
+    timerVisHandler = null;
+  }
   const qid = params.qid;
   if (!qid) {
     container.innerHTML = '<div class="card">No question selected.</div>';
@@ -39,17 +44,19 @@ export async function renderSolveView(container, params = {}) {
   const q = await api(`/api/questions/${encodeURIComponent(qid)}`);
   const sourceMode = params.sourceMode || 'daily';
 
-  let elapsedSec = 0;
+  let accumulatedMs = 0;
+  let runStartedAt = Date.now();
   let running = true;
+  const getElapsedSec = () => Math.max(0, Math.floor((accumulatedMs + (running ? (Date.now() - runStartedAt) : 0)) / 1000));
   const scanList = getQuestionScans(q);
   let viewMode = q.render_mode === 'image' && scanList.length ? 'image' : (q.latex_question ? 'modern_latex' : 'image');
   let revealedHints = 0;
   let spoilerSafe = state.bootstrap?.settings?.spoiler_safe === 'true';
   let spoilerRevealed = false;
+  let currentSimList = q.similar_questions || [];
 
   const hasBothModes = Boolean(scanList.length && q.latex_question);
   const lastAttempt = q.attempts?.[0];
-  const hideSpoilers = spoilerSafe && !spoilerRevealed;
 
   container.innerHTML = `
     <div class="flex items-center justify-between wrap gap-2 mb-2">
@@ -57,12 +64,7 @@ export async function renderSolveView(container, params = {}) {
         <button class="btn btn-sm" id="solve-back-btn">← Back</button>
         <span class="badge blue">${escHtml(trackLabel(q.track))}</span>
         <span class="badge">${escHtml(q.board || '')}</span>
-        ${hideSpoilers ? `
-          <button class="btn-ghost btn-sm" id="reveal-spoilers-btn">Reveal Topic</button>
-        ` : `
-          <span class="badge">${escHtml(q.topic_info?.name || q.topic)}</span>
-          <span class="badge">${escHtml(diffLabel(q.difficulty))} · ${q.marks}m</span>
-        `}
+        <span id="solve-spoiler-slot" class="inline-flex items-center gap-2 wrap"></span>
       </div>
       <div class="flex items-center gap-2 wrap">
         ${hasBothModes ? `<button class="btn btn-sm" id="toggle-render-btn">${viewMode === 'image' ? 'Typeset Font' : 'Original Scan'}</button>` : ''}
@@ -70,6 +72,7 @@ export async function renderSolveView(container, params = {}) {
         ${hasBothModes ? `<button class="btn btn-sm" id="copy-alt-btn">${ICONS.scan} ${viewMode === 'image' ? 'Copy Modern' : 'Copy Scan'}</button>` : ''}
         <div class="meta-chip" id="stopwatch-display" style="font-variant-numeric:tabular-nums;font-weight:600;">00:00</div>
         <button class="btn btn-sm" id="stopwatch-toggle">Pause</button>
+        <button class="btn-ghost btn-sm" id="stopwatch-reset" title="Reset Timer">↺</button>
         <button class="btn-primary btn-sm" id="fullscreen-q-btn" title="Focus Mode (Shortcut: F)">${ICONS.fullscreen} Full Screen</button>
       </div>
     </div>
@@ -82,6 +85,7 @@ export async function renderSolveView(container, params = {}) {
       <div class="flex items-center gap-2">
         <div class="meta-chip" id="fs-stopwatch" style="font-variant-numeric:tabular-nums;font-weight:600;">00:00</div>
         <button class="btn btn-sm" id="fs-pause-btn">Pause</button>
+        <button class="btn-ghost btn-sm" id="fs-reset-btn" title="Reset Timer">↺</button>
         <button class="btn btn-sm" id="fs-copy-q-btn">${ICONS.copy} Copy PNG</button>
         ${hasBothModes ? `<button class="btn btn-sm" id="fs-toggle-render-btn">${viewMode === 'image' ? 'Typeset Font' : 'Original Scan'}</button>` : ''}
         <button class="btn-primary btn-sm" id="fs-exit-btn">✕ Exit Focus (Esc)</button>
@@ -107,11 +111,37 @@ export async function renderSolveView(container, params = {}) {
         <div class="flex items-center gap-1 wrap">
           <button class="btn-ghost btn-sm" id="spoiler-toggle-btn">${spoilerSafe ? 'Spoiler-Safe: ON' : 'Spoiler-Safe: OFF'}</button>
           ${(!isStaticOrigin() && q.crop_meta?.pdf_rel) ? `<button class="btn-ghost btn-sm" id="fix-crop-shortcut">Fix Crop</button>` : ''}
+          ${q.chapter_pdf ? `<a class="btn-ghost btn-sm" href="${escHtml(resolveScanUrl(q.chapter_pdf))}" target="_blank">${ICONS.book} Topic Textbook PDF ↗</a>` : ''}
           ${q.crop_meta?.pdf_rel ? `<a class="btn-ghost btn-sm" href="/api/source-pdf?rel=${encodeURIComponent(q.crop_meta.pdf_rel)}" target="_blank">Source PDF ↗</a>` : ''}
         </div>
       </div>
       <div id="q-stage"><div id="question-display-wrap"></div></div>
     </div>
+
+    ${(q.worked_examples && q.worked_examples.length) ? `
+      <div class="card mb-2" style="border-left:4px solid var(--ok);">
+        <div class="flex items-center justify-between wrap gap-2">
+          <div>
+            <div style="font-weight:600;">${ICONS.book} Textbook Worked Examples for ${escHtml(q.exercise_name || 'this section')} (${q.worked_examples.length})</div>
+            <div class="muted" style="font-size:12px;">Read the worked example methods before tackling the exercise questions.</div>
+          </div>
+          <div class="flex gap-2 wrap">
+            ${q.chapter_pdf ? `<a class="btn-ghost btn-sm" href="${escHtml(resolveScanUrl(q.chapter_pdf))}" target="_blank">Open Topic PDF ↗</a>` : ''}
+            <button class="btn btn-sm" id="toggle-tb-examples-btn">Show Worked Examples</button>
+          </div>
+        </div>
+        <div id="tb-examples-body" class="mt-2 hidden" style="display:none;">
+          ${q.worked_examples.map((we) => `
+            <div class="card mt-2" style="background:var(--surface-subtle);">
+              <div style="font-weight:700;font-size:13.5px;margin-bottom:8px;">${escHtml(we.title || 'Worked Example')}</div>
+              <div class="question-canvas" style="display:flex;flex-direction:column;gap:8px;">
+                <img src="${escHtml(resolveScanUrl(we.image))}" class="question-crop-img tb-ex-zoom" alt="${escHtml(we.title || 'Worked Example')}" />
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    ` : ''}
 
     <!-- Hint Ladder & Official Solution -->
     <div class="card mb-2">
@@ -152,12 +182,14 @@ export async function renderSolveView(container, params = {}) {
     <div class="card mb-2" id="marking-card">
       <div class="flex items-center justify-between wrap gap-2">
         <div style="font-weight:600;">Self-Mark &amp; Log Progress</div>
-        ${q.prereq_infos?.length ? `
-          <div class="badge-row">
-            <span class="muted" style="font-size:12px;">Prerequisites:</span>
-            ${q.prereq_infos.map((p) => `<button class="btn-ghost btn-sm" data-drill-topic="${escHtml(p.id)}">${escHtml(p.name)} →</button>`).join('')}
-          </div>
-        ` : ''}
+        <div id="solve-prereq-slot">
+          ${q.prereq_infos?.length ? `
+            <div class="badge-row">
+              <span class="muted" style="font-size:12px;">Prerequisites:</span>
+              ${q.prereq_infos.map((p) => `<button class="btn-ghost btn-sm" data-drill-topic="${escHtml(p.id)}">${escHtml(p.name)} →</button>`).join('')}
+            </div>
+          ` : ''}
+        </div>
       </div>
 
       <div class="grid-2 mt-3">
@@ -233,11 +265,13 @@ export async function renderSolveView(container, params = {}) {
   };
 
   const renderSimilarStrip = (simList) => {
+    currentSimList = simList || [];
     const area = container.querySelector('#similar-area');
-    if (!simList || !simList.length) {
+    if (!currentSimList.length) {
       area.innerHTML = '';
       return;
     }
+    const hideSpoil = spoilerSafe && !spoilerRevealed;
     area.innerHTML = `
       <div class="section-head">
         <div>
@@ -246,14 +280,14 @@ export async function renderSolveView(container, params = {}) {
         </div>
       </div>
       <div class="grid-3">
-        ${simList.map((sq) => `
+        ${currentSimList.map((sq) => `
           <div class="card card-hover" data-sim-qid="${escHtml(sq.id)}">
             <div class="badge-row">
               <span class="badge blue">${escHtml(trackLabel(sq.track))}</span>
-              <span class="badge">${escHtml(diffLabel(sq.difficulty))}</span>
+              ${hideSpoil ? '' : `<span class="badge">${escHtml(diffLabel(sq.difficulty))}</span>`}
             </div>
             <div class="mt-2" style="font-weight:600;font-size:13.5px;">${escHtml(sq.title)}</div>
-            <div class="muted mt-1" style="font-size:12px;">${escHtml(sq.topic_info?.name || sq.topic)}</div>
+            <div class="muted mt-1" style="font-size:12px;">${hideSpoil ? 'Topic hidden (Spoiler-Safe)' : escHtml(sq.topic_info?.name || sq.topic)}</div>
           </div>
         `).join('')}
       </div>
@@ -263,36 +297,93 @@ export async function renderSolveView(container, params = {}) {
     });
   };
 
-  renderQuestionContent();
-  renderSimilarStrip(q.similar_questions || []);
+  const syncSpoilersInPlace = () => {
+    const hideSpoil = spoilerSafe && !spoilerRevealed;
+    const slot = container.querySelector('#solve-spoiler-slot');
+    if (slot) {
+      if (hideSpoil) {
+        slot.innerHTML = `<button class="btn-ghost btn-sm" id="reveal-spoilers-btn">Reveal Topic &amp; Difficulty</button>`;
+        slot.querySelector('#reveal-spoilers-btn')?.addEventListener('click', () => {
+          spoilerRevealed = true;
+          syncSpoilersInPlace();
+        });
+      } else {
+        slot.innerHTML = `
+          <span class="badge">${escHtml(q.topic_info?.name || q.topic)}</span>
+          <span class="badge">${escHtml(diffLabel(q.difficulty))} · ${q.marks}m</span>
+        `;
+      }
+    }
+    const prereqSlot = container.querySelector('#solve-prereq-slot');
+    if (prereqSlot) prereqSlot.classList.toggle('hidden', hideSpoil);
+    const toggleBtn = container.querySelector('#spoiler-toggle-btn');
+    if (toggleBtn) toggleBtn.textContent = spoilerSafe ? 'Spoiler-Safe: ON' : 'Spoiler-Safe: OFF';
+    renderSimilarStrip(currentSimList);
+  };
 
-  // Stopwatch + Full-Screen Focus Mode
+  renderQuestionContent();
+  syncSpoilersInPlace();
+
+  // Wall-clock Stopwatch (stays accurate across background / iPad split tabs) + Full-Screen Focus Mode
   const swDisplay = container.querySelector('#stopwatch-display');
   const fsSwDisplay = container.querySelector('#fs-stopwatch');
   const swBtn = container.querySelector('#stopwatch-toggle');
   const fsSwBtn = container.querySelector('#fs-pause-btn');
 
   const syncTimerText = () => {
-    const formatted = formatTimer(elapsedSec);
+    const formatted = formatTimer(getElapsedSec());
     if (swDisplay) swDisplay.textContent = formatted;
     if (fsSwDisplay) fsSwDisplay.textContent = formatted;
   };
-  const toggleRun = () => {
-    running = !running;
+  const syncRunButtons = () => {
     const lbl = running ? 'Pause' : 'Resume';
     if (swBtn) swBtn.textContent = lbl;
     if (fsSwBtn) fsSwBtn.textContent = lbl;
   };
-
-  timerInterval = setInterval(() => {
+  const toggleRun = () => {
     if (running) {
-      elapsedSec += 1;
-      if (document.body.contains(swDisplay)) syncTimerText();
-      else clearInterval(timerInterval);
+      accumulatedMs += Math.max(0, Date.now() - runStartedAt);
+      running = false;
+    } else {
+      runStartedAt = Date.now();
+      running = true;
     }
-  }, 1000);
+    syncRunButtons();
+    syncTimerText();
+  };
+  const resetTimer = () => {
+    accumulatedMs = 0;
+    runStartedAt = Date.now();
+    running = true;
+    syncRunButtons();
+    syncTimerText();
+  };
+
+  syncTimerText();
+  timerInterval = setInterval(() => {
+    if (!document.body.contains(swDisplay)) {
+      clearInterval(timerInterval);
+      if (timerVisHandler) {
+        document.removeEventListener('visibilitychange', timerVisHandler);
+        timerVisHandler = null;
+      }
+      return;
+    }
+    if (running) syncTimerText();
+  }, 500);
+  timerVisHandler = () => {
+    if (!document.body.contains(swDisplay)) {
+      document.removeEventListener('visibilitychange', timerVisHandler);
+      timerVisHandler = null;
+      return;
+    }
+    if (running) syncTimerText();
+  };
+  document.addEventListener('visibilitychange', timerVisHandler);
   swBtn.addEventListener('click', toggleRun);
   fsSwBtn?.addEventListener('click', toggleRun);
+  container.querySelector('#stopwatch-reset')?.addEventListener('click', resetTimer);
+  container.querySelector('#fs-reset-btn')?.addEventListener('click', resetTimer);
 
   const setFullScreen = (on) => {
     document.body.classList.toggle('q-fullscreen-mode', on);
@@ -331,13 +422,29 @@ export async function renderSolveView(container, params = {}) {
   container.querySelector('#fs-copy-q-btn')?.addEventListener('click', doCopyCurrent);
   container.querySelector('#copy-alt-btn')?.addEventListener('click', doCopyAlt);
 
+  container.querySelector('#toggle-tb-examples-btn')?.addEventListener('click', (e) => {
+    const body = container.querySelector('#tb-examples-body');
+    if (!body) return;
+    const showing = !body.classList.contains('hidden') && body.style.display !== 'none';
+    body.classList.toggle('hidden', showing);
+    body.style.display = showing ? 'none' : 'block';
+    e.currentTarget.textContent = showing ? 'Show Worked Examples' : 'Hide Worked Examples';
+    if (!showing) {
+      body.querySelectorAll('.tb-ex-zoom').forEach((im) => {
+        if (im.dataset.zoomWired) return;
+        im.dataset.zoomWired = '1';
+        im.addEventListener('click', () => openImageLightbox(im.src, im.alt || 'Worked Example'));
+      });
+    }
+  });
+
  container.querySelector('#toggle-siklos-panel-btn')?.addEventListener('click', (e) => {
     const body = container.querySelector('#siklos-panel-body');
     if (!body) return;
     const showing = !body.classList.contains('hidden') && body.style.display !== 'none';
     body.classList.toggle('hidden', showing);
     body.style.display = showing ? 'none' : 'block';
-    e.target.textContent = showing ? 'Show Siklos Insights' : 'Hide Siklos Insights';
+    e.currentTarget.textContent = showing ? 'Show Siklos Insights' : 'Hide Siklos Insights';
     if (!showing) {
       renderMathIn(body);
       body.querySelectorAll('.solution-diagram-img').forEach((im) => {
@@ -366,6 +473,10 @@ export async function renderSolveView(container, params = {}) {
   container.querySelector('#solve-back-btn').addEventListener('click', () => {
     setFullScreen(false);
     document.removeEventListener('keydown', onFsKeyDown);
+    if (timerVisHandler) {
+      document.removeEventListener('visibilitychange', timerVisHandler);
+      timerVisHandler = null;
+    }
     clearInterval(timerInterval);
     navigateBack();
   });
@@ -385,20 +496,18 @@ export async function renderSolveView(container, params = {}) {
   container.querySelector('#toggle-render-btn')?.addEventListener('click', flipRenderMode);
   container.querySelector('#fs-toggle-render-btn')?.addEventListener('click', flipRenderMode);
 
-  container.querySelector('#reveal-spoilers-btn')?.addEventListener('click', () => {
-    spoilerRevealed = true;
-    renderSolveView(container, params);
-  });
-
   container.querySelector('#spoiler-toggle-btn')?.addEventListener('click', async () => {
-    const nextVal = !spoilerSafe;
-    if (state.bootstrap?.settings) state.bootstrap.settings.spoiler_safe = String(nextVal);
-    await api('/api/settings', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ spoiler_safe: String(nextVal) }),
-    });
-    renderSolveView(container, params);
+    spoilerSafe = !spoilerSafe;
+    spoilerRevealed = false;
+    if (state.bootstrap?.settings) state.bootstrap.settings.spoiler_safe = String(spoilerSafe);
+    syncSpoilersInPlace();
+    try {
+      await api('/api/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ spoiler_safe: String(spoilerSafe) }),
+      });
+    } catch (_) {}
   });
 
   container.querySelector('#fix-crop-shortcut')?.addEventListener('click', () => {
@@ -512,16 +621,17 @@ export async function renderSolveView(container, params = {}) {
   };
 
 container.querySelector('#toggle-sol-btn').addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
     const box = container.querySelector('#solution-container');
     const showing = !box.classList.contains('hidden') && box.style.display !== 'none';
     if (showing) {
       box.classList.add('hidden');
       box.style.display = 'none';
-      e.target.textContent = 'Show Solution / Mark Scheme';
+      btn.textContent = 'Show Solution / Mark Scheme';
     } else {
       box.classList.remove('hidden');
       box.style.display = 'block';
-      e.target.textContent = 'Hide Solution';
+      btn.textContent = 'Hide Solution';
       await renderSolutionPanel();
     }
   });
@@ -578,7 +688,12 @@ container.querySelector('#toggle-sol-btn').addEventListener('click', async (e) =
   });
 
   container.querySelector('#submit-attempt-btn').addEventListener('click', async () => {
-    running = false;
+    if (running) {
+      accumulatedMs += Math.max(0, Date.now() - runStartedAt);
+      running = false;
+      syncRunButtons();
+    }
+    const elapsedSec = getElapsedSec();
     const key_idea = container.querySelector('#key-idea-input').value;
     const res = await api('/api/attempts', {
       method: 'POST',

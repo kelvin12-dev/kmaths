@@ -5,8 +5,11 @@ import {
   ICONS,
   mountTopicCombobox,
   navigate,
+  openImageLightbox,
+  openPdfExportModal,
   renderMathIn,
   renderQuestionPreviewHtml,
+  resolveScanUrl,
   saveViewStates,
   state,
   toast,
@@ -43,9 +46,12 @@ function compareExerciseNames(a, b) {
 export async function renderTextbooksView(container, params = {}) {
   const res = await api('/api/textbooks');
   const books = res.books || [];
+  const exercisesMeta = res.exercises || [];
+  const topicPdfsByTopic = res.topic_pdfs_by_topic || {};
   const bookTitleById = new Map(books.map((b) => [b.id, b.title]));
   const allItems = (res.items || []).filter((q) => q.badge_color && q.badge_color !== 'black');
   const itemMap = new Map(allItems.map((q) => [q.id, q]));
+  const spoilerSafe = state.bootstrap?.settings?.spoiler_safe === 'true';
 
   if (!state.textbooksState) {
     state.textbooksState = {
@@ -55,6 +61,7 @@ export async function renderTextbooksView(container, params = {}) {
       colorFilter: '',
       searchQ: '',
       pageLimit: 80,
+      showExamples: false,
       selectedIds: new Set(),
     };
   }
@@ -71,6 +78,7 @@ export async function renderTextbooksView(container, params = {}) {
   let colorFilter = st.colorFilter || '';
   let searchQ = st.searchQ || '';
   let pageLimit = st.pageLimit || 80;
+  let showExamples = Boolean(st.showExamples);
   const selectedIds = st.selectedIds;
 
   const syncSaved = () => {
@@ -80,6 +88,7 @@ export async function renderTextbooksView(container, params = {}) {
     st.colorFilter = colorFilter;
     st.searchQ = searchQ;
     st.pageLimit = pageLimit;
+    st.showExamples = showExamples;
     saveViewStates();
   };
 
@@ -261,13 +270,89 @@ export async function renderTextbooksView(container, params = {}) {
       return;
     }
 
+    // Matching Topic Textbook PDFs + Active Exercise Worked Examples
+    const seenPdf = new Set();
+    const relevantPdfs = [];
+    const addPdfRef = (label, pdfRel, sub = '') => {
+      if (!pdfRel || seenPdf.has(pdfRel)) return;
+      seenPdf.add(pdfRel);
+      relevantPdfs.push({ label, pdfRel, sub });
+    };
+    if (topicFilter && topicPdfsByTopic[topicFilter]) {
+      for (const p of topicPdfsByTopic[topicFilter]) {
+        addPdfRef(p.chapter_title, p.pdf_rel, p.book_title);
+      }
+    }
+    for (const q of filtered) {
+      if (q.chapter_pdf) addPdfRef(q.chapter_title || q.exercise_name, q.chapter_pdf, bookTitleById.get(q.book_id) || '');
+      if (relevantPdfs.length >= (topicFilter || exerciseName ? 10 : 18)) break;
+    }
+
+    const activeExamples = [];
+    const seenWeImg = new Set();
+    if (exerciseName || filtered.length <= 24) {
+      for (const exMeta of exercisesMeta) {
+        if (bookId && exMeta.book_id !== bookId) continue;
+        if (topicFilter && exMeta.topic !== topicFilter) continue;
+        if (exerciseName && exMeta.exercise_name !== exerciseName) continue;
+        for (const we of (exMeta.worked_examples || [])) {
+          if (we.image && !seenWeImg.has(we.image)) {
+            seenWeImg.add(we.image);
+            activeExamples.push({ ...we, exName: exMeta.exercise_name });
+          }
+        }
+        if (activeExamples.length >= 12) break;
+      }
+    }
+
+    const topicPdfsHtml = relevantPdfs.length ? `
+      <div class="card mb-2" style="padding:12px 16px;">
+        <div class="flex items-center justify-between wrap gap-2">
+          <div style="font-weight:600;font-size:13.5px;">${ICONS.book} Topic Textbook Section PDFs (${relevantPdfs.length}${relevantPdfs.length >= 18 ? '+' : ''})</div>
+          ${(!topicFilter && !exerciseName && !bookId) ? '<span class="muted" style="font-size:12px;">Pick a Book, Topic or Exercise to narrow exact textbook chapters</span>' : ''}
+        </div>
+        <div class="flex gap-2 wrap mt-2">
+          ${relevantPdfs.map((tp) => `
+            <a class="btn btn-sm" href="${escHtml(resolveScanUrl(tp.pdfRel))}" target="_blank" title="${escHtml(tp.sub)}">${ICONS.pdf} ${escHtml(tp.label)} ↗</a>
+          `).join('')}
+        </div>
+      </div>
+    ` : '';
+
+    const examplesPanelHtml = (exerciseName && activeExamples.length) ? `
+      <div class="card mb-2" style="padding:14px 16px;border-left:4px solid var(--ok);">
+        <div class="flex items-center justify-between wrap gap-2">
+          <div>
+            <div style="font-weight:600;font-size:14px;">${ICONS.book} Worked Examples for ${escHtml(exerciseName)} (${activeExamples.length})</div>
+            <div class="muted" style="font-size:12px;">Included directly with ${escHtml(exerciseName)} so you can revise the example methods before practising.</div>
+          </div>
+          <button type="button" class="btn btn-sm" id="tb-toggle-examples-btn">${showExamples ? 'Hide Worked Examples' : `Show Worked Examples (${activeExamples.length})`}</button>
+        </div>
+        <div id="tb-examples-panel" class="mt-2 ${showExamples ? '' : 'hidden'}">
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            ${activeExamples.map((we) => `
+              <div class="card" style="padding:12px;background:var(--surface-subtle);">
+                <div style="font-weight:600;font-size:13px;margin-bottom:6px;">${escHtml(we.title || 'Worked Example')}</div>
+                <div class="question-canvas" style="display:flex;flex-direction:column;gap:8px;">
+                  <img src="${escHtml(resolveScanUrl(we.image))}" class="question-crop-img tb-ex-img" alt="${escHtml(we.title || 'Worked Example')}" />
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    ` : '';
+
     resultsWrap.innerHTML = `
+      ${topicPdfsHtml}
+      ${examplesPanelHtml}
       <div class="grid-2">
         ${shown.map((q) => {
           const checked = selectedIds.has(q.id);
           const bookLbl = bookTitleById.get(q.book_id) || '';
           const topicLbl = q.topic_info?.name || '';
           const subLine = [bookLbl, q.chapter_title].filter(Boolean).join(' · ');
+          const weCount = (q.worked_examples || []).length;
           return `
             <div class="card card-hover" data-open-qid="${escHtml(q.id)}">
               <div class="flex items-center justify-between gap-2">
@@ -277,18 +362,20 @@ export async function renderTextbooksView(container, params = {}) {
                 </label>
                 <div class="badge-row">
                   <span class="badge ${colorBadgeClass(q.badge_color)}">${escHtml((q.badge_color || '').toUpperCase())}</span>
-                  ${topicLbl ? `<span class="badge">${escHtml(topicLbl)}</span>` : `<span class="badge blue">${escHtml(trackLabel(q.track))}</span>`}
+                  ${spoilerSafe ? '' : (topicLbl ? `<span class="badge">${escHtml(topicLbl)}</span>` : `<span class="badge blue">${escHtml(trackLabel(q.track))}</span>`)}
+                  ${weCount > 0 ? `<span class="badge">${weCount} Ex</span>` : ''}
                   ${q.solution_images?.length ? '<span class="badge ok">Worked Sol</span>' : ''}
                 </div>
               </div>
               <div class="mt-2 flex items-center justify-between gap-2">
                 <div style="font-weight:600;font-size:14.5px;">${escHtml(cleanTbTitle(q))}</div>
                 <div class="flex gap-1" style="flex-shrink:0;" data-stop="1">
+                  ${q.chapter_pdf ? `<a class="btn-ghost btn-sm" href="${escHtml(resolveScanUrl(q.chapter_pdf))}" target="_blank" title="Open Topic Textbook PDF">${ICONS.book}</a>` : ''}
                   <button class="btn-ghost btn-sm" data-copy-mode="image" data-copy-qid="${escHtml(q.id)}" title="Copy Original Textbook Scan PNG">${ICONS.copy} Copy</button>
                   ${q.latex_question ? `<button class="btn-ghost btn-sm" data-copy-mode="modern_latex" data-copy-qid="${escHtml(q.id)}" title="Copy Modern Font PNG">${ICONS.scan} Text</button>` : ''}
                 </div>
               </div>
-              ${subLine ? `<div class="muted mt-1" style="font-size:12px;">${escHtml(subLine)}</div>` : ''}
+              ${subLine ? `<div class="muted mt-1" style="font-size:12px;">${escHtml(spoilerSafe ? bookLbl : subLine)}</div>` : ''}
               ${renderQuestionPreviewHtml(q)}
             </div>
           `;
@@ -302,6 +389,19 @@ export async function renderTextbooksView(container, params = {}) {
     `;
 
     renderMathIn(resultsWrap);
+    resultsWrap.querySelector('#tb-toggle-examples-btn')?.addEventListener('click', (e) => {
+      showExamples = !showExamples;
+      syncSaved();
+      const panel = resultsWrap.querySelector('#tb-examples-panel');
+      if (panel) panel.classList.toggle('hidden', !showExamples);
+      e.currentTarget.textContent = showExamples ? 'Hide Worked Examples' : `Show Worked Examples (${activeExamples.length})`;
+    });
+    resultsWrap.querySelectorAll('.tb-ex-img').forEach((im) => {
+      im.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openImageLightbox(im.src, im.alt || 'Worked Example');
+      });
+    });
     resultsWrap.querySelectorAll('[data-stop], [data-tb-sel]').forEach((el) => {
       el.addEventListener('click', (e) => e.stopPropagation());
     });
@@ -368,33 +468,40 @@ export async function renderTextbooksView(container, params = {}) {
     }, 180);
   });
 
-  pdfBtn.addEventListener('click', async () => {
+  pdfBtn.addEventListener('click', () => {
     const qids = Array.from(selectedIds);
     if (!qids.length) { toast('Select at least one question first.'); return; }
-    pdfBtn.disabled = true;
-    pdfBtn.textContent = 'Generating PDF...';
-    try {
-      const resPdf = await fetch('/api/pdf/worksheet', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          question_ids: qids,
-          title: 'kmaths Textbook Practice Set',
-          board: 'AQA',
-          include_solutions: true,
-          working_space: true,
-        }),
-      });
-      if (!resPdf.ok) throw new Error(`HTTP ${resPdf.status}`);
-      const blob = await resPdf.blob();
-      downloadBlobFile(blob, 'kmaths_textbook_worksheet.pdf');
-      toast('Textbook PDF downloaded.');
-    } catch (err) {
-      toast(`Could not build PDF: ${err.message}`);
-    } finally {
-      pdfBtn.disabled = selectedIds.size === 0;
-      pdfBtn.textContent = `Generate Worksheet PDF (${selectedIds.size})`;
-    }
+    const isY13 = bookId === 'y13_maths' || qids.every((id) => itemMap.get(id)?.track === 'alevel_maths');
+    openPdfExportModal({
+      title: exerciseName ? `AQA ${exerciseName} Practice` : 'kmaths Textbook Practice Set',
+      subtitle: bookId ? (bookTitleById.get(bookId) || 'Textbook Selection') : 'AQA Textbook Practice',
+      defaultFileName: exerciseName ? `textbook_${exerciseName.toLowerCase().replace(/[^a-z0-9]+/g, '_')}` : 'kmaths_textbook_worksheet',
+      defaultFormat: 'aqa',
+      defaultSubject: isY13 ? 'MATHEMATICS' : 'FURTHER MATHEMATICS',
+      defaultWorkingSpace: true,
+      onDownload: async (opts) => {
+        const resPdf = await fetch('/api/pdf/worksheet', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            question_ids: qids,
+            title: opts.title,
+            subtitle: opts.subtitle,
+            board: 'AQA',
+            paper_type: isY13 ? 'alevel_maths' : 'alevel_fm',
+            pdf_format: opts.pdf_format,
+            subject_heading: opts.subject_heading,
+            pdf_filename: opts.pdf_filename,
+            include_solutions: opts.include_solutions,
+            working_space: opts.working_space,
+          }),
+        });
+        if (!resPdf.ok) throw new Error(`HTTP ${resPdf.status}`);
+        const blob = await resPdf.blob();
+        downloadBlobFile(blob, `${opts.pdf_filename || 'kmaths_textbook_worksheet'}.pdf`);
+        toast('Textbook PDF downloaded.');
+      },
+    });
   });
 
   syncTopicCombo();

@@ -25,6 +25,9 @@ export async function renderPapersView(container) {
         include_solutions: true,
         working_space: true,
         aqa_spec_cross: true,
+        pdf_format: 'aqa',
+        subject_heading: 'MATHEMATICS',
+        pdf_filename: 'kmaths_alevel_maths_set_a',
       },
     };
   }
@@ -42,6 +45,11 @@ export async function renderPapersView(container) {
   if (!Array.isArray(genOpts.mix_sources) || !genOpts.mix_sources.length) {
     genOpts.mix_sources = ['alevel_maths', 'alevel_fm', 'step'];
   }
+  if (!genOpts.pdf_format) genOpts.pdf_format = (['step', 'aea', 'interview'].includes(genOpts.paper_type) ? 'step_modern' : 'aqa');
+  if (genOpts.subject_heading === undefined) {
+    genOpts.subject_heading = genOpts.paper_type === 'alevel_fm' ? 'FURTHER MATHEMATICS' : (genOpts.paper_type === 'mixed_all' ? 'MATHEMATICS & STEP' : 'MATHEMATICS');
+  }
+  if (genOpts.pdf_filename === undefined) genOpts.pdf_filename = `kmaths_${genOpts.paper_type}_${(genOpts.set_name || 'set').toLowerCase().replace(/[^a-z0-9]+/g, '_')}`;
 
   const getPaperConfig = () => {
     const pt = genOpts.paper_type;
@@ -145,9 +153,9 @@ export async function renderPapersView(container) {
     const cfg = getPaperConfig();
     const filteredPapers = papers.filter((p) => !paperTrackFilter || p.track === paperTrackFilter);
 
-    const styleBadge = (genOpts.paper_type === 'step' || genOpts.paper_type === 'aea' || genOpts.paper_type === 'interview')
-      ? 'PDF Template: 2010+ STEP Computer Modern Serif · kmaths Cover Page'
-      : 'PDF Template: Exact AQA 7357/7367 Sans-Serif · Box Border + Working Lines · kmaths Cover';
+    const styleBadge = genOpts.pdf_format === 'step_modern'
+      ? 'PDF Template: 2010+ STEP 12pt Computer Modern Serif · kmaths Cover'
+      : 'PDF Template: Exact AQA 7357/7367 Sans-Serif · Box Border + Working Lines';
 
     const idxTracksPresent = [
       ['step', 'STEP Papers'],
@@ -156,7 +164,6 @@ export async function renderPapersView(container) {
       ['alevel_maths', 'A-Level & IAL Maths'],
       ['interview', 'Oxbridge Interviews'],
       ['cambridge_ia', 'Cambridge IA'],
-      ['tmua', 'TMUA'],
     ].filter(([tid]) => papers.some((p) => p.track === tid));
 
     container.innerHTML = `
@@ -204,6 +211,29 @@ export async function renderPapersView(container) {
             <div>
               <label style="font-size:12px;font-weight:600;">Set Name (Cover Header)</label>
               <input type="text" id="gen-set-name" value="${escHtml(genOpts.set_name)}" placeholder="e.g. Set A, December Mock" style="width:100%;margin-top:4px;" />
+            </div>
+            <div>
+              <label style="font-size:12px;font-weight:600;">PDF Format Style</label>
+              <select id="gen-pdf-format" style="width:100%;margin-top:4px;">
+                <option value="aqa" ${genOpts.pdf_format === 'aqa' ? 'selected' : ''}>AQA Exam Paper Format (7357 / 7367)</option>
+                <option value="step_modern" ${genOpts.pdf_format === 'step_modern' ? 'selected' : ''}>STEP Paper Format (Modern Font)</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:12px;font-weight:600;">Subject Title on Cover</label>
+              <input type="text" id="gen-subj-head" list="gen-subj-list" value="${escHtml(genOpts.subject_heading)}" placeholder="e.g. FURTHER MATHEMATICS" style="width:100%;margin-top:4px;" />
+              <datalist id="gen-subj-list">
+                <option value="MATHEMATICS"></option>
+                <option value="FURTHER MATHEMATICS"></option>
+                <option value="FURTHER MATHEMATICS (PURE)"></option>
+                <option value="FURTHER MATHEMATICS (STATISTICS)"></option>
+                <option value="FURTHER MATHEMATICS (DISCRETE)"></option>
+                <option value="MATHEMATICS &amp; STEP"></option>
+              </datalist>
+            </div>
+            <div>
+              <label style="font-size:12px;font-weight:600;">PDF File Name (.pdf)</label>
+              <input type="text" id="gen-pdf-fname" value="${escHtml(genOpts.pdf_filename)}" placeholder="e.g. aqa_fm_paper_1" style="width:100%;margin-top:4px;" />
             </div>
             <div>
               <label style="font-size:12px;font-weight:600;">Paper Date (Cover Page)</label>
@@ -383,12 +413,27 @@ export async function renderPapersView(container) {
         else if (genOpts.paper_type === 'interview') genOpts.num_questions = 5;
         genOpts.target_marks = genOpts.paper_type === 'step' ? 120 : 100;
         genOpts.working_space = (genOpts.paper_type === 'alevel_maths' || genOpts.paper_type === 'alevel_fm');
+        genOpts.pdf_format = ['step', 'aea', 'interview'].includes(genOpts.paper_type) ? 'step_modern' : 'aqa';
+        genOpts.subject_heading = genOpts.paper_type === 'alevel_fm'
+          ? 'FURTHER MATHEMATICS'
+          : (genOpts.paper_type === 'mixed_all' ? 'MATHEMATICS & STEP' : 'MATHEMATICS');
+        genOpts.pdf_filename = `kmaths_${genOpts.paper_type}_${(genOpts.set_name || 'set').toLowerCase().replace(/[^a-z0-9]+/g, '_')}`;
         resetPreview();
         render();
       });
       container.querySelector('#gen-set-name').addEventListener('input', (e) => {
         genOpts.set_name = e.target.value;
         resetPreview();
+      });
+      container.querySelector('#gen-pdf-format')?.addEventListener('change', (e) => {
+        genOpts.pdf_format = e.target.value;
+        render();
+      });
+      container.querySelector('#gen-subj-head')?.addEventListener('input', (e) => {
+        genOpts.subject_heading = e.target.value;
+      });
+      container.querySelector('#gen-pdf-fname')?.addEventListener('input', (e) => {
+        genOpts.pdf_filename = e.target.value;
       });
       container.querySelector('#gen-date').addEventListener('change', (e) => {
         genOpts.paper_date = e.target.value;
@@ -504,8 +549,11 @@ export async function renderPapersView(container) {
           if (!res.ok) throw new Error('Could not generate kmaths PDF.');
           const blob = await res.blob();
           if (!blob || blob.size < 100) throw new Error('Generated PDF was empty.');
-          const safeSet = (genOpts.set_name || 'set').toLowerCase().replace(/[^a-z0-9]+/g, '_');
-          downloadBlobFile(blob, `kmaths_${genOpts.paper_type}_${safeSet}.pdf`);
+          const safeFile = (genOpts.pdf_filename || `kmaths_${genOpts.paper_type}_${genOpts.set_name || 'set'}`)
+            .trim()
+            .replace(/\.pdf$/i, '')
+            .replace(/[^a-z0-9_-]+/gi, '_') || 'kmaths_paper';
+          downloadBlobFile(blob, `${safeFile}.pdf`);
           toast('kmaths PDF paper downloaded.');
         } catch (err) {
           toast(err?.message || 'Could not generate kmaths PDF.');

@@ -138,9 +138,52 @@ export function closeModal() {
 }
 
 export function resolveScanUrl(rel = '') {
-  const r = String(rel || '').replace(/^\/+/, '');
-  if (r.startsWith('diagrams/')) return `/api/diagrams/${r.slice('diagrams/'.length)}`;
-  return `/api/crops/${r.replace(/^crops\//, '')}`;
+  const raw = String(rel || '').trim();
+  if (!raw) return '';
+  if (/^(https?:|data:|blob:)/i.test(raw)) return raw;
+  const r = raw.replace(/^\/+/, '');
+  const staticBase = isStaticOrigin() ? new URL('../../', import.meta.url).toString() : '';
+  if (r.startsWith('api/diagrams/')) {
+    return staticBase ? `${staticBase}data/diagrams/${r.slice('api/diagrams/'.length)}` : `/${r}`;
+  }
+  if (r.startsWith('api/crops/')) {
+    return staticBase ? `${staticBase}data/crops/${r.slice('api/crops/'.length)}` : `/${r}`;
+  }
+  if (r.startsWith('api/solution-crop-img/')) {
+    return staticBase ? `${staticBase}data/solution_crops/${r.slice('api/solution-crop-img/'.length)}` : `/${r}`;
+  }
+  if (r.startsWith('api/topic-pdf/')) {
+    return staticBase ? `${staticBase}data/topic_pdfs/${r.slice('api/topic-pdf/'.length)}` : `/${r}`;
+  }
+  if (r.startsWith('diagrams/')) {
+    const rest = r.slice('diagrams/'.length);
+    return staticBase ? `${staticBase}data/diagrams/${rest}` : `/api/diagrams/${rest}`;
+  }
+  if (r.startsWith('solution_crops/')) {
+    const rest = r.slice('solution_crops/'.length);
+    return staticBase ? `${staticBase}data/solution_crops/${rest}` : `/api/solution-crop-img/${rest}`;
+  }
+  if (r.startsWith('topic_pdfs/')) {
+    const rest = r.slice('topic_pdfs/'.length);
+    return staticBase ? `${staticBase}data/topic_pdfs/${rest}` : `/api/topic-pdf/${rest}`;
+  }
+  const cropRel = r.replace(/^crops\//, '');
+  return staticBase ? `${staticBase}data/crops/${cropRel}` : `/api/crops/${cropRel}`;
+}
+
+function applyCrispScanSizing(img) {
+  if (!img || !img.naturalWidth) return;
+  const src = img.getAttribute('src') || '';
+  if (src.startsWith('data:') || !img.classList.contains('question-crop-img')) return;
+  const w = img.naturalWidth;
+  // Normalize physical print scale so high-DPI 230-DPI crops render crisply (~2x supersampled)
+  // and narrow single-line crops never stretch or blow up into oversized text.
+  const isTb = src.includes('/textbooks/') || src.includes('/solution_crops/');
+  const estDpi = isTb ? 230 : (w > 1240 ? 230 : 175);
+  const printCssW = Math.max(140, Math.round(w * (118 / estDpi)));
+  img.style.width = `${printCssW}px`;
+  img.style.maxWidth = '100%';
+  img.style.height = 'auto';
 }
 
 export function getQuestionScans(q) {
@@ -225,6 +268,107 @@ export async function copyQuestionText(q) {
 
 export function openImageLightbox(src, title = 'Question Image') {
   openModal(title, `<div style="text-align:center"><img src="${src}" style="max-width:100%;height:auto;border-radius:6px;background:#fff;padding:8px;" /></div>`);
+}
+
+export function openPdfExportModal({
+  title = 'Custom Practice Worksheet',
+  subtitle = 'Selected Practice Questions',
+  defaultFileName = 'kmaths_worksheet',
+  defaultFormat = 'auto',
+  defaultSubject = 'MATHEMATICS',
+  defaultWorkingSpace = false,
+  maxQuestions = 0,
+  onDownload,
+  onSitOnline = null,
+}) {
+  const safeName = String(defaultFileName || 'kmaths_worksheet').replace(/\.pdf$/i, '');
+  openModal('Generate PDF Paper / Worksheet', `
+    <div class="grid-2" style="gap:10px;">
+      <div>
+        <label style="font-size:12.5px;font-weight:600;">PDF Title / Heading</label>
+        <input type="text" id="km-pdf-title" value="${escHtml(title)}" style="width:100%;margin-top:4px;" />
+      </div>
+      <div>
+        <label style="font-size:12.5px;font-weight:600;">PDF File Name (.pdf)</label>
+        <input type="text" id="km-pdf-fname" value="${escHtml(safeName)}" placeholder="e.g. further_maths_matrices" style="width:100%;margin-top:4px;" />
+      </div>
+      <div>
+        <label style="font-size:12.5px;font-weight:600;">PDF Paper Format</label>
+        <select id="km-pdf-format" style="width:100%;margin-top:4px;">
+          <option value="aqa" ${defaultFormat === 'aqa' ? 'selected' : ''}>AQA Exam Paper Format (7357 / 7367)</option>
+          <option value="step_modern" ${defaultFormat === 'step_modern' ? 'selected' : ''}>STEP Paper Format (Modern Computer Modern Serif)</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size:12.5px;font-weight:600;">Cover Subject Heading</label>
+        <input type="text" id="km-pdf-subject" list="km-pdf-subj-list" value="${escHtml(defaultSubject)}" placeholder="MATHEMATICS or FURTHER MATHEMATICS" style="width:100%;margin-top:4px;" />
+        <datalist id="km-pdf-subj-list">
+          <option value="MATHEMATICS"></option>
+          <option value="FURTHER MATHEMATICS"></option>
+          <option value="FURTHER MATHEMATICS (PURE)"></option>
+          <option value="FURTHER MATHEMATICS (STATISTICS)"></option>
+          <option value="FURTHER MATHEMATICS (DISCRETE)"></option>
+          <option value="STEP MATHEMATICS"></option>
+        </datalist>
+      </div>
+    </div>
+    ${maxQuestions > 0 ? `
+      <div class="mt-2">
+        <label style="font-size:12.5px;font-weight:600;">How many matching questions? (max ${maxQuestions})</label>
+        <input type="number" id="km-pdf-count" min="1" max="${maxQuestions}" value="${Math.min(8, maxQuestions)}" style="width:100%;margin-top:4px;" />
+      </div>
+    ` : ''}
+    <div class="flex gap-3 wrap mt-3" style="font-size:13px;">
+      <label><input type="checkbox" id="km-pdf-sols" checked /> Include Worked Solutions / References</label>
+      <label><input type="checkbox" id="km-pdf-space" ${defaultWorkingSpace ? 'checked' : ''} /> Add Blank Working Space</label>
+    </div>
+    <div class="mt-3 flex justify-between items-center wrap gap-2">
+      <span class="muted" style="font-size:12px;">Switch freely between AQA Box Format &amp; STEP Modern Font</span>
+      <div class="flex gap-2">
+        ${onSitOnline ? '<button type="button" class="btn" id="km-pdf-online-btn">Do Online Instead</button>' : ''}
+        <button type="button" class="btn-primary" id="km-pdf-dl-btn">Download PDF</button>
+      </div>
+    </div>
+  `);
+
+  const readOpts = () => {
+    const countEl = document.getElementById('km-pdf-count');
+    const cleanFile = (document.getElementById('km-pdf-fname')?.value || 'kmaths_worksheet')
+      .trim()
+      .replace(/\.pdf$/i, '')
+      .replace(/[^a-z0-9_-]+/gi, '_') || 'kmaths_worksheet';
+    return {
+      title: document.getElementById('km-pdf-title')?.value.trim() || title,
+      subtitle,
+      pdf_filename: cleanFile,
+      pdf_format: document.getElementById('km-pdf-format')?.value || 'aqa',
+      subject_heading: document.getElementById('km-pdf-subject')?.value.trim() || defaultSubject,
+      include_solutions: Boolean(document.getElementById('km-pdf-sols')?.checked),
+      working_space: Boolean(document.getElementById('km-pdf-space')?.checked),
+      count: countEl ? Math.max(1, Number(countEl.value || 8)) : null,
+    };
+  };
+
+  if (onSitOnline) {
+    document.getElementById('km-pdf-online-btn')?.addEventListener('click', () => {
+      const o = readOpts();
+      closeModal();
+      onSitOnline(o);
+    });
+  }
+  document.getElementById('km-pdf-dl-btn')?.addEventListener('click', async (ev) => {
+    const btn = ev.currentTarget;
+    btn.disabled = true;
+    btn.textContent = 'Generating PDF...';
+    try {
+      await onDownload(readOpts());
+      closeModal();
+    } catch (err) {
+      toast(err?.message || 'Could not generate PDF.');
+      btn.disabled = false;
+      btn.textContent = 'Download PDF';
+    }
+  });
 }
 
 export function downloadBlobFile(blob, filename) {
@@ -1668,6 +1812,12 @@ async function init() {
   if (window.__kmathsAppBooted) return;
   window.__kmathsAppBooted = true;
   await initOfflineEngine();
+  document.addEventListener('load', (ev) => {
+    const t = ev.target;
+    if (t && t.tagName === 'IMG' && t.classList?.contains('question-crop-img')) {
+      applyCrispScanSizing(t);
+    }
+  }, true);
   document.getElementById('nav-list').addEventListener('click', (e) => {
     const btn = e.target.closest('.nav-item');
     if (btn) navigate(btn.dataset.view);

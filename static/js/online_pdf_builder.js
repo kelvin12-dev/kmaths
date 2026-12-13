@@ -575,27 +575,18 @@ function drawAqaCoverPage(page, fonts, meta, totalMarks, questionCount) {
     ? setClean
     : (setClean && !['set a', 'default'].includes(setClean.toLowerCase()) ? `Paper ${paperNum} - ${setClean}` : `Paper ${paperNum}`);
 
-  const isFm = paperType === 'alevel_fm';
-  const isMix = paperType === 'mixed_all';
+  const subjOverride = safeAscii(meta.subject_heading || '').trim().toUpperCase();
+  const levelOverride = safeAscii(meta.level_heading || '').trim();
+  const isFm = subjOverride ? subjOverride.includes('FURTHER') : (paperType === 'alevel_fm');
+  const isMix = !subjOverride && paperType === 'mixed_all';
   const code = isFm ? `7367/${paperNum}` : (isMix ? `KM-MIX/${paperNum}` : `7357/${paperNum}`);
   const baseBarcode = isFm ? `JUN267367${paperNum}01` : `JUN267357${paperNum}01`;
   const shortCode = `Jun26/${isFm ? '7367' : '7357'}/${paperNum}`;
-  const levelLbl = isMix ? 'kmaths' : 'A-level';
-  const subjLbl = isFm ? 'FURTHER MATHEMATICS' : (isMix ? 'MATHEMATICS & STEP' : 'MATHEMATICS');
+  const levelLbl = levelOverride || (isMix ? 'kmaths' : 'A-level');
+  const subjLbl = subjOverride || (isFm ? 'FURTHER MATHEMATICS' : (isMix ? 'MATHEMATICS & STEP' : 'MATHEMATICS'));
 
-  // Official AQA wordmark + curved leaf emblem top-left (NO kmaths PAPERS top-right!)
-  page.drawText('AQA', { x: 16 * MM, y: A4_H - 27 * MM, size: 28, font: helvBold, color: black });
-  page.drawRectangle({ x: 42.5 * MM, y: A4_H - 26.2 * MM, width: 7.8 * MM, height: 7.8 * MM, color: black });
-  page.drawSvgPath('M 1.2 7.2 C 1.6 3.0 3.8 1.2 7.6 1.2 L 7.6 2.6 C 4.6 2.6 3.0 4.0 2.6 7.2 Z', {
-    x: 42.6 * MM,
-    y: A4_H - 18.6 * MM,
-    color: rgb(1, 1, 1),
-  });
-  page.drawSvgPath('M 3.6 7.2 C 4.0 4.8 5.2 3.8 7.6 3.8 L 7.6 5.0 C 5.8 5.0 5.0 5.6 4.7 7.2 Z', {
-    x: 42.6 * MM,
-    y: A4_H - 18.6 * MM,
-    color: rgb(1, 1, 1),
-  });
+  // Clean bold AQA wordmark top-left (no black signal box)
+  page.drawText('AQA', { x: 16 * MM, y: A4_H - 27 * MM, size: 30, font: helvBold, color: black });
 
   // Candidate box (16mm..194mm, rounded chamfered look)
   const boxX = 16 * MM;
@@ -779,44 +770,131 @@ function drawAqaBoxFooter(page, pageNum, fonts, shortCode, showTurnOver) {
   page.drawText(scTxt, { x: 189 * MM - scW, y: 9.2 * MM, size: 7, font: helv, color: black });
 }
 
-function drawStepCoverPage(page, fonts, meta, count) {
-  const { times, timesBold } = fonts;
-  const { rgb } = window.PDFLib;
-  const black = rgb(0, 0, 0);
-  const titleText = safeAscii(meta.title || 'STEP Practice Paper');
-  const setClean = safeAscii(meta.set_name || 'Set A');
+async function drawStepCoverPage(pdfDoc, page, fonts, meta, count) {
+  const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const setClean = String(meta.set_name || 'Set A').trim() || 'Set A';
   const displayDate = formatDisplayDate(meta.paper_date);
-  const dur = safeAscii(meta.duration_label || '3 hours');
+  const dur = String(meta.duration_label || '3 hours').trim();
+  const paperType = meta.paper_type || 'step';
+  const stepLvl = String(meta.step_level || '');
+  const codeMap = { 'STEP 1': '9465', 'STEP 2': '9470', 'STEP 3': '9475' };
 
-  page.drawText('SIXTH TERM EXAMINATION PAPERS', { x: 24 * MM, y: A4_H - 36 * MM, size: 15, font: timesBold, color: black });
-  page.drawText(titleText, { x: 24 * MM, y: A4_H - 46 * MM, size: 19, font: timesBold, color: black });
-  page.drawText(`${setClean}  |  ${displayDate}`, { x: 24 * MM, y: A4_H - 55 * MM, size: 11.5, font: times, color: black });
-  page.drawLine({ start: { x: 24 * MM, y: A4_H - 60 * MM }, end: { x: 186 * MM, y: A4_H - 60 * MM }, thickness: 1.1, color: black });
+  let paperCode = codeMap[stepLvl] || '9465/9470/9475';
+  let headMain = 'SIXTH TERM EXAMINATION PAPERS';
+  let headSub = codeMap[stepLvl] ? stepLvl.toUpperCase().replace('STEP ', 'MATHEMATICS ') : 'MATHEMATICS';
+  let extraMat = 'Answer Booklet';
 
-  page.drawText(`TIME   ${dur}`, { x: 24 * MM, y: A4_H - 72 * MM, size: 11.5, font: timesBold, color: black });
-  page.drawText('INSTRUCTIONS TO CANDIDATES', { x: 24 * MM, y: A4_H - 86 * MM, size: 11, font: timesBold, color: black });
+  if (paperType === 'aea') {
+    paperCode = '9801';
+    headMain = 'ADVANCED EXTENSION AWARD';
+    headSub = 'MATHEMATICS';
+    extraMat = 'Mathematical Formulae and Statistical Tables';
+  } else if (paperType === 'interview') {
+    paperCode = 'OXB-INT';
+    headMain = 'OXBRIDGE MATHEMATICS INTERVIEW';
+    headSub = 'PAST INTERVIEW & PRACTICE PROBLEMS';
+    extraMat = 'Plain Working Paper (No Calculator)';
+  } else if (paperType === 'alevel_fm') {
+    paperCode = '7367';
+    headMain = 'A-LEVEL FURTHER MATHEMATICS';
+    headSub = 'FURTHER MATHEMATICS';
+  } else if (paperType === 'alevel_maths') {
+    paperCode = '7357';
+    headMain = 'A-LEVEL MATHEMATICS';
+    headSub = 'MATHEMATICS';
+  }
 
-  const notes = [
-    '* Write your answers on plain paper or inside your answer booklet.',
-    '* Begin each answer on a new page.',
-    `* ${meta.paper_type === 'step' && count >= 8 ? 'All questions carry equal weight (20 marks). Your best six answers will be counted.' : `This paper contains ${count} selected question(s).`}`,
-    '* Formulae booklets and calculators are NOT permitted for STEP papers.',
-  ];
-  let y = A4_H - 96 * MM;
-  for (const n of notes) {
-    page.drawText(n, { x: 27 * MM, y, size: 10.5, font: times, color: black });
-    y -= 6.5 * MM;
+  if (String(meta.level_heading || '').trim()) {
+    headMain = String(meta.level_heading).trim().toUpperCase();
+  }
+  if (String(meta.subject_heading || '').trim()) {
+    headSub = String(meta.subject_heading).trim().toUpperCase();
+  }
+
+  const maxNote = (paperType === 'step' && count >= 8)
+    ? 'All questions carry equal weight (20 marks). Your best six answers will be counted.'
+    : `This custom paper contains ${count} selected question(s).`;
+  const subNote = String(meta.subtitle || 'Custom Mathematics Practice Paper');
+
+  const coverHtml = `
+    <div style="font-family:'KaTeX_Main','Computer Modern Serif',Georgia,serif;color:#000000;line-height:1.52;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;">
+        <div>
+          <div style="font-size:17px;font-weight:700;letter-spacing:0.02em;">${esc(headMain)}</div>
+          <div style="font-size:25px;font-weight:700;margin-top:6px;">${esc(headSub)}</div>
+          <div style="font-size:15px;font-weight:700;margin-top:6px;">${esc(displayDate)}</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0;">
+          <div style="font-size:17px;font-weight:700;">${esc(paperCode)}</div>
+          <div style="font-size:15px;font-weight:700;margin-top:6px;">${esc(setClean)}</div>
+          <div style="font-size:15px;margin-top:6px;">Time: ${esc(dur)}</div>
+        </div>
+      </div>
+
+      <div style="margin-top:26px;font-size:15px;"><strong>Additional Materials:</strong> ${esc(extraMat)}</div>
+
+      <hr style="border:none;border-top:1.4px solid #000;margin:22px 0 14px;" />
+      <div style="font-size:15.5px;font-weight:700;">INSTRUCTIONS TO CANDIDATES</div>
+      <div style="font-size:15px;margin-top:6px;">Please read this page carefully, but do not open this question paper until you are ready to begin.</div>
+      <ul style="font-size:15px;margin:8px 0 18px 22px;padding:0;line-height:1.65;">
+        <li>Write your answers clearly on plain paper or in the answer booklet provided.</li>
+        <li>Begin each answer on a new page.</li>
+        <li>Calculators are <strong>not</strong> permitted unless otherwise stated.</li>
+        <li>Formulae booklets are <strong>not</strong> permitted in STEP examinations.</li>
+      </ul>
+
+      <div style="font-size:15.5px;font-weight:700;">INFORMATION FOR CANDIDATES</div>
+      <ul style="font-size:15px;margin:8px 0 18px 22px;padding:0;line-height:1.65;">
+        <li>${esc(maxNote)}</li>
+        <li>${esc(subNote)}</li>
+        <li>Candidates are reminded that extra credit is given for complete answers and that little credit is given for isolated fragments.</li>
+      </ul>
+      <hr style="border:none;border-top:1.4px solid #000;margin:14px 0 0;" />
+    </div>
+  `;
+
+  try {
+    const blob = await rasterizeHtmlToPngBlob(coverHtml, {
+      widthPx: 620,
+      pixelRatio: 2.5,
+      padding: '4px 4px',
+      fontFamily: '"KaTeX_Main","Computer Modern Serif",Georgia,"Times New Roman",serif',
+      fontSize: '15.5px',
+      lineHeight: '1.55',
+    });
+    const pngBytes = new Uint8Array(await blob.arrayBuffer());
+    const img = await pdfDoc.embedPng(pngBytes);
+    const drawW = 170 * MM;
+    const drawH = (img.height / img.width) * drawW;
+    page.drawImage(img, { x: 20 * MM, y: A4_H - 22 * MM - drawH, width: drawW, height: drawH });
+    const { times } = fonts;
+    const { rgb } = window.PDFLib;
+    page.drawText(safeAscii(`(c) kmaths Papers - ${meta.title || 'Practice Paper'}`), {
+      x: 20 * MM, y: 18 * MM, size: 9, font: times, color: rgb(0.2, 0.2, 0.2),
+    });
+  } catch (_) {
+    const { times, timesBold } = fonts;
+    const { rgb } = window.PDFLib;
+    const black = rgb(0, 0, 0);
+    page.drawText(safeAscii(headMain), { x: 20 * MM, y: A4_H - 34 * MM, size: 14, font: timesBold, color: black });
+    page.drawText(safeAscii(headSub), { x: 20 * MM, y: A4_H - 44 * MM, size: 20, font: timesBold, color: black });
+    page.drawText(`${setClean} | ${displayDate} | Time: ${dur}`, { x: 20 * MM, y: A4_H - 54 * MM, size: 12, font: times, color: black });
   }
 }
 
-async function buildQuestionRenderData(q, isAqaBoxStyle) {
+async function buildQuestionRenderData(q, isAqaBoxStyle, preferModernLatex = false) {
   const scans = getQuestionScans(q);
   const qRawTxt = (q.latex_question || q.plain_text || '').trim();
   const hasMdbEmbed = /!\[[^\]]*\]\([^)]*diagrams\/mdb\//i.test(qRawTxt);
   const needsDiagScan = scans.length > 0 && (
     hasMdbEmbed || (AQA_DIAG_RE.test(qRawTxt) && !(q.diagram_images?.length))
   );
-  const preferScan = scans.length > 0 && (q.render_mode === 'image' || !(q.latex_question || '').trim() || needsDiagScan);
+  const hasLatexQ = Boolean((q.latex_question || '').trim());
+  const preferScan = scans.length > 0 && (
+    !hasLatexQ
+    || needsDiagScan
+    || (!preferModernLatex && q.render_mode === 'image')
+  );
 
   if (preferScan) {
     try {
@@ -840,14 +918,16 @@ async function buildQuestionRenderData(q, isAqaBoxStyle) {
     qSrc = `${qSrc.trim()}\n\n${q.diagram_images.map((d) => `![Diagram](/api/diagrams/${String(d).replace(/^diagrams\//, '')})`).join('\n\n')}`;
   }
   try {
+    // At 615px drawn across 162mm (~459pt), 16.2px renders at true ~12.1pt Computer Modern Serif
     const pngBytes = await renderMarkdownToPngBytes(qSrc, {
-      widthPx: isAqaBoxStyle ? 660 : 760,
-      pixelRatio: 2.5,
+      widthPx: isAqaBoxStyle ? 660 : 615,
+      pixelRatio: isAqaBoxStyle ? 2.5 : 3.0,
       padding: '4px 6px',
       fontFamily: isAqaBoxStyle
         ? 'Arial,"Helvetica Neue",Helvetica,sans-serif'
         : '"KaTeX_Main","Computer Modern Serif",Georgia,"Times New Roman",serif',
-      fontSize: isAqaBoxStyle ? '15px' : '14.5px',
+      fontSize: isAqaBoxStyle ? '15px' : '16.2px',
+      lineHeight: isAqaBoxStyle ? '1.58' : '1.68',
     });
     const block = await pngBytesToCanvas(pngBytes);
     return { ...block, isScan: false, isMcq: false, hasBuiltInMarks: false };
@@ -880,21 +960,27 @@ export async function generateOnlinePdfBytes(questions, meta = {}) {
   const paperType = meta.paper_type || 'alevel_maths';
   const workingSpace = Boolean(meta.working_space);
   const includeSolutions = Boolean(meta.include_solutions);
-  const isStepStyle = ['step', 'aea', 'interview', 'cambridge_ia'].includes(paperType)
-    || (paperType === 'worksheet' && !workingSpace && questions.every((q) => ['step', 'aea', 'interview', 'cambridge_ia'].includes(q.track)));
+  const pdfFormat = String(meta.pdf_format || 'auto').toLowerCase();
+  const isStepStyle = (pdfFormat === 'step_modern')
+    || (pdfFormat !== 'aqa' && (
+      ['step', 'aea', 'interview', 'cambridge_ia'].includes(paperType)
+      || (paperType === 'worksheet' && !workingSpace && questions.every((q) => ['step', 'aea', 'interview', 'cambridge_ia'].includes(q.track)))
+    ));
   const isAqaBoxStyle = !isStepStyle;
 
   const totalMarks = questions.reduce((acc, q) => acc + Number(q.marks || 8), 0);
   const mPnum = /Paper\s*(\d)/i.exec(`${meta.title || ''} ${meta.set_name || ''}`);
   const paperNum = mPnum ? mPnum[1] : '1';
-  const shortCode = `Jun26/${paperType === 'alevel_fm' ? '7367' : '7357'}/${paperNum}`;
+  const subjUp = safeAscii(meta.subject_heading || '').toUpperCase();
+  const codeNum = (subjUp.includes('FURTHER') || paperType === 'alevel_fm') ? '7367' : '7357';
+  const shortCode = `Jun26/${codeNum}/${paperNum}`;
 
   // Page 1 Cover
   const coverPage = pdfDoc.addPage([A4_W, A4_H]);
   if (isAqaBoxStyle) {
     drawAqaCoverPage(coverPage, fonts, meta, totalMarks, questions.length);
   } else {
-    drawStepCoverPage(coverPage, fonts, meta, questions.length);
+    await drawStepCoverPage(pdfDoc, coverPage, fonts, meta, questions.length);
   }
 
   let pageNum = 2;
@@ -950,11 +1036,11 @@ export async function generateOnlinePdfBytes(questions, meta = {}) {
       }
     }
 
-    const rdata = await buildQuestionRenderData(q, isAqaBoxStyle);
-    const colLeftX = isAqaBoxStyle ? 36.5 * MM : 29 * MM;
+    const rdata = await buildQuestionRenderData(q, isAqaBoxStyle, isStepStyle);
+    const colLeftX = isAqaBoxStyle ? 36.5 * MM : 28.5 * MM;
     const maxColW = isAqaBoxStyle ? 148 * MM : 162 * MM;
     const targetW = rdata.isScan
-      ? (isAqaBoxStyle ? Math.min(maxColW, maxColW * (rdata.widthRatio || 0.95)) : Math.min(maxColW, rdata.width * (maxColW / 1280)))
+      ? Math.min(maxColW, maxColW * (rdata.widthRatio || 0.94))
       : maxColW;
     const drawW = Math.max(48 * MM, targetW);
     const scale = drawW / rdata.width;
@@ -968,11 +1054,11 @@ export async function generateOnlinePdfBytes(questions, meta = {}) {
       newBodyPage(true);
     }
 
-    // Draw Question Number in clean left gutter (x = 20.5mm for AQA)
+    // Draw Question Number in clean left gutter
     page.drawText(String(qNum), {
       x: isAqaBoxStyle ? 20.5 * MM : 18 * MM,
-      y: curY - 4 * MM,
-      size: 11,
+      y: curY - 4.8 * MM,
+      size: isAqaBoxStyle ? 11 : 12,
       font: isAqaBoxStyle ? helvBold : timesBold,
       color: rgb(0, 0, 0),
     });

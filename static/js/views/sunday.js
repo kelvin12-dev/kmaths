@@ -23,6 +23,7 @@ export async function renderSundayView(container, params = {}) {
   const render = () => {
     const list = data.items;
     const c = data.counts;
+    const spoilerSafe = state.bootstrap?.settings?.spoiler_safe === 'true';
     const tabSubtitle = {
       all: 'Every question you missed across STEP, A-Level Maths, Further Maths, and AEA.',
       step: 'Sit down on Sunday to clear these. Missed STEP retries automatically roll to next Sunday.',
@@ -60,14 +61,14 @@ export async function renderSundayView(container, params = {}) {
                 <div class="flex items-center justify-between gap-2">
                   <div class="badge-row">
                     <span class="badge blue">${escHtml(trackLabel(q.track))}</span>
-                    <span class="badge">${escHtml(diffLabel(q.difficulty))}</span>
+                    ${spoilerSafe ? '' : `<span class="badge">${escHtml(diffLabel(q.difficulty))}</span>`}
                     ${item.scheduled_sunday ? `<span class="badge warn">Sunday: ${escHtml(item.scheduled_sunday)}</span>` : ''}
                     ${item.retry_count > 0 ? `<span class="badge danger">Retries: ${item.retry_count}</span>` : ''}
                   </div>
                   <button class="btn-ghost btn-sm" data-grad-qid="${escHtml(q.id)}">Mark Cleared</button>
                 </div>
                 <div class="mt-2" style="font-weight:600;">${escHtml(q.title)}</div>
-                <div class="muted mt-1" style="font-size:12.5px;">Topic: ${escHtml(q.topic_info?.name || q.topic)}</div>
+                <div class="muted mt-1" style="font-size:12.5px;">${spoilerSafe ? 'Topic hidden (Spoiler-Safe)' : `Topic: ${escHtml(q.topic_info?.name || q.topic)}`}</div>
                 ${renderQuestionPreviewHtml(q)}
                 <div class="mt-2">
                   <label style="font-size:11.5px;font-weight:600;">Notes / What Tripped You Up</label>

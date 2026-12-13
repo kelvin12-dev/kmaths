@@ -8,6 +8,7 @@ import {
   ICONS,
   navigate,
   openImageLightbox,
+  openPdfExportModal,
   renderMathIn,
   renderQuestionPreviewHtml,
   resolveScanUrl,
@@ -114,37 +115,37 @@ export async function renderSiklosView(container, params = {}) {
   const resultsWrap = container.querySelector('#sik-results-wrap');
   const notesBtn = container.querySelector('#sik-notes-btn');
 
-  const downloadModulePdf = async (qids, titleText, fileSlug, triggerBtn) => {
+  const downloadModulePdf = (qids, titleText, fileSlug, _triggerBtn) => {
     if (!qids.length) { toast('No questions to export.'); return; }
-    const origTxt = triggerBtn ? triggerBtn.textContent : '';
-    if (triggerBtn) {
-      triggerBtn.disabled = true;
-      triggerBtn.textContent = 'Generating PDF...';
-    }
-    try {
-      const resp = await fetch('/api/pdf/worksheet', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          question_ids: qids,
-          title: titleText || 'Siklos & STEP Module Practice',
-          paper_type: 'step',
-          include_solutions: true,
-          working_space: false,
-        }),
-      });
-      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-      const blob = await resp.blob();
-      downloadBlobFile(blob, `${fileSlug || 'kmaths_module'}.pdf`);
-      toast('Module PDF downloaded.');
-    } catch (err) {
-      toast(`Could not download PDF: ${err.message}`);
-    } finally {
-      if (triggerBtn) {
-        triggerBtn.disabled = false;
-        triggerBtn.textContent = origTxt;
-      }
-    }
+    openPdfExportModal({
+      title: titleText || 'Siklos & STEP Module Practice',
+      subtitle: 'STEP Support Programme & Siklos Modules',
+      defaultFileName: fileSlug || 'kmaths_module',
+      defaultFormat: 'step_modern',
+      defaultSubject: 'MATHEMATICS',
+      defaultWorkingSpace: false,
+      onDownload: async (opts) => {
+        const resp = await fetch('/api/pdf/worksheet', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            question_ids: qids,
+            title: opts.title,
+            subtitle: opts.subtitle,
+            paper_type: 'step',
+            pdf_format: opts.pdf_format,
+            subject_heading: opts.subject_heading,
+            pdf_filename: opts.pdf_filename,
+            include_solutions: opts.include_solutions,
+            working_space: opts.working_space,
+          }),
+        });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const blob = await resp.blob();
+        downloadBlobFile(blob, `${opts.pdf_filename || fileSlug || 'kmaths_module'}.pdf`);
+        toast('Module PDF downloaded.');
+      },
+    });
   };
 
   const syncModuleAndTopicControls = () => {
@@ -231,12 +232,13 @@ export async function renderSiklosView(container, params = {}) {
     const hasPM = Boolean(ref?.post_mortem);
     const hasHint = Boolean(q.hints?.length || ref?.comment);
     const ordPrefix = orderNum != null ? `Q${orderNum} · ` : '';
+    const spoilerSafe = state.bootstrap?.settings?.spoiler_safe === 'true';
     return `
       <div class="card card-hover" data-open-qid="${escHtml(q.id)}">
         <div class="flex items-center justify-between gap-2">
           <div class="badge-row">
             <span class="badge blue">${escHtml(ordPrefix)}${escHtml(q.paper || 'STEP')}</span>
-            <span class="badge">${escHtml(diffLabel(q.difficulty || 3))}</span>
+            ${spoilerSafe ? '' : `<span class="badge">${escHtml(diffLabel(q.difficulty || 3))}</span>`}
             ${hasHint ? '<span class="badge ok">Hints</span>' : ''}
             ${hasPM ? '<span class="badge warn">Post-Mortem</span>' : ''}
           </div>
@@ -246,7 +248,7 @@ export async function renderSiklosView(container, params = {}) {
           </div>
         </div>
         <div class="mt-2" style="font-weight:600;font-size:14.5px;">${escHtml(q.title)}</div>
-        ${q.topic_info?.name ? `<div class="muted" style="font-size:12px;">${escHtml(q.topic_info.name)}</div>` : ''}
+        ${(!spoilerSafe && q.topic_info?.name) ? `<div class="muted" style="font-size:12px;">${escHtml(q.topic_info.name)}</div>` : ''}
         ${renderQuestionPreviewHtml(q)}
         <div class="mt-2 flex items-center justify-between">
           <span class="muted" style="font-size:11.5px;">${q.latex_question ? 'Original Scan &amp; Modern Font' : 'Typeset LaTeX Scan'}</span>

@@ -7,6 +7,7 @@ function renderQuestionCard(slot, track, isSide = false) {
   const topicName = slot.topic_info?.name || slot.topic;
   const modName = slot.slot_role || slot.topic_info?.module || q.module || '';
   const hasScan = getQuestionScans(q).length > 0;
+  const spoilerSafe = state.bootstrap?.settings?.spoiler_safe === 'true';
 
   return `
     <div class="card card-hover" data-open-qid="${escHtml(q.id)}" style="${isSide ? 'border-left:3px solid var(--accent);height:100%;display:flex;flex-direction:column;justify-content:space-between;' : 'display:flex;flex-direction:column;justify-content:space-between;'}">
@@ -25,7 +26,7 @@ function renderQuestionCard(slot, track, isSide = false) {
           </div>
         </div>
         <div class="mt-2" style="font-weight:600;font-size:14.5px;">${escHtml(q.title)}</div>
-        <div class="muted mt-1" style="font-size:12px;">${escHtml(topicName)} · ${escHtml(diffLabel(q.difficulty))}</div>
+        <div class="muted mt-1" style="font-size:12px;">${spoilerSafe ? 'Topic &amp; difficulty hidden (Spoiler-Safe)' : `${escHtml(topicName)} · ${escHtml(diffLabel(q.difficulty))}`}</div>
         ${renderQuestionPreviewHtml(q)}
       </div>
       <div class="mt-3 flex items-center justify-between">

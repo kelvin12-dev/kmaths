@@ -9,6 +9,7 @@ import {
   mountTopicCombobox,
   navigate,
   openModal,
+  openPdfExportModal,
   renderMathIn,
   renderQuestionPreviewHtml,
   sanitizeCascadeState,
@@ -50,76 +51,56 @@ export async function renderExploreView(container) {
     exState.selectedIds = Array.from(selectedIds);
   };
 
-  const downloadPdf = async (qids, title, includeSol, workSpace) => {
+  const downloadPdf = async (qids, opts) => {
     const res = await fetch('/api/pdf/worksheet', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         question_ids: qids,
-        title,
-        include_solutions: includeSol,
-        working_space: workSpace,
+        title: opts.title,
+        subtitle: opts.subtitle || 'Selected Practice Questions',
+        pdf_format: opts.pdf_format || 'auto',
+        subject_heading: opts.subject_heading || '',
+        pdf_filename: opts.pdf_filename || '',
+        include_solutions: Boolean(opts.include_solutions),
+        working_space: Boolean(opts.working_space),
       }),
     });
     if (!res.ok) throw new Error('Failed to generate PDF');
     const blob = await res.blob();
     if (!blob || blob.size < 100) throw new Error('Generated PDF was empty');
-    downloadBlobFile(blob, `${title.toLowerCase().replace(/[^a-z0-9]+/g, '_')}.pdf`);
+    downloadBlobFile(blob, `${opts.pdf_filename || 'kmaths_worksheet'}.pdf`);
   };
 
   let lastRes = { total: 0, items: [], all_matching_ids: [] };
 
   const openPdfModal = (ids, defaultCount) => {
-    openModal('Generate Topic Worksheet PDF', `
-      <label style="font-size:12.5px;font-weight:600;">Worksheet Title</label>
-      <input type="text" id="ws-title" value="Custom Practice Worksheet" style="width:100%;margin:4px 0 10px;" />
-      ${defaultCount ? `
-        <label style="font-size:12.5px;font-weight:600;">How many matching questions? (max ${ids.length})</label>
-        <input type="number" id="ws-count" min="1" max="${ids.length}" value="${Math.min(8, ids.length)}" style="width:100%;margin:4px 0 10px;" />
-      ` : ''}
-      <div class="flex gap-3 mt-2" style="font-size:13px;">
-        <label><input type="checkbox" id="ws-sols" checked /> Include Worked Solutions / References</label>
-        <label><input type="checkbox" id="ws-space" /> Add Blank Working Space</label>
-      </div>
-      <div class="mt-3 flex justify-between items-center wrap gap-2">
-        <span class="muted" style="font-size:12px;">Typeset in STEP Computer Modern LaTeX (with PNG crops)</span>
-        <div class="flex gap-2">
-          <button class="btn" id="ws-sit-online-btn">Do Online Instead</button>
-          <button class="btn-primary" id="ws-dl-btn">Download PDF</button>
-        </div>
-      </div>
-    `);
-    document.getElementById('ws-sit-online-btn').addEventListener('click', () => {
-      const title = document.getElementById('ws-title').value || 'Custom Practice Sheet';
-      const countEl = document.getElementById('ws-count');
-      const finalIds = countEl ? ids.slice(0, Number(countEl.value)) : ids;
-      const rawTrack = filters.track === 'actual_past_interviews' ? 'interview' : (filters.track || 'worksheet');
-      closeModal();
-      navigate('timed_exam', {
-        questionIds: finalIds,
-        title,
-        subtitle: 'Custom Online Practice Sheet',
-        paperType: rawTrack,
-        untimed: true,
-      });
-    });
-    document.getElementById('ws-dl-btn').addEventListener('click', async (e) => {
-      e.target.disabled = true;
-      e.target.textContent = 'Generating PDF...';
-      try {
-        const title = document.getElementById('ws-title').value || 'Worksheet';
-        const includeSol = document.getElementById('ws-sols').checked;
-        const workSpace = document.getElementById('ws-space').checked;
-        const countEl = document.getElementById('ws-count');
-        const finalIds = countEl ? ids.slice(0, Number(countEl.value)) : ids;
-        await downloadPdf(finalIds, title, includeSol, workSpace);
-        closeModal();
+    const isFm = filters.track === 'alevel_fm';
+    const isStep = ['step', 'aea', 'interview', 'actual_past_interviews', 'cambridge_ia'].includes(filters.track);
+    openPdfExportModal({
+      title: isFm ? 'Further Maths Worksheet' : (isStep ? 'STEP Practice Worksheet' : 'Custom Practice Worksheet'),
+      subtitle: filters.topic ? `Topic Practice` : 'Selected Practice Questions',
+      defaultFileName: isFm ? 'further_maths_worksheet' : (isStep ? 'step_worksheet' : 'kmaths_worksheet'),
+      defaultFormat: isStep ? 'step_modern' : 'aqa',
+      defaultSubject: isFm ? 'FURTHER MATHEMATICS' : 'MATHEMATICS',
+      defaultWorkingSpace: filters.track === 'alevel_maths' || filters.track === 'alevel_fm',
+      maxQuestions: defaultCount ? ids.length : 0,
+      onSitOnline: (opts) => {
+        const finalIds = opts.count ? ids.slice(0, opts.count) : ids;
+        const rawTrack = filters.track === 'actual_past_interviews' ? 'interview' : (filters.track || 'worksheet');
+        navigate('timed_exam', {
+          questionIds: finalIds,
+          title: opts.title,
+          subtitle: 'Custom Online Practice Sheet',
+          paperType: rawTrack,
+          untimed: true,
+        });
+      },
+      onDownload: async (opts) => {
+        const finalIds = opts.count ? ids.slice(0, opts.count) : ids;
+        await downloadPdf(finalIds, opts);
         toast('Worksheet PDF downloaded.');
-      } catch (err) {
-        toast(err.message);
-        e.target.disabled = false;
-        e.target.textContent = 'Download PDF';
-      }
+      },
     });
   };
 

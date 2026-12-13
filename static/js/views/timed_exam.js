@@ -1,8 +1,9 @@
-import { api, downloadBlobFile, escHtml, formatMarkdownMath, ICONS, navigate, openImageLightbox, refreshBootstrap, renderMathIn, resolveScanUrl, toast, trackLabel } from '../app.js';
+import { api, downloadBlobFile, escHtml, formatMarkdownMath, ICONS, navigate, openImageLightbox, refreshBootstrap, renderMathIn, resolveScanUrl, state, toast, trackLabel } from '../app.js';
 import { copyQuestionScreenshot } from '../screenshot_copy.js';
 
 let examTimer = null;
 let fsKeyHandler = null;
+let examVisHandler = null;
 
 function fmtClock(s) {
   const secVal = Math.max(0, Math.floor(s));
@@ -43,6 +44,10 @@ export async function renderTimedExamView(container, params = {}) {
   if (fsKeyHandler) {
     document.removeEventListener('keydown', fsKeyHandler);
     fsKeyHandler = null;
+  }
+  if (examVisHandler) {
+    document.removeEventListener('visibilitychange', examVisHandler);
+    examVisHandler = null;
   }
 
   // If no active exam passed, show launcher + recent exam history
@@ -146,10 +151,14 @@ export async function renderTimedExamView(container, params = {}) {
 
   const isStepBest6 = exam.best_n === 6;
   const maxMarks = Number(exam.max_marks || (isStepBest6 ? 120 : exam.questions.reduce((a, q) => a + (q.marks || 8), 0)));
-  let remainingSec = Number(exam.duration_sec || (isStepBest6 ? 3 * 3600 : 5400));
-  let elapsedSec = 0;
+  const initialDurationSec = Number(exam.duration_sec || (isStepBest6 ? 3 * 3600 : 5400));
+  let accumulatedElapsedMs = 0;
+  let runStartedAt = Date.now();
   let paused = false;
+  let timeUpNotified = false;
   let untimed = Boolean(exam.untimed);
+  const getElapsedSec = () => Math.max(0, Math.floor((accumulatedElapsedMs + (!paused ? (Date.now() - runStartedAt) : 0)) / 1000));
+  const getRemainingSec = () => Math.max(0, initialDurationSec - getElapsedSec());
   let currentIdx = 0;
   const doneSet = new Set();
   const flaggedSet = new Set();
@@ -165,6 +174,7 @@ export async function renderTimedExamView(container, params = {}) {
   let markingOpen = false;
   let submittedResult = null;
   let fsActive = false;
+  let spoilerSafe = state.bootstrap?.settings?.spoiler_safe === 'true';
 
   const getScanImg = (q) => {
     const candidates = [...(q.full_scan_images || []), ...(q.crop_images || [])];
@@ -255,9 +265,35 @@ export async function renderTimedExamView(container, params = {}) {
     }
   };
 
+  const pauseExamClock = () => {
+    if (!paused) {
+      accumulatedElapsedMs += Math.max(0, Date.now() - runStartedAt);
+      paused = true;
+    }
+  };
+  const resumeExamClock = () => {
+    if (paused) {
+      runStartedAt = Date.now();
+      paused = false;
+    }
+  };
+  const syncClockDisplay = () => {
+    const elSec = getElapsedSec();
+    const remSec = getRemainingSec();
+    const disp = untimed ? fmtClock(elSec) : fmtClock(remSec);
+    const clk = document.getElementById('te-clock');
+    if (clk) clk.textContent = (untimed ? `Elapsed ${disp}` : disp) + (paused ? ' (Paused)' : '');
+    const fsClk = document.getElementById('te-fs-clock');
+    if (fsClk) fsClk.textContent = disp;
+    const pBtn = document.getElementById('te-pause-btn');
+    if (pBtn) pBtn.textContent = paused ? 'Resume' : 'Pause';
+    const uBtn = document.getElementById('te-untimed-btn');
+    if (uBtn) uBtn.textContent = untimed ? 'Untimed Mode' : 'Timed Mode';
+  };
+
   const renderExam = () => {
     const q = exam.questions[currentIdx];
-    const clockDisplay = untimed ? fmtClock(elapsedSec) : fmtClock(remainingSec);
+    const clockDisplay = untimed ? fmtClock(getElapsedSec()) : fmtClock(getRemainingSec());
     const activeScan = q ? getScanImg(q) : '';
     const curMode = q ? getDefaultMode(q) : 'latex';
     const hasBothModes = Boolean(q && activeScan && q.latex_question);
@@ -272,7 +308,7 @@ export async function renderTimedExamView(container, params = {}) {
       if (!q) return '<div class="muted">No questions loaded.</div>';
       if (curMode === 'image' && activeScan) {
         const scans = (q.full_scan_images && q.full_scan_images.length) ? q.full_scan_images : (q.crop_images || []);
-        const toUrl = (r) => (r.startsWith('diagrams/') ? `/api/diagrams/${r.slice(9)}` : `/api/crops/${r.replace(/^crops\//, '')}`);
+        const toUrl = (r) => resolveScanUrl(r);
         return `
           <div class="question-canvas" style="display:flex;flex-direction:column;gap:10px;">
             ${scans.map((r, i) => `<img src="${toUrl(r)}" class="question-crop-img" ${i === 0 ? 'id="te-main-img"' : `data-lightbox="${toUrl(r)}"`} style="cursor:zoom-in;" title="Click to enlarge" />`).join('')}
@@ -281,8 +317,8 @@ export async function renderTimedExamView(container, params = {}) {
       }
       const hasInlineDiag = (q.latex_question || '').includes('/api/diagrams/') || (q.latex_question || '').includes('data/diagrams/');
       const diags = hasInlineDiag ? '' : (q.diagram_images || []).map((rel) => {
-        const fname = rel.replace(/^diagrams\//, '');
-        return `<img src="/api/diagrams/${fname}" data-lightbox="/api/diagrams/${fname}" style="max-width:100%;max-height:360px;background:#fff;padding:6px;border-radius:6px;cursor:zoom-in;" />`;
+        const dUrl = resolveScanUrl(rel.startsWith('diagrams/') ? rel : `diagrams/${rel}`);
+        return `<img src="${dUrl}" data-lightbox="${dUrl}" style="max-width:100%;max-height:360px;background:#fff;padding:6px;border-radius:6px;cursor:zoom-in;" />`;
       }).join('');
       return `
         <div class="question-canvas latex-mode">
@@ -373,7 +409,7 @@ export async function renderTimedExamView(container, params = {}) {
               <div class="flex items-center gap-2 wrap">
                 <span class="badge blue">Q${currentIdx + 1} of ${exam.questions.length}</span>
                 <span class="badge">${escHtml(q.board || '')} · ${escHtml(q.module || '')}</span>
-                <span class="badge">${escHtml(q.topic_info?.name || q.topic)}</span>
+                ${spoilerSafe ? '' : `<span class="badge">${escHtml(q.topic_info?.name || q.topic)}</span>`}
                 <span class="badge ok">${qMarks} marks</span>
               </div>
               <div class="flex items-center gap-2 wrap">
@@ -527,8 +563,15 @@ export async function renderTimedExamView(container, params = {}) {
     container.querySelector('#te-fs-prev')?.addEventListener('click', goPrev);
     container.querySelector('#te-fs-next')?.addEventListener('click', goNext);
 
-    container.querySelector('#te-pause-btn')?.addEventListener('click', () => { paused = !paused; renderExam(); });
-    container.querySelector('#te-untimed-btn')?.addEventListener('click', () => { untimed = !untimed; renderExam(); });
+    container.querySelector('#te-pause-btn')?.addEventListener('click', () => {
+      if (paused) resumeExamClock();
+      else pauseExamClock();
+      syncClockDisplay();
+    });
+    container.querySelector('#te-untimed-btn')?.addEventListener('click', () => {
+      untimed = !untimed;
+      syncClockDisplay();
+    });
     container.querySelector('#te-fs-btn')?.addEventListener('click', () => setFullscreen(true));
     container.querySelector('#te-fs-exit')?.addEventListener('click', () => setFullscreen(false));
 
@@ -610,7 +653,7 @@ export async function renderTimedExamView(container, params = {}) {
         renderExam();
       } else {
         markingOpen = true;
-        paused = true;
+        pauseExamClock();
         const targetIds = getGradingTargetIds();
         await Promise.all(targetIds.map(async (id) => {
           solOpen[id] = true;
@@ -684,7 +727,7 @@ export async function renderTimedExamView(container, params = {}) {
     container.querySelector('#te-finish-btn')?.addEventListener('click', async () => {
       markingOpen = !markingOpen;
       if (markingOpen) {
-        paused = true;
+        pauseExamClock();
         const targetIds = getGradingTargetIds();
         await Promise.all(targetIds.map(async (qid) => {
           solOpen[qid] = true;
@@ -769,7 +812,7 @@ export async function renderTimedExamView(container, params = {}) {
           selected_q_ids: Object.keys(finalScores),
           scores: finalScores,
           notes,
-          duration_sec: elapsedSec,
+          duration_sec: getElapsedSec(),
           paper_type: exam.paper_type,
           max_marks: maxMarks,
         }),
@@ -782,7 +825,7 @@ export async function renderTimedExamView(container, params = {}) {
   };
 
   renderExam();
-  examTimer = setInterval(() => {
+  const tickExamClock = () => {
     if (!document.getElementById('te-clock')) {
       clearInterval(examTimer);
       setFullscreen(false);
@@ -790,15 +833,20 @@ export async function renderTimedExamView(container, params = {}) {
         document.removeEventListener('keydown', fsKeyHandler);
         fsKeyHandler = null;
       }
+      if (examVisHandler) {
+        document.removeEventListener('visibilitychange', examVisHandler);
+        examVisHandler = null;
+      }
       return;
     }
-    if (paused) return;
-    if (!untimed && remainingSec > 0) remainingSec -= 1;
-    elapsedSec += 1;
-    const disp = untimed ? fmtClock(elapsedSec) : fmtClock(remainingSec);
-    const clk = document.getElementById('te-clock');
-    if (clk) clk.textContent = untimed ? `Elapsed ${disp}` : disp;
-    const fsClk = document.getElementById('te-fs-clock');
-    if (fsClk) fsClk.textContent = disp;
-  }, 1000);
+    if (!paused && !untimed && getRemainingSec() <= 0 && !timeUpNotified) {
+      timeUpNotified = true;
+      pauseExamClock();
+      toast('Time is up! Click Finish & Mark whenever you are ready.');
+    }
+    syncClockDisplay();
+  };
+  examTimer = setInterval(tickExamClock, 500);
+  examVisHandler = tickExamClock;
+  document.addEventListener('visibilitychange', examVisHandler);
 }
