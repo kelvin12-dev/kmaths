@@ -18,7 +18,7 @@ import {
   trackLabel,
 } from '../app.js';
 import { isStaticOrigin } from '../offline_engine.js';
-import { copyQuestionScreenshot } from '../screenshot_copy.js';
+import { copyImageUrlScreenshot, copyQuestionScreenshot } from '../screenshot_copy.js';
 
 let timerInterval = null;
 let timerVisHandler = null;
@@ -133,7 +133,13 @@ export async function renderSolveView(container, params = {}) {
         <div id="tb-examples-body" class="mt-2 hidden" style="display:none;">
           ${q.worked_examples.map((we) => `
             <div class="card mt-2" style="background:var(--surface-subtle);">
-              <div style="font-weight:700;font-size:13.5px;margin-bottom:8px;">${escHtml(we.title || 'Worked Example')}</div>
+              <div class="flex items-center justify-between wrap gap-2" style="margin-bottom:8px;">
+                <div style="font-weight:700;font-size:13.5px;">${escHtml(we.title || 'Worked Example')}</div>
+                <div class="flex gap-1 wrap">
+                  <button type="button" class="btn btn-sm" data-copy-we-q="${escHtml(we.question_image || we.image)}" data-we-title="${escHtml(we.title || 'Worked Example')}">${ICONS.copy} Copy Question</button>
+                  <button type="button" class="btn-ghost btn-sm" data-copy-we-full="${escHtml(we.image)}" data-we-title="${escHtml(we.title || 'Worked Example')}">Copy w/ Solution</button>
+                </div>
+              </div>
               <div class="question-canvas" style="display:flex;flex-direction:column;gap:8px;">
                 <img src="${escHtml(resolveScanUrl(we.image))}" class="question-crop-img tb-ex-zoom" alt="${escHtml(we.title || 'Worked Example')}" />
               </div>
@@ -434,6 +440,16 @@ export async function renderSolveView(container, params = {}) {
         if (im.dataset.zoomWired) return;
         im.dataset.zoomWired = '1';
         im.addEventListener('click', () => openImageLightbox(im.src, im.alt || 'Worked Example'));
+      });
+      body.querySelectorAll('[data-copy-we-q]').forEach((btn) => {
+        if (btn.dataset.copyWired) return;
+        btn.dataset.copyWired = '1';
+        btn.addEventListener('click', () => copyImageUrlScreenshot(btn.dataset.copyWeQ, `${btn.dataset.weTitle || 'Worked Example'} (Question)`));
+      });
+      body.querySelectorAll('[data-copy-we-full]').forEach((btn) => {
+        if (btn.dataset.copyWired) return;
+        btn.dataset.copyWired = '1';
+        btn.addEventListener('click', () => copyImageUrlScreenshot(btn.dataset.copyWeFull, `${btn.dataset.weTitle || 'Worked Example'} (Full)`));
       });
     }
   });

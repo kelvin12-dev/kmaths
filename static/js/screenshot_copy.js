@@ -80,12 +80,10 @@ async function fetchAsImage(url) {
   });
 }
 
-async function renderScanPngBlob(q) {
-  const scans = getQuestionScans(q);
-  if (!scans.length) throw new Error('No original scan images for this question.');
-  const loaded = await Promise.all(scans.map((rel) => fetchAsImage(resolveScanUrl(rel))));
+async function renderImageUrlsPngBlob(urlList, pad = 20) {
+  if (!urlList?.length) throw new Error('No image available.');
+  const loaded = await Promise.all(urlList.map((u) => fetchAsImage(u)));
   const imgs = loaded.map((x) => x.img);
-  const pad = 24;
   const gap = 16;
   const maxW = Math.max(...imgs.map((im) => im.naturalWidth || im.width));
   const totalH = imgs.reduce((a, im) => a + (im.naturalHeight || im.height), 0) + gap * (imgs.length - 1);
@@ -105,6 +103,12 @@ async function renderScanPngBlob(q) {
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Canvas PNG export failed'))), 'image/png');
   });
+}
+
+async function renderScanPngBlob(q) {
+  const scans = getQuestionScans(q);
+  if (!scans.length) throw new Error('No original scan images for this question.');
+  return renderImageUrlsPngBlob(scans.map((rel) => resolveScanUrl(rel)), 24);
 }
 
 async function inlineImagesInside(el) {
@@ -215,29 +219,46 @@ export async function renderQuestionPngBlob(q, { mode = 'auto' } = {}) {
   return renderModernLatexPngBlob(q);
 }
 
-export function copyQuestionScreenshot(q, { mode = 'auto', label = '' } = {}) {
-  if (!q) return Promise.resolve(false);
-  const blobPromise = renderQuestionPngBlob(q, { mode });
+function copyPngBlobWithFallback(blobPromise, previewTitle, toastLabel) {
   if (navigator.clipboard?.write && typeof ClipboardItem !== 'undefined') {
     const item = new ClipboardItem({ 'image/png': blobPromise });
     return navigator.clipboard.write([item]).then(() => {
-      toast(`${label || 'Question screenshot'} copied to clipboard (PNG)! Paste straight into your notes.`);
+      toast(`${toastLabel} copied to clipboard (PNG)! Paste straight into your notes.`);
       return true;
     }).catch(async () => {
       const blob = await blobPromise;
       const url = URL.createObjectURL(blob);
-      openImageLightbox(url, `${q.title || q.id} — Screenshot (Right-Click / Long-Press to Copy)`);
+      openImageLightbox(url, `${previewTitle} — Screenshot (Right-Click / Long-Press to Copy)`);
       toast('Opened screenshot preview — copy or save image.');
       return false;
     });
   }
   return blobPromise.then((blob) => {
     const url = URL.createObjectURL(blob);
-    openImageLightbox(url, `${q.title || q.id} — Screenshot`);
+    openImageLightbox(url, `${previewTitle} — Screenshot`);
     toast('Opened screenshot preview — right-click or long-press to copy image.');
     return false;
   }).catch((err) => {
     toast(`Screenshot error: ${err.message}`);
     return false;
   });
+}
+
+export function copyQuestionScreenshot(q, { mode = 'auto', label = '' } = {}) {
+  if (!q) return Promise.resolve(false);
+  return copyPngBlobWithFallback(
+    renderQuestionPngBlob(q, { mode }),
+    q.title || q.id,
+    label || 'Question screenshot',
+  );
+}
+
+export function copyImageUrlScreenshot(relOrUrl, label = 'Worked Example Question') {
+  if (!relOrUrl) return Promise.resolve(false);
+  const url = resolveScanUrl(relOrUrl);
+  return copyPngBlobWithFallback(
+    renderImageUrlsPngBlob([url], 16),
+    label,
+    label,
+  );
 }

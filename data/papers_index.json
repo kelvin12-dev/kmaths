@@ -5428,7 +5428,24 @@
         "pdf_rel": "A level fm/pure pps/June 2019 MS.pdf"
       }
     ],
-    "question_ids": []
+    "question_ids": [
+      "mdb_aqa_fm_7367_1_2019_1",
+      "mdb_aqa_fm_7367_1_2019_2",
+      "mdb_aqa_fm_7367_1_2019_3",
+      "mdb_aqa_fm_7367_1_2019_4",
+      "mdb_aqa_fm_7367_1_2019_5",
+      "mdb_aqa_fm_7367_1_2019_6",
+      "mdb_aqa_fm_7367_1_2019_7",
+      "mdb_aqa_fm_7367_1_2019_8",
+      "mdb_aqa_fm_7367_1_2019_9",
+      "mdb_aqa_fm_7367_1_2019_10",
+      "mdb_aqa_fm_7367_1_2019_11",
+      "mdb_aqa_fm_7367_1_2019_12",
+      "mdb_aqa_fm_7367_1_2019_13",
+      "mdb_aqa_fm_7367_1_2019_14",
+      "mdb_aqa_fm_7367_1_2019_15"
+    ],
+    "board": "AQA"
   },
   {
     "id": "paper_aqa_pure_june_2020",
@@ -5445,7 +5462,23 @@
         "pdf_rel": "A level fm/pure pps/June 2020 MS.pdf"
       }
     ],
-    "question_ids": []
+    "question_ids": [
+      "mdb_aqa_fm_7367_1_2020_1",
+      "mdb_aqa_fm_7367_1_2020_2",
+      "mdb_aqa_fm_7367_1_2020_3",
+      "mdb_aqa_fm_7367_1_2020_4",
+      "mdb_aqa_fm_7367_1_2020_5",
+      "mdb_aqa_fm_7367_1_2020_6",
+      "mdb_aqa_fm_7367_1_2020_7",
+      "mdb_aqa_fm_7367_1_2020_8",
+      "mdb_aqa_fm_7367_1_2020_9",
+      "mdb_aqa_fm_7367_1_2020_10",
+      "mdb_aqa_fm_7367_1_2020_11",
+      "mdb_aqa_fm_7367_1_2020_12",
+      "mdb_aqa_fm_7367_1_2020_13",
+      "mdb_aqa_fm_7367_1_2020_14"
+    ],
+    "board": "AQA"
   },
   {
     "id": "paper_aqa_pure_june_2021",
@@ -5462,7 +5495,24 @@
         "pdf_rel": "A level fm/pure pps/June 2021 MS.pdf"
       }
     ],
-    "question_ids": []
+    "question_ids": [
+      "mdb_aqa_fm_7367_1_2021_1",
+      "mdb_aqa_fm_7367_1_2021_2",
+      "mdb_aqa_fm_7367_1_2021_3",
+      "mdb_aqa_fm_7367_1_2021_4",
+      "mdb_aqa_fm_7367_1_2021_5",
+      "mdb_aqa_fm_7367_1_2021_6",
+      "mdb_aqa_fm_7367_1_2021_7",
+      "mdb_aqa_fm_7367_1_2021_8",
+      "mdb_aqa_fm_7367_1_2021_9",
+      "mdb_aqa_fm_7367_1_2021_10",
+      "mdb_aqa_fm_7367_1_2021_11",
+      "mdb_aqa_fm_7367_1_2021_12",
+      "mdb_aqa_fm_7367_1_2021_13",
+      "mdb_aqa_fm_7367_1_2021_14",
+      "mdb_aqa_fm_7367_1_2021_15"
+    ],
+    "board": "AQA"
   },
   {
     "id": "paper_aqa_pure_june_2022",
@@ -5479,7 +5529,21 @@
         "pdf_rel": "A level fm/pure pps/June 2022 MS.pdf"
       }
     ],
-    "question_ids": []
+    "question_ids": [
+      "mdb_aqa_fm_7367_1_2022_1",
+      "mdb_aqa_fm_7367_1_2022_2",
+      "mdb_aqa_fm_7367_1_2022_3",
+      "mdb_aqa_fm_7367_1_2022_4",
+      "mdb_aqa_fm_7367_1_2022_5",
+      "mdb_aqa_fm_7367_1_2022_6",
+      "mdb_aqa_fm_7367_1_2022_7",
+      "mdb_aqa_fm_7367_1_2022_8",
+      "mdb_aqa_fm_7367_1_2022_9",
+      "mdb_aqa_fm_7367_1_2022_10",
+      "mdb_aqa_fm_7367_1_2022_11",
+      "mdb_aqa_fm_7367_1_2022_12"
+    ],
+    "board": "AQA"
   },
   {
     "id": "paper_aqa_pure_june_2023",
@@ -5496,7 +5560,25 @@
         "pdf_rel": "A level fm/pure pps/June 2023 MS.pdf"
       }
     ],
-    "question_ids": []
+    "question_ids": [
+      "mdb_aqa_fm_7367_1_2023_1",
+      "mdb_aqa_fm_7367_1_2023_2",
+      "mdb_aqa_fm_7367_1_2023_3",
+      "mdb_aqa_fm_7367_1_2023_4",
+      "mdb_aqa_fm_7367_1_2023_5",
+      "mdb_aqa_fm_7367_1_2023_6",
+      "mdb_aqa_fm_7367_1_2023_7",
+      "mdb_aqa_fm_7367_1_2023_8",
+      "mdb_aqa_fm_7367_1_2023_9",
+      "mdb_aqa_fm_7367_1_2023_10",
+      "mdb_aqa_fm_7367_1_2023_11",
+      "mdb_aqa_fm_7367_1_2023_12",
+      "mdb_aqa_fm_7367_1_2023_13",
+      "mdb_aqa_fm_7367_1_2023_14",
+      "mdb_aqa_fm_7367_1_2023_15",
+      "mdb_aqa_fm_7367_1_2023_16"
+    ],
+    "board": "AQA"
   },
   {
     "id": "paper_aqa_pure_june_2024",
@@ -5513,7 +5595,27 @@
         "pdf_rel": "A level fm/pure pps/June 2024 MS.pdf"
       }
     ],
-    "question_ids": []
+    "question_ids": [
+      "mdb_aqa_fm_7367_1_2024_1",
+      "mdb_aqa_fm_7367_1_2024_2",
+      "mdb_aqa_fm_7367_1_2024_3",
+      "mdb_aqa_fm_7367_1_2024_4",
+      "mdb_aqa_fm_7367_1_2024_5",
+      "mdb_aqa_fm_7367_1_2024_6",
+      "mdb_aqa_fm_7367_1_2024_7",
+      "mdb_aqa_fm_7367_1_2024_8",
+      "mdb_aqa_fm_7367_1_2024_9",
+      "mdb_aqa_fm_7367_1_2024_10",
+      "mdb_aqa_fm_7367_1_2024_11",
+      "mdb_aqa_fm_7367_1_2024_12",
+      "mdb_aqa_fm_7367_1_2024_13",
+      "mdb_aqa_fm_7367_1_2024_14",
+      "mdb_aqa_fm_7367_1_2024_15",
+      "mdb_aqa_fm_7367_1_2024_16",
+      "mdb_aqa_fm_7367_1_2024_17",
+      "mdb_aqa_fm_7367_1_2024_18"
+    ],
+    "board": "AQA"
   },
   {
     "id": "paper_aqa_pure_specimen",
@@ -5534,7 +5636,8 @@
       "aqa_fm_7367_1_spec_q02",
       "aqa_fm_7367_1_spec_q04",
       "aqa_fm_7367_1_spec_q06"
-    ]
+    ],
+    "board": "AQA"
   },
   {
     "id": "paper_aqa_discrete_june_2019",
@@ -5551,7 +5654,17 @@
         "pdf_rel": "A level fm/discrete pps/June 2019 MS.pdf"
       }
     ],
-    "question_ids": []
+    "question_ids": [
+      "mdb_aqa_fm_7367_3d_2019_1",
+      "mdb_aqa_fm_7367_3d_2019_2",
+      "mdb_aqa_fm_7367_3d_2019_3",
+      "mdb_aqa_fm_7367_3d_2019_4",
+      "mdb_aqa_fm_7367_3d_2019_5",
+      "mdb_aqa_fm_7367_3d_2019_6",
+      "mdb_aqa_fm_7367_3d_2019_7",
+      "mdb_aqa_fm_7367_3d_2019_8"
+    ],
+    "board": "AQA"
   },
   {
     "id": "paper_aqa_discrete_june_2020",
@@ -5568,7 +5681,17 @@
         "pdf_rel": "A level fm/discrete pps/June 2020 MS.pdf"
       }
     ],
-    "question_ids": []
+    "question_ids": [
+      "mdb_aqa_fm_7367_3d_2020_1",
+      "mdb_aqa_fm_7367_3d_2020_2",
+      "mdb_aqa_fm_7367_3d_2020_3",
+      "mdb_aqa_fm_7367_3d_2020_4",
+      "mdb_aqa_fm_7367_3d_2020_5",
+      "mdb_aqa_fm_7367_3d_2020_6",
+      "mdb_aqa_fm_7367_3d_2020_7",
+      "mdb_aqa_fm_7367_3d_2020_8"
+    ],
+    "board": "AQA"
   },
   {
     "id": "paper_aqa_discrete_june_2021",
@@ -5585,7 +5708,16 @@
         "pdf_rel": "A level fm/discrete pps/June 2021 MS.pdf"
       }
     ],
-    "question_ids": []
+    "question_ids": [
+      "mdb_aqa_fm_7367_3d_2021_1",
+      "mdb_aqa_fm_7367_3d_2021_2",
+      "mdb_aqa_fm_7367_3d_2021_3",
+      "mdb_aqa_fm_7367_3d_2021_4",
+      "mdb_aqa_fm_7367_3d_2021_5",
+      "mdb_aqa_fm_7367_3d_2021_6",
+      "mdb_aqa_fm_7367_3d_2021_7"
+    ],
+    "board": "AQA"
   },
   {
     "id": "paper_aqa_discrete_june_2022",
@@ -5602,7 +5734,19 @@
         "pdf_rel": "A level fm/discrete pps/June 2022 MS.pdf"
       }
     ],
-    "question_ids": []
+    "question_ids": [
+      "mdb_aqa_fm_7367_3d_2022_1",
+      "mdb_aqa_fm_7367_3d_2022_2",
+      "mdb_aqa_fm_7367_3d_2022_3",
+      "mdb_aqa_fm_7367_3d_2022_4",
+      "mdb_aqa_fm_7367_3d_2022_5",
+      "mdb_aqa_fm_7367_3d_2022_6",
+      "mdb_aqa_fm_7367_3d_2022_7",
+      "mdb_aqa_fm_7367_3d_2022_8",
+      "mdb_aqa_fm_7367_3d_2022_9",
+      "mdb_aqa_fm_7367_3d_2022_10"
+    ],
+    "board": "AQA"
   },
   {
     "id": "paper_aqa_discrete_june_2023",
@@ -5619,7 +5763,18 @@
         "pdf_rel": "A level fm/discrete pps/June 2023 MS.pdf"
       }
     ],
-    "question_ids": []
+    "question_ids": [
+      "mdb_aqa_fm_7367_3d_2023_1",
+      "mdb_aqa_fm_7367_3d_2023_2",
+      "mdb_aqa_fm_7367_3d_2023_3",
+      "mdb_aqa_fm_7367_3d_2023_4",
+      "mdb_aqa_fm_7367_3d_2023_5",
+      "mdb_aqa_fm_7367_3d_2023_6",
+      "mdb_aqa_fm_7367_3d_2023_7",
+      "mdb_aqa_fm_7367_3d_2023_8",
+      "mdb_aqa_fm_7367_3d_2023_9"
+    ],
+    "board": "AQA"
   },
   {
     "id": "paper_aqa_discrete_june_2024",
@@ -5636,7 +5791,19 @@
         "pdf_rel": "A level fm/discrete pps/June 2024 MS.pdf"
       }
     ],
-    "question_ids": []
+    "question_ids": [
+      "mdb_aqa_fm_7367_3d_2024_1",
+      "mdb_aqa_fm_7367_3d_2024_2",
+      "mdb_aqa_fm_7367_3d_2024_3",
+      "mdb_aqa_fm_7367_3d_2024_4",
+      "mdb_aqa_fm_7367_3d_2024_5",
+      "mdb_aqa_fm_7367_3d_2024_6",
+      "mdb_aqa_fm_7367_3d_2024_7",
+      "mdb_aqa_fm_7367_3d_2024_8",
+      "mdb_aqa_fm_7367_3d_2024_9",
+      "mdb_aqa_fm_7367_3d_2024_10"
+    ],
+    "board": "AQA"
   },
   {
     "id": "paper_aqa_discrete_specimen",
@@ -5655,7 +5822,8 @@
     ],
     "question_ids": [
       "aqa_fm_7367_3d_spec_q02"
-    ]
+    ],
+    "board": "AQA"
   },
   {
     "id": "paper_ial_al_algebra_and_functions_pdf",
@@ -6511,5 +6679,1811 @@
       }
     ],
     "question_ids": []
+  },
+  {
+    "id": "paper_aqa_discrete_june_2025",
+    "track": "alevel_fm",
+    "board": "AQA",
+    "title": "AQA Further Maths 7367/3D Discrete (June 2025)",
+    "paper": "7367/3D Discrete",
+    "year": 2025,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/discrete pps/June 2025 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/discrete pps/June 2025 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_fm_7367_3d_2025_1",
+      "mdb_aqa_fm_7367_3d_2025_2",
+      "mdb_aqa_fm_7367_3d_2025_3",
+      "mdb_aqa_fm_7367_3d_2025_4",
+      "mdb_aqa_fm_7367_3d_2025_5",
+      "mdb_aqa_fm_7367_3d_2025_6",
+      "mdb_aqa_fm_7367_3d_2025_7",
+      "mdb_aqa_fm_7367_3d_2025_8",
+      "mdb_aqa_fm_7367_3d_2025_9",
+      "mdb_aqa_fm_7367_3d_2025_10"
+    ]
+  },
+  {
+    "id": "paper_aqa_as_disc_june_2018",
+    "track": "alevel_fm",
+    "board": "AQA",
+    "title": "AQA AS Further Maths 7366/2D Discrete (June 2018)",
+    "paper": "7366/2D Discrete",
+    "year": 2018,
+    "pages": 20,
+    "scanned": false,
+    "pdf_rel": "A level fm/discrete pps/AS_7366_2D/June 2018 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA AS Mark Scheme",
+        "pdf_rel": "A level fm/discrete pps/AS_7366_2D/June 2018 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_as_fm_7366_2d_2018_jun_1",
+      "mdb_aqa_as_fm_7366_2d_2018_jun_2",
+      "mdb_aqa_as_fm_7366_2d_2018_jun_3",
+      "mdb_aqa_as_fm_7366_2d_2018_jun_4",
+      "mdb_aqa_as_fm_7366_2d_2018_jun_5",
+      "mdb_aqa_as_fm_7366_2d_2018_jun_6",
+      "mdb_aqa_as_fm_7366_2d_2018_jun_7"
+    ]
+  },
+  {
+    "id": "paper_aqa_as_disc_june_2019",
+    "track": "alevel_fm",
+    "board": "AQA",
+    "title": "AQA AS Further Maths 7366/2D Discrete (June 2019)",
+    "paper": "7366/2D Discrete",
+    "year": 2019,
+    "pages": 20,
+    "scanned": false,
+    "pdf_rel": "A level fm/discrete pps/AS_7366_2D/June 2019 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA AS Mark Scheme",
+        "pdf_rel": "A level fm/discrete pps/AS_7366_2D/June 2019 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_as_fm_7366_2d_2019_jun_1",
+      "mdb_aqa_as_fm_7366_2d_2019_jun_2",
+      "mdb_aqa_as_fm_7366_2d_2019_jun_3",
+      "mdb_aqa_as_fm_7366_2d_2019_jun_4",
+      "mdb_aqa_as_fm_7366_2d_2019_jun_5",
+      "mdb_aqa_as_fm_7366_2d_2019_jun_6",
+      "mdb_aqa_as_fm_7366_2d_2019_jun_7"
+    ]
+  },
+  {
+    "id": "paper_aqa_as_disc_june_2023",
+    "track": "alevel_fm",
+    "board": "AQA",
+    "title": "AQA AS Further Maths 7366/2D Discrete (June 2023)",
+    "paper": "7366/2D Discrete",
+    "year": 2023,
+    "pages": 20,
+    "scanned": false,
+    "pdf_rel": "A level fm/discrete pps/AS_7366_2D/June 2023 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA AS Mark Scheme",
+        "pdf_rel": "A level fm/discrete pps/AS_7366_2D/June 2023 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_as_fm_7366_2d_2023_jun_1",
+      "mdb_aqa_as_fm_7366_2d_2023_jun_2",
+      "mdb_aqa_as_fm_7366_2d_2023_jun_3",
+      "mdb_aqa_as_fm_7366_2d_2023_jun_4",
+      "mdb_aqa_as_fm_7366_2d_2023_jun_5",
+      "mdb_aqa_as_fm_7366_2d_2023_jun_6",
+      "mdb_aqa_as_fm_7366_2d_2023_jun_7",
+      "mdb_aqa_as_fm_7366_2d_2023_jun_8"
+    ]
+  },
+  {
+    "id": "paper_aqa_as_disc_june_2024",
+    "track": "alevel_fm",
+    "board": "AQA",
+    "title": "AQA AS Further Maths 7366/2D Discrete (June 2024)",
+    "paper": "7366/2D Discrete",
+    "year": 2024,
+    "pages": 20,
+    "scanned": false,
+    "pdf_rel": "A level fm/discrete pps/AS_7366_2D/June 2024 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA AS Mark Scheme",
+        "pdf_rel": "A level fm/discrete pps/AS_7366_2D/June 2024 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_as_fm_7366_2d_2024_jun_1",
+      "mdb_aqa_as_fm_7366_2d_2024_jun_2",
+      "mdb_aqa_as_fm_7366_2d_2024_jun_3",
+      "mdb_aqa_as_fm_7366_2d_2024_jun_4",
+      "mdb_aqa_as_fm_7366_2d_2024_jun_5",
+      "mdb_aqa_as_fm_7366_2d_2024_jun_6",
+      "mdb_aqa_as_fm_7366_2d_2024_jun_7",
+      "mdb_aqa_as_fm_7366_2d_2024_jun_8",
+      "mdb_aqa_as_fm_7366_2d_2024_jun_9",
+      "mdb_aqa_as_fm_7366_2d_2024_jun_10"
+    ]
+  },
+  {
+    "id": "paper_aqa_as_disc_june_2025",
+    "track": "alevel_fm",
+    "board": "AQA",
+    "title": "AQA AS Further Maths 7366/2D Discrete (June 2025)",
+    "paper": "7366/2D Discrete",
+    "year": 2025,
+    "pages": 20,
+    "scanned": false,
+    "pdf_rel": "A level fm/discrete pps/AS_7366_2D/June 2025 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA AS Mark Scheme",
+        "pdf_rel": "A level fm/discrete pps/AS_7366_2D/June 2025 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_as_fm_7366_2d_2025_jun_1",
+      "mdb_aqa_as_fm_7366_2d_2025_jun_2",
+      "mdb_aqa_as_fm_7366_2d_2025_jun_3",
+      "mdb_aqa_as_fm_7366_2d_2025_jun_4",
+      "mdb_aqa_as_fm_7366_2d_2025_jun_5",
+      "mdb_aqa_as_fm_7366_2d_2025_jun_6",
+      "mdb_aqa_as_fm_7366_2d_2025_jun_7",
+      "mdb_aqa_as_fm_7366_2d_2025_jun_8",
+      "mdb_aqa_as_fm_7366_2d_2025_jun_9"
+    ]
+  },
+  {
+    "id": "paper_aqa_as_disc_specimen",
+    "track": "alevel_fm",
+    "board": "AQA",
+    "title": "AQA AS Further Maths 7366/2D Discrete (Specimen)",
+    "paper": "7366/2D Discrete",
+    "year": 2018,
+    "pages": 20,
+    "scanned": false,
+    "pdf_rel": "A level fm/discrete pps/AS_7366_2D/Specimen QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA AS Mark Scheme",
+        "pdf_rel": "A level fm/discrete pps/AS_7366_2D/Specimen MS.pdf"
+      }
+    ],
+    "question_ids": []
+  },
+  {
+    "id": "paper_aqa_disc_tp_aqa_discrete_binary_operations",
+    "track": "alevel_fm",
+    "board": "AQA",
+    "title": "AQA Discrete Topic Pack — Binary Operations",
+    "paper": "AQA Discrete Topic Pack",
+    "year": 2024,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/discrete pps/topic_packs/AQA_Discrete_binary_operations.pdf",
+    "aux_pdfs": [],
+    "question_ids": []
+  },
+  {
+    "id": "paper_aqa_disc_tp_aqa_discrete_critical_path_analysis",
+    "track": "alevel_fm",
+    "board": "AQA",
+    "title": "AQA Discrete Topic Pack — Critical Path Analysis",
+    "paper": "AQA Discrete Topic Pack",
+    "year": 2024,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/discrete pps/topic_packs/AQA_Discrete_critical_path_analysis.pdf",
+    "aux_pdfs": [],
+    "question_ids": []
+  },
+  {
+    "id": "paper_aqa_disc_tp_aqa_discrete_game_theory",
+    "track": "alevel_fm",
+    "board": "AQA",
+    "title": "AQA Discrete Topic Pack — Game Theory",
+    "paper": "AQA Discrete Topic Pack",
+    "year": 2024,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/discrete pps/topic_packs/AQA_Discrete_game_theory.pdf",
+    "aux_pdfs": [],
+    "question_ids": []
+  },
+  {
+    "id": "paper_aqa_disc_tp_aqa_discrete_graphs",
+    "track": "alevel_fm",
+    "board": "AQA",
+    "title": "AQA Discrete Topic Pack — Graphs",
+    "paper": "AQA Discrete Topic Pack",
+    "year": 2024,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/discrete pps/topic_packs/AQA_Discrete_graphs.pdf",
+    "aux_pdfs": [],
+    "question_ids": []
+  },
+  {
+    "id": "paper_aqa_disc_tp_aqa_discrete_linear_programming",
+    "track": "alevel_fm",
+    "board": "AQA",
+    "title": "AQA Discrete Topic Pack — Linear Programming",
+    "paper": "AQA Discrete Topic Pack",
+    "year": 2024,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/discrete pps/topic_packs/AQA_Discrete_linear_programming.pdf",
+    "aux_pdfs": [],
+    "question_ids": []
+  },
+  {
+    "id": "paper_aqa_disc_tp_aqa_discrete_network_flows",
+    "track": "alevel_fm",
+    "board": "AQA",
+    "title": "AQA Discrete Topic Pack — Network Flows",
+    "paper": "AQA Discrete Topic Pack",
+    "year": 2024,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/discrete pps/topic_packs/AQA_Discrete_network_flows.pdf",
+    "aux_pdfs": [],
+    "question_ids": []
+  },
+  {
+    "id": "paper_aqa_disc_tp_aqa_discrete_networks",
+    "track": "alevel_fm",
+    "board": "AQA",
+    "title": "AQA Discrete Topic Pack — Networks",
+    "paper": "AQA Discrete Topic Pack",
+    "year": 2024,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/discrete pps/topic_packs/AQA_Discrete_networks.pdf",
+    "aux_pdfs": [],
+    "question_ids": []
+  },
+  {
+    "id": "paper_aqa_disc_tp_game_theory_questions",
+    "track": "alevel_fm",
+    "board": "AQA",
+    "title": "AQA Discrete Topic Pack — Game Theory Questions",
+    "paper": "AQA Discrete Topic Pack",
+    "year": 2024,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/discrete pps/topic_packs/Game_Theory_Questions.pdf",
+    "aux_pdfs": [
+      {
+        "label": "Game Theory Mark Scheme",
+        "pdf_rel": "A level fm/discrete pps/topic_packs/Game_Theory_Mark_Scheme.pdf"
+      }
+    ],
+    "question_ids": []
+  },
+  {
+    "id": "paper_old_aqa_january_2005_qp_d1_aqa",
+    "track": "alevel_fm",
+    "board": "AQA",
+    "title": "AQA Old-Spec MD01 Decision (January 2005 D1 AQA)",
+    "paper": "AQA MD01",
+    "year": 2005,
+    "pages": 20,
+    "scanned": false,
+    "pdf_rel": "A level fm/discrete pps/old_spec_aqa/January 2005 QP - D1 AQA.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Old-Spec Mark Scheme",
+        "pdf_rel": "A level fm/discrete pps/old_spec_aqa/January 2005 MS - D1 AQA.pdf"
+      }
+    ],
+    "question_ids": []
+  },
+  {
+    "id": "paper_old_aqa_june_2005_qp_d1_aqa",
+    "track": "alevel_fm",
+    "board": "AQA",
+    "title": "AQA Old-Spec MD01 Decision (June 2005 D1 AQA)",
+    "paper": "AQA MD01",
+    "year": 2005,
+    "pages": 20,
+    "scanned": false,
+    "pdf_rel": "A level fm/discrete pps/old_spec_aqa/June 2005 QP - D1 AQA.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Old-Spec Mark Scheme",
+        "pdf_rel": "A level fm/discrete pps/old_spec_aqa/June 2005 MS - D1 AQA.pdf"
+      }
+    ],
+    "question_ids": []
+  },
+  {
+    "id": "paper_old_aqa_june_2016_qp_d1_aqa",
+    "track": "alevel_fm",
+    "board": "AQA",
+    "title": "AQA Old-Spec MD01 Decision (June 2016 D1 AQA)",
+    "paper": "AQA MD01",
+    "year": 2016,
+    "pages": 20,
+    "scanned": false,
+    "pdf_rel": "A level fm/discrete pps/old_spec_aqa/June 2016 QP - D1 AQA.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Old-Spec Mark Scheme",
+        "pdf_rel": "A level fm/discrete pps/old_spec_aqa/June 2016 MS - D1 AQA.pdf"
+      }
+    ],
+    "question_ids": []
+  },
+  {
+    "id": "paper_old_aqa_june_2016_qp_d2_aqa",
+    "track": "alevel_fm",
+    "board": "AQA",
+    "title": "AQA Old-Spec MD02 Decision (June 2016 D2 AQA)",
+    "paper": "AQA MD02",
+    "year": 2016,
+    "pages": 20,
+    "scanned": false,
+    "pdf_rel": "A level fm/discrete pps/old_spec_aqa/June 2016 QP - D2 AQA.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Old-Spec Mark Scheme",
+        "pdf_rel": "A level fm/discrete pps/old_spec_aqa/June 2016 MS - D2 AQA.pdf"
+      }
+    ],
+    "question_ids": []
+  },
+  {
+    "id": "paper_aqa_2025_7367_1",
+    "track": "alevel_fm",
+    "board": "AQA",
+    "title": "AQA Further Maths 7367/1 (June 2025)",
+    "paper": "7367/1",
+    "year": 2025,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/2025_papers/AQA_FM/7367_1_June_2025_QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA 2025 Mark Scheme",
+        "pdf_rel": "A level fm/2025_papers/AQA_FM/7367_1_June_2025_MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_fm_7367_1_2025_1",
+      "mdb_aqa_fm_7367_1_2025_2",
+      "mdb_aqa_fm_7367_1_2025_3",
+      "mdb_aqa_fm_7367_1_2025_4",
+      "mdb_aqa_fm_7367_1_2025_5",
+      "mdb_aqa_fm_7367_1_2025_6",
+      "mdb_aqa_fm_7367_1_2025_7",
+      "mdb_aqa_fm_7367_1_2025_8",
+      "mdb_aqa_fm_7367_1_2025_9",
+      "mdb_aqa_fm_7367_1_2025_10",
+      "mdb_aqa_fm_7367_1_2025_11",
+      "mdb_aqa_fm_7367_1_2025_12",
+      "mdb_aqa_fm_7367_1_2025_13",
+      "mdb_aqa_fm_7367_1_2025_14",
+      "mdb_aqa_fm_7367_1_2025_15",
+      "mdb_aqa_fm_7367_1_2025_16",
+      "mdb_aqa_fm_7367_1_2025_17",
+      "mdb_aqa_fm_7367_1_2025_18"
+    ]
+  },
+  {
+    "id": "paper_aqa_2025_7367_2",
+    "track": "alevel_fm",
+    "board": "AQA",
+    "title": "AQA Further Maths 7367/2 (June 2025)",
+    "paper": "7367/2",
+    "year": 2025,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/2025_papers/AQA_FM/7367_2_June_2025_QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA 2025 Mark Scheme",
+        "pdf_rel": "A level fm/2025_papers/AQA_FM/7367_2_June_2025_MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_fm_7367_2_2025_1",
+      "mdb_aqa_fm_7367_2_2025_2",
+      "mdb_aqa_fm_7367_2_2025_3",
+      "mdb_aqa_fm_7367_2_2025_4",
+      "mdb_aqa_fm_7367_2_2025_5",
+      "mdb_aqa_fm_7367_2_2025_6",
+      "mdb_aqa_fm_7367_2_2025_7",
+      "mdb_aqa_fm_7367_2_2025_8",
+      "mdb_aqa_fm_7367_2_2025_9",
+      "mdb_aqa_fm_7367_2_2025_10",
+      "mdb_aqa_fm_7367_2_2025_11",
+      "mdb_aqa_fm_7367_2_2025_12",
+      "mdb_aqa_fm_7367_2_2025_13",
+      "mdb_aqa_fm_7367_2_2025_14",
+      "mdb_aqa_fm_7367_2_2025_15",
+      "mdb_aqa_fm_7367_2_2025_16",
+      "mdb_aqa_fm_7367_2_2025_17"
+    ]
+  },
+  {
+    "id": "paper_aqa_2025_7367_3m",
+    "track": "alevel_fm",
+    "board": "AQA",
+    "title": "AQA Further Maths 7367/3M (June 2025)",
+    "paper": "7367/3M",
+    "year": 2025,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/2025_papers/AQA_FM/7367_3M_June_2025_QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA 2025 Mark Scheme",
+        "pdf_rel": "A level fm/2025_papers/AQA_FM/7367_3M_June_2025_MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_fm_7367_3m_2025_1",
+      "mdb_aqa_fm_7367_3m_2025_2",
+      "mdb_aqa_fm_7367_3m_2025_3",
+      "mdb_aqa_fm_7367_3m_2025_4",
+      "mdb_aqa_fm_7367_3m_2025_5",
+      "mdb_aqa_fm_7367_3m_2025_6",
+      "mdb_aqa_fm_7367_3m_2025_7",
+      "mdb_aqa_fm_7367_3m_2025_8",
+      "mdb_aqa_fm_7367_3m_2025_9",
+      "mdb_aqa_fm_7367_3m_2025_10",
+      "mdb_aqa_fm_7367_3m_2025_11"
+    ]
+  },
+  {
+    "id": "paper_aqa_2025_7367_3s",
+    "track": "alevel_fm",
+    "board": "AQA",
+    "title": "AQA Further Maths 7367/3S (June 2025)",
+    "paper": "7367/3S",
+    "year": 2025,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/2025_papers/AQA_FM/7367_3S_June_2025_QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA 2025 Mark Scheme",
+        "pdf_rel": "A level fm/2025_papers/AQA_FM/7367_3S_June_2025_MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_fm_7367_3s_2025_1",
+      "mdb_aqa_fm_7367_3s_2025_2",
+      "mdb_aqa_fm_7367_3s_2025_3",
+      "mdb_aqa_fm_7367_3s_2025_4",
+      "mdb_aqa_fm_7367_3s_2025_5",
+      "mdb_aqa_fm_7367_3s_2025_6",
+      "mdb_aqa_fm_7367_3s_2025_7",
+      "mdb_aqa_fm_7367_3s_2025_8",
+      "mdb_aqa_fm_7367_3s_2025_9"
+    ]
+  },
+  {
+    "id": "paper_aqa_2025_7366_1",
+    "track": "alevel_fm",
+    "board": "AQA",
+    "title": "AQA AS Further Maths 7366/1 (June 2025)",
+    "paper": "7366/1",
+    "year": 2025,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/2025_papers/AQA_AS_FM/7366_1_June_2025_QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA 2025 Mark Scheme",
+        "pdf_rel": "A level fm/2025_papers/AQA_AS_FM/7366_1_June_2025_MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_as_fm_7366_1_2025_jun_1",
+      "mdb_aqa_as_fm_7366_1_2025_jun_2",
+      "mdb_aqa_as_fm_7366_1_2025_jun_3",
+      "mdb_aqa_as_fm_7366_1_2025_jun_4",
+      "mdb_aqa_as_fm_7366_1_2025_jun_5",
+      "mdb_aqa_as_fm_7366_1_2025_jun_6",
+      "mdb_aqa_as_fm_7366_1_2025_jun_7",
+      "mdb_aqa_as_fm_7366_1_2025_jun_8",
+      "mdb_aqa_as_fm_7366_1_2025_jun_9",
+      "mdb_aqa_as_fm_7366_1_2025_jun_10",
+      "mdb_aqa_as_fm_7366_1_2025_jun_11",
+      "mdb_aqa_as_fm_7366_1_2025_jun_12",
+      "mdb_aqa_as_fm_7366_1_2025_jun_13",
+      "mdb_aqa_as_fm_7366_1_2025_jun_14",
+      "mdb_aqa_as_fm_7366_1_2025_jun_15",
+      "mdb_aqa_as_fm_7366_1_2025_jun_16"
+    ]
+  },
+  {
+    "id": "paper_aqa_2025_7366_2m",
+    "track": "alevel_fm",
+    "board": "AQA",
+    "title": "AQA AS Further Maths 7366/2M (June 2025)",
+    "paper": "7366/2M",
+    "year": 2025,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/2025_papers/AQA_AS_FM/7366_2M_June_2025_QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA 2025 Mark Scheme",
+        "pdf_rel": "A level fm/2025_papers/AQA_AS_FM/7366_2M_June_2025_MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_as_fm_7366_2m_2025_jun_1",
+      "mdb_aqa_as_fm_7366_2m_2025_jun_2",
+      "mdb_aqa_as_fm_7366_2m_2025_jun_3",
+      "mdb_aqa_as_fm_7366_2m_2025_jun_4",
+      "mdb_aqa_as_fm_7366_2m_2025_jun_5",
+      "mdb_aqa_as_fm_7366_2m_2025_jun_6",
+      "mdb_aqa_as_fm_7366_2m_2025_jun_7",
+      "mdb_aqa_as_fm_7366_2m_2025_jun_8",
+      "mdb_aqa_as_fm_7366_2m_2025_jun_9",
+      "mdb_aqa_as_fm_7366_2m_2025_jun_10"
+    ]
+  },
+  {
+    "id": "paper_aqa_2025_7366_2s",
+    "track": "alevel_fm",
+    "board": "AQA",
+    "title": "AQA AS Further Maths 7366/2S (June 2025)",
+    "paper": "7366/2S",
+    "year": 2025,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/2025_papers/AQA_AS_FM/7366_2S_June_2025_QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA 2025 Mark Scheme",
+        "pdf_rel": "A level fm/2025_papers/AQA_AS_FM/7366_2S_June_2025_MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_as_fm_7366_2s_2025_jun_1",
+      "mdb_aqa_as_fm_7366_2s_2025_jun_2",
+      "mdb_aqa_as_fm_7366_2s_2025_jun_3",
+      "mdb_aqa_as_fm_7366_2s_2025_jun_4",
+      "mdb_aqa_as_fm_7366_2s_2025_jun_5",
+      "mdb_aqa_as_fm_7366_2s_2025_jun_6",
+      "mdb_aqa_as_fm_7366_2s_2025_jun_7",
+      "mdb_aqa_as_fm_7366_2s_2025_jun_8"
+    ]
+  },
+  {
+    "id": "paper_aqa_2025_7357_1",
+    "track": "alevel_maths",
+    "board": "AQA",
+    "title": "AQA Maths 7357/1 (June 2025)",
+    "paper": "7357/1",
+    "year": 2025,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/2025_papers/AQA_Maths/7357_1_June_2025_QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA 2025 Mark Scheme",
+        "pdf_rel": "A level fm/2025_papers/AQA_Maths/7357_1_June_2025_MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_maths_7357_1_2025_1",
+      "mdb_aqa_maths_7357_1_2025_2",
+      "mdb_aqa_maths_7357_1_2025_3",
+      "mdb_aqa_maths_7357_1_2025_4",
+      "mdb_aqa_maths_7357_1_2025_5",
+      "mdb_aqa_maths_7357_1_2025_6",
+      "mdb_aqa_maths_7357_1_2025_7",
+      "mdb_aqa_maths_7357_1_2025_8",
+      "mdb_aqa_maths_7357_1_2025_9",
+      "mdb_aqa_maths_7357_1_2025_10",
+      "mdb_aqa_maths_7357_1_2025_11",
+      "mdb_aqa_maths_7357_1_2025_12",
+      "mdb_aqa_maths_7357_1_2025_13",
+      "mdb_aqa_maths_7357_1_2025_14",
+      "mdb_aqa_maths_7357_1_2025_15",
+      "mdb_aqa_maths_7357_1_2025_16",
+      "mdb_aqa_maths_7357_1_2025_17"
+    ]
+  },
+  {
+    "id": "paper_aqa_2025_7357_2",
+    "track": "alevel_maths",
+    "board": "AQA",
+    "title": "AQA Maths 7357/2 (June 2025)",
+    "paper": "7357/2",
+    "year": 2025,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/2025_papers/AQA_Maths/7357_2_June_2025_QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA 2025 Mark Scheme",
+        "pdf_rel": "A level fm/2025_papers/AQA_Maths/7357_2_June_2025_MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_maths_7357_2_2025_1",
+      "mdb_aqa_maths_7357_2_2025_2",
+      "mdb_aqa_maths_7357_2_2025_3",
+      "mdb_aqa_maths_7357_2_2025_4",
+      "mdb_aqa_maths_7357_2_2025_5",
+      "mdb_aqa_maths_7357_2_2025_6",
+      "mdb_aqa_maths_7357_2_2025_7",
+      "mdb_aqa_maths_7357_2_2025_8",
+      "mdb_aqa_maths_7357_2_2025_9",
+      "mdb_aqa_maths_7357_2_2025_10",
+      "mdb_aqa_maths_7357_2_2025_11",
+      "mdb_aqa_maths_7357_2_2025_12",
+      "mdb_aqa_maths_7357_2_2025_13",
+      "mdb_aqa_maths_7357_2_2025_14",
+      "mdb_aqa_maths_7357_2_2025_15",
+      "mdb_aqa_maths_7357_2_2025_16",
+      "mdb_aqa_maths_7357_2_2025_17",
+      "mdb_aqa_maths_7357_2_2025_18",
+      "mdb_aqa_maths_7357_2_2025_19"
+    ]
+  },
+  {
+    "id": "paper_aqa_2025_7357_3",
+    "track": "alevel_maths",
+    "board": "AQA",
+    "title": "AQA Maths 7357/3 (June 2025)",
+    "paper": "7357/3",
+    "year": 2025,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/2025_papers/AQA_Maths/7357_3_June_2025_QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA 2025 Mark Scheme",
+        "pdf_rel": "A level fm/2025_papers/AQA_Maths/7357_3_June_2025_MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_maths_7357_3_2025_1",
+      "mdb_aqa_maths_7357_3_2025_2",
+      "mdb_aqa_maths_7357_3_2025_3",
+      "mdb_aqa_maths_7357_3_2025_4",
+      "mdb_aqa_maths_7357_3_2025_5",
+      "mdb_aqa_maths_7357_3_2025_6",
+      "mdb_aqa_maths_7357_3_2025_7",
+      "mdb_aqa_maths_7357_3_2025_8",
+      "mdb_aqa_maths_7357_3_2025_9",
+      "mdb_aqa_maths_7357_3_2025_10",
+      "mdb_aqa_maths_7357_3_2025_11",
+      "mdb_aqa_maths_7357_3_2025_12",
+      "mdb_aqa_maths_7357_3_2025_13",
+      "mdb_aqa_maths_7357_3_2025_14",
+      "mdb_aqa_maths_7357_3_2025_15",
+      "mdb_aqa_maths_7357_3_2025_16",
+      "mdb_aqa_maths_7357_3_2025_17",
+      "mdb_aqa_maths_7357_3_2025_18",
+      "mdb_aqa_maths_7357_3_2025_19",
+      "mdb_aqa_maths_7357_3_2025_20"
+    ]
+  },
+  {
+    "id": "paper_aqa_2025_7356_1",
+    "track": "alevel_maths",
+    "board": "AQA",
+    "title": "AQA AS Maths 7356/1 (June 2025)",
+    "paper": "7356/1",
+    "year": 2025,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/2025_papers/AQA_AS_Maths/7356_1_June_2025_QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA 2025 Mark Scheme",
+        "pdf_rel": "A level fm/2025_papers/AQA_AS_Maths/7356_1_June_2025_MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_as_maths_7356_1_2025_jun_1",
+      "mdb_aqa_as_maths_7356_1_2025_jun_2",
+      "mdb_aqa_as_maths_7356_1_2025_jun_3",
+      "mdb_aqa_as_maths_7356_1_2025_jun_4",
+      "mdb_aqa_as_maths_7356_1_2025_jun_5",
+      "mdb_aqa_as_maths_7356_1_2025_jun_6",
+      "mdb_aqa_as_maths_7356_1_2025_jun_7",
+      "mdb_aqa_as_maths_7356_1_2025_jun_8",
+      "mdb_aqa_as_maths_7356_1_2025_jun_9",
+      "mdb_aqa_as_maths_7356_1_2025_jun_10",
+      "mdb_aqa_as_maths_7356_1_2025_jun_11",
+      "mdb_aqa_as_maths_7356_1_2025_jun_12",
+      "mdb_aqa_as_maths_7356_1_2025_jun_13",
+      "mdb_aqa_as_maths_7356_1_2025_jun_14",
+      "mdb_aqa_as_maths_7356_1_2025_jun_15",
+      "mdb_aqa_as_maths_7356_1_2025_jun_16",
+      "mdb_aqa_as_maths_7356_1_2025_jun_17",
+      "mdb_aqa_as_maths_7356_1_2025_jun_18",
+      "mdb_aqa_as_maths_7356_1_2025_jun_19",
+      "mdb_aqa_as_maths_7356_1_2025_jun_20",
+      "mdb_aqa_as_maths_7356_1_2025_jun_21"
+    ]
+  },
+  {
+    "id": "paper_aqa_2025_7356_2",
+    "track": "alevel_maths",
+    "board": "AQA",
+    "title": "AQA AS Maths 7356/2 (June 2025)",
+    "paper": "7356/2",
+    "year": 2025,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/2025_papers/AQA_AS_Maths/7356_2_June_2025_QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA 2025 Mark Scheme",
+        "pdf_rel": "A level fm/2025_papers/AQA_AS_Maths/7356_2_June_2025_MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_as_maths_7356_2_2025_jun_1",
+      "mdb_aqa_as_maths_7356_2_2025_jun_2",
+      "mdb_aqa_as_maths_7356_2_2025_jun_3",
+      "mdb_aqa_as_maths_7356_2_2025_jun_4",
+      "mdb_aqa_as_maths_7356_2_2025_jun_5",
+      "mdb_aqa_as_maths_7356_2_2025_jun_6",
+      "mdb_aqa_as_maths_7356_2_2025_jun_7",
+      "mdb_aqa_as_maths_7356_2_2025_jun_8",
+      "mdb_aqa_as_maths_7356_2_2025_jun_9",
+      "mdb_aqa_as_maths_7356_2_2025_jun_10",
+      "mdb_aqa_as_maths_7356_2_2025_jun_11",
+      "mdb_aqa_as_maths_7356_2_2025_jun_12",
+      "mdb_aqa_as_maths_7356_2_2025_jun_13",
+      "mdb_aqa_as_maths_7356_2_2025_jun_14",
+      "mdb_aqa_as_maths_7356_2_2025_jun_15",
+      "mdb_aqa_as_maths_7356_2_2025_jun_16",
+      "mdb_aqa_as_maths_7356_2_2025_jun_17",
+      "mdb_aqa_as_maths_7356_2_2025_jun_18",
+      "mdb_aqa_as_maths_7356_2_2025_jun_19",
+      "mdb_aqa_as_maths_7356_2_2025_jun_20",
+      "mdb_aqa_as_maths_7356_2_2025_jun_21"
+    ]
+  },
+  {
+    "id": "paper_mdb_2025_edexcel_8fm0_01",
+    "track": "alevel_fm",
+    "board": "Edexcel",
+    "title": "Edexcel AS Further Maths 8FM0/01 — Core Pure Mathematics (June 2025)",
+    "paper": "Edexcel 8FM0/01",
+    "year": 2025,
+    "pages": 22,
+    "scanned": false,
+    "pdf_rel": "",
+    "aux_pdfs": [
+      {
+        "label": "Edexcel Mark Scheme PDF",
+        "url": "https://qualifications.pearson.com/content/dam/pdf/A-Level/Mathematics/2017/Exam-materials/8fm0-01-rms-20250814.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_edexcel_as_fm_8fm0_01_2025_jun_1",
+      "mdb_edexcel_as_fm_8fm0_01_2025_jun_2",
+      "mdb_edexcel_as_fm_8fm0_01_2025_jun_3",
+      "mdb_edexcel_as_fm_8fm0_01_2025_jun_4",
+      "mdb_edexcel_as_fm_8fm0_01_2025_jun_5",
+      "mdb_edexcel_as_fm_8fm0_01_2025_jun_6",
+      "mdb_edexcel_as_fm_8fm0_01_2025_jun_7",
+      "mdb_edexcel_as_fm_8fm0_01_2025_jun_8",
+      "mdb_edexcel_as_fm_8fm0_01_2025_jun_9",
+      "mdb_edexcel_as_fm_8fm0_01_2025_jun_10",
+      "mdb_edexcel_as_fm_8fm0_01_2025_jun_11"
+    ]
+  },
+  {
+    "id": "paper_mdb_2025_edexcel_8fm0_21",
+    "track": "alevel_fm",
+    "board": "Edexcel",
+    "title": "Edexcel AS Further Maths 8FM0/21 — Further Pure Mathematics 1 (June 2025)",
+    "paper": "Edexcel 8FM0/21",
+    "year": 2025,
+    "pages": 12,
+    "scanned": false,
+    "pdf_rel": "",
+    "aux_pdfs": [
+      {
+        "label": "Edexcel Mark Scheme PDF",
+        "url": "https://qualifications.pearson.com/content/dam/pdf/A-Level/Mathematics/2017/Exam-materials/8fm0-21-rms-20250814.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_edexcel_as_fm_8fm0_21_2025_jun_1",
+      "mdb_edexcel_as_fm_8fm0_21_2025_jun_2",
+      "mdb_edexcel_as_fm_8fm0_21_2025_jun_3",
+      "mdb_edexcel_as_fm_8fm0_21_2025_jun_4",
+      "mdb_edexcel_as_fm_8fm0_21_2025_jun_5"
+    ]
+  },
+  {
+    "id": "paper_mdb_2025_edexcel_8fm0_22",
+    "track": "alevel_fm",
+    "board": "Edexcel",
+    "title": "Edexcel AS Further Maths 8FM0/22 — Further Pure Mathematics 2 (June 2025)",
+    "paper": "Edexcel 8FM0/22",
+    "year": 2025,
+    "pages": 12,
+    "scanned": false,
+    "pdf_rel": "",
+    "aux_pdfs": [
+      {
+        "label": "Edexcel Mark Scheme PDF",
+        "url": "https://qualifications.pearson.com/content/dam/pdf/A-Level/Mathematics/2017/Exam-materials/8fm0-22-rms-20250814.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_edexcel_as_fm_8fm0_22_2025_jun_1",
+      "mdb_edexcel_as_fm_8fm0_22_2025_jun_2",
+      "mdb_edexcel_as_fm_8fm0_22_2025_jun_3",
+      "mdb_edexcel_as_fm_8fm0_22_2025_jun_4",
+      "mdb_edexcel_as_fm_8fm0_22_2025_jun_5"
+    ]
+  },
+  {
+    "id": "paper_mdb_2025_edexcel_8fm0_23",
+    "track": "alevel_fm",
+    "board": "Edexcel",
+    "title": "Edexcel AS Further Maths 8FM0/23 — Further Statistics 1 (June 2025)",
+    "paper": "Edexcel 8FM0/23",
+    "year": 2025,
+    "pages": 12,
+    "scanned": false,
+    "pdf_rel": "",
+    "aux_pdfs": [
+      {
+        "label": "Edexcel Mark Scheme PDF",
+        "url": "https://qualifications.pearson.com/content/dam/pdf/A-Level/Mathematics/2017/Exam-materials/8fm0-23-rms-20250814.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_edexcel_as_fm_8fm0_23_2025_jun_1",
+      "mdb_edexcel_as_fm_8fm0_23_2025_jun_2",
+      "mdb_edexcel_as_fm_8fm0_23_2025_jun_3",
+      "mdb_edexcel_as_fm_8fm0_23_2025_jun_4"
+    ]
+  },
+  {
+    "id": "paper_mdb_2025_edexcel_8fm0_24",
+    "track": "alevel_fm",
+    "board": "Edexcel",
+    "title": "Edexcel AS Further Maths 8FM0/24 — Further Statistics 2 (June 2025)",
+    "paper": "Edexcel 8FM0/24",
+    "year": 2025,
+    "pages": 12,
+    "scanned": false,
+    "pdf_rel": "",
+    "aux_pdfs": [
+      {
+        "label": "Edexcel Mark Scheme PDF",
+        "url": "https://qualifications.pearson.com/content/dam/pdf/A-Level/Mathematics/2017/Exam-materials/8fm0-24-rms-20250814.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_edexcel_as_fm_8fm0_24_2025_jun_1",
+      "mdb_edexcel_as_fm_8fm0_24_2025_jun_2",
+      "mdb_edexcel_as_fm_8fm0_24_2025_jun_3",
+      "mdb_edexcel_as_fm_8fm0_24_2025_jun_4"
+    ]
+  },
+  {
+    "id": "paper_mdb_2025_edexcel_8fm0_25",
+    "track": "alevel_fm",
+    "board": "Edexcel",
+    "title": "Edexcel AS Further Maths 8FM0/25 — Further Mechanics 1 (June 2025)",
+    "paper": "Edexcel 8FM0/25",
+    "year": 2025,
+    "pages": 12,
+    "scanned": false,
+    "pdf_rel": "",
+    "aux_pdfs": [
+      {
+        "label": "Edexcel Mark Scheme PDF",
+        "url": "https://qualifications.pearson.com/content/dam/pdf/A-Level/Mathematics/2017/Exam-materials/8fm0-25-rms-20250814.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_edexcel_as_fm_8fm0_25_2025_jun_1",
+      "mdb_edexcel_as_fm_8fm0_25_2025_jun_2",
+      "mdb_edexcel_as_fm_8fm0_25_2025_jun_3",
+      "mdb_edexcel_as_fm_8fm0_25_2025_jun_4"
+    ]
+  },
+  {
+    "id": "paper_mdb_2025_edexcel_8fm0_26",
+    "track": "alevel_fm",
+    "board": "Edexcel",
+    "title": "Edexcel AS Further Maths 8FM0/26 — Further Mechanics 2 (June 2025)",
+    "paper": "Edexcel 8FM0/26",
+    "year": 2025,
+    "pages": 12,
+    "scanned": false,
+    "pdf_rel": "",
+    "aux_pdfs": [
+      {
+        "label": "Edexcel Mark Scheme PDF",
+        "url": "https://qualifications.pearson.com/content/dam/pdf/A-Level/Mathematics/2017/Exam-materials/8fm0-26-rms-20250814.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_edexcel_as_fm_8fm0_26_2025_jun_1",
+      "mdb_edexcel_as_fm_8fm0_26_2025_jun_2",
+      "mdb_edexcel_as_fm_8fm0_26_2025_jun_3",
+      "mdb_edexcel_as_fm_8fm0_26_2025_jun_4"
+    ]
+  },
+  {
+    "id": "paper_mdb_2025_edexcel_8fm0_27",
+    "track": "alevel_fm",
+    "board": "Edexcel",
+    "title": "Edexcel AS Further Maths 8FM0/27 — Decision Mathematics 1 (June 2025)",
+    "paper": "Edexcel 8FM0/27",
+    "year": 2025,
+    "pages": 12,
+    "scanned": false,
+    "pdf_rel": "",
+    "aux_pdfs": [
+      {
+        "label": "Edexcel Mark Scheme PDF",
+        "url": "https://qualifications.pearson.com/content/dam/pdf/A-Level/Mathematics/2017/Exam-materials/8fm0-27-rms-20250814.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_edexcel_as_fm_8fm0_27_2025_jun_1",
+      "mdb_edexcel_as_fm_8fm0_27_2025_jun_2",
+      "mdb_edexcel_as_fm_8fm0_27_2025_jun_3",
+      "mdb_edexcel_as_fm_8fm0_27_2025_jun_4"
+    ]
+  },
+  {
+    "id": "paper_mdb_2025_edexcel_8fm0_28",
+    "track": "alevel_fm",
+    "board": "Edexcel",
+    "title": "Edexcel AS Further Maths 8FM0/28 — Decision Mathematics 2 (June 2025)",
+    "paper": "Edexcel 8FM0/28",
+    "year": 2025,
+    "pages": 12,
+    "scanned": false,
+    "pdf_rel": "",
+    "aux_pdfs": [
+      {
+        "label": "Edexcel Mark Scheme PDF",
+        "url": "https://qualifications.pearson.com/content/dam/pdf/A-Level/Mathematics/2017/Exam-materials/8fm0-28-rms-20250814.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_edexcel_as_fm_8fm0_28_2025_jun_1",
+      "mdb_edexcel_as_fm_8fm0_28_2025_jun_2",
+      "mdb_edexcel_as_fm_8fm0_28_2025_jun_3",
+      "mdb_edexcel_as_fm_8fm0_28_2025_jun_4"
+    ]
+  },
+  {
+    "id": "paper_mdb_2025_edexcel_9fm0_01",
+    "track": "alevel_fm",
+    "board": "Edexcel",
+    "title": "Edexcel Further Maths 9FM0/01 — Core Pure Mathematics 1 (June 2025)",
+    "paper": "Edexcel 9FM0/01",
+    "year": 2025,
+    "pages": 20,
+    "scanned": false,
+    "pdf_rel": "",
+    "aux_pdfs": [],
+    "question_ids": [
+      "mdb_edexcel_fm_9fm0_01_2025_1",
+      "mdb_edexcel_fm_9fm0_01_2025_2",
+      "mdb_edexcel_fm_9fm0_01_2025_3",
+      "mdb_edexcel_fm_9fm0_01_2025_4",
+      "mdb_edexcel_fm_9fm0_01_2025_5",
+      "mdb_edexcel_fm_9fm0_01_2025_6",
+      "mdb_edexcel_fm_9fm0_01_2025_7",
+      "mdb_edexcel_fm_9fm0_01_2025_8",
+      "mdb_edexcel_fm_9fm0_01_2025_9",
+      "mdb_edexcel_fm_9fm0_01_2025_10"
+    ]
+  },
+  {
+    "id": "paper_mdb_2025_edexcel_9fm0_02",
+    "track": "alevel_fm",
+    "board": "Edexcel",
+    "title": "Edexcel Further Maths 9FM0/02 — Core Pure Mathematics 2 (June 2025)",
+    "paper": "Edexcel 9FM0/02",
+    "year": 2025,
+    "pages": 18,
+    "scanned": false,
+    "pdf_rel": "",
+    "aux_pdfs": [],
+    "question_ids": [
+      "mdb_edexcel_fm_9fm0_02_2025_1",
+      "mdb_edexcel_fm_9fm0_02_2025_2",
+      "mdb_edexcel_fm_9fm0_02_2025_3",
+      "mdb_edexcel_fm_9fm0_02_2025_4",
+      "mdb_edexcel_fm_9fm0_02_2025_5",
+      "mdb_edexcel_fm_9fm0_02_2025_6",
+      "mdb_edexcel_fm_9fm0_02_2025_7",
+      "mdb_edexcel_fm_9fm0_02_2025_8",
+      "mdb_edexcel_fm_9fm0_02_2025_9"
+    ]
+  },
+  {
+    "id": "paper_mdb_2025_edexcel_9fm0_3a",
+    "track": "alevel_fm",
+    "board": "Edexcel",
+    "title": "Edexcel Further Maths 9FM0/3A — Further Pure Mathematics 1 (June 2025)",
+    "paper": "Edexcel 9FM0/3A",
+    "year": 2025,
+    "pages": 18,
+    "scanned": false,
+    "pdf_rel": "",
+    "aux_pdfs": [],
+    "question_ids": [
+      "mdb_edexcel_fm_9fm0_3a_2025_1",
+      "mdb_edexcel_fm_9fm0_3a_2025_2",
+      "mdb_edexcel_fm_9fm0_3a_2025_3",
+      "mdb_edexcel_fm_9fm0_3a_2025_4",
+      "mdb_edexcel_fm_9fm0_3a_2025_5",
+      "mdb_edexcel_fm_9fm0_3a_2025_6",
+      "mdb_edexcel_fm_9fm0_3a_2025_7",
+      "mdb_edexcel_fm_9fm0_3a_2025_8",
+      "mdb_edexcel_fm_9fm0_3a_2025_9"
+    ]
+  },
+  {
+    "id": "paper_mdb_2025_edexcel_9fm0_3b",
+    "track": "alevel_fm",
+    "board": "Edexcel",
+    "title": "Edexcel Further Maths 9FM0/3B — Further Statistics 1 (June 2025)",
+    "paper": "Edexcel 9FM0/3B",
+    "year": 2025,
+    "pages": 14,
+    "scanned": false,
+    "pdf_rel": "",
+    "aux_pdfs": [],
+    "question_ids": [
+      "mdb_edexcel_fm_9fm0_3b_2025_1",
+      "mdb_edexcel_fm_9fm0_3b_2025_2",
+      "mdb_edexcel_fm_9fm0_3b_2025_3",
+      "mdb_edexcel_fm_9fm0_3b_2025_4",
+      "mdb_edexcel_fm_9fm0_3b_2025_5",
+      "mdb_edexcel_fm_9fm0_3b_2025_6",
+      "mdb_edexcel_fm_9fm0_3b_2025_7"
+    ]
+  },
+  {
+    "id": "paper_mdb_2025_edexcel_9fm0_3c",
+    "track": "alevel_fm",
+    "board": "Edexcel",
+    "title": "Edexcel Further Maths 9FM0/3C — Further Mechanics 1 (June 2025)",
+    "paper": "Edexcel 9FM0/3C",
+    "year": 2025,
+    "pages": 16,
+    "scanned": false,
+    "pdf_rel": "",
+    "aux_pdfs": [],
+    "question_ids": [
+      "mdb_edexcel_fm_9fm0_3c_2025_1",
+      "mdb_edexcel_fm_9fm0_3c_2025_2",
+      "mdb_edexcel_fm_9fm0_3c_2025_3",
+      "mdb_edexcel_fm_9fm0_3c_2025_4",
+      "mdb_edexcel_fm_9fm0_3c_2025_5",
+      "mdb_edexcel_fm_9fm0_3c_2025_6",
+      "mdb_edexcel_fm_9fm0_3c_2025_7",
+      "mdb_edexcel_fm_9fm0_3c_2025_8"
+    ]
+  },
+  {
+    "id": "paper_mdb_2025_edexcel_9fm0_3d",
+    "track": "alevel_fm",
+    "board": "Edexcel",
+    "title": "Edexcel Further Maths 9FM0/3D — Decision Mathematics 1 (June 2025)",
+    "paper": "Edexcel 9FM0/3D",
+    "year": 2025,
+    "pages": 14,
+    "scanned": false,
+    "pdf_rel": "",
+    "aux_pdfs": [],
+    "question_ids": [
+      "mdb_edexcel_fm_9fm0_3d_2025_1",
+      "mdb_edexcel_fm_9fm0_3d_2025_2",
+      "mdb_edexcel_fm_9fm0_3d_2025_3",
+      "mdb_edexcel_fm_9fm0_3d_2025_4",
+      "mdb_edexcel_fm_9fm0_3d_2025_5",
+      "mdb_edexcel_fm_9fm0_3d_2025_6",
+      "mdb_edexcel_fm_9fm0_3d_2025_7"
+    ]
+  },
+  {
+    "id": "paper_mdb_2025_edexcel_9fm0_4a",
+    "track": "alevel_fm",
+    "board": "Edexcel",
+    "title": "Edexcel Further Maths 9FM0/4A — Further Pure Mathematics 2 (June 2025)",
+    "paper": "Edexcel 9FM0/4A",
+    "year": 2025,
+    "pages": 18,
+    "scanned": false,
+    "pdf_rel": "",
+    "aux_pdfs": [],
+    "question_ids": [
+      "mdb_edexcel_fm_9fm0_4a_2025_1",
+      "mdb_edexcel_fm_9fm0_4a_2025_2",
+      "mdb_edexcel_fm_9fm0_4a_2025_3",
+      "mdb_edexcel_fm_9fm0_4a_2025_4",
+      "mdb_edexcel_fm_9fm0_4a_2025_5",
+      "mdb_edexcel_fm_9fm0_4a_2025_6",
+      "mdb_edexcel_fm_9fm0_4a_2025_7",
+      "mdb_edexcel_fm_9fm0_4a_2025_8",
+      "mdb_edexcel_fm_9fm0_4a_2025_9"
+    ]
+  },
+  {
+    "id": "paper_mdb_2025_edexcel_9fm0_4b",
+    "track": "alevel_fm",
+    "board": "Edexcel",
+    "title": "Edexcel Further Maths 9FM0/4B — Further Statistics 2 (June 2025)",
+    "paper": "Edexcel 9FM0/4B",
+    "year": 2025,
+    "pages": 14,
+    "scanned": false,
+    "pdf_rel": "",
+    "aux_pdfs": [],
+    "question_ids": [
+      "mdb_edexcel_fm_9fm0_4b_2025_1",
+      "mdb_edexcel_fm_9fm0_4b_2025_2",
+      "mdb_edexcel_fm_9fm0_4b_2025_3",
+      "mdb_edexcel_fm_9fm0_4b_2025_4",
+      "mdb_edexcel_fm_9fm0_4b_2025_5",
+      "mdb_edexcel_fm_9fm0_4b_2025_6",
+      "mdb_edexcel_fm_9fm0_4b_2025_7"
+    ]
+  },
+  {
+    "id": "paper_mdb_2025_edexcel_9fm0_4c",
+    "track": "alevel_fm",
+    "board": "Edexcel",
+    "title": "Edexcel Further Maths 9FM0/4C — Further Mechanics 2 (June 2025)",
+    "paper": "Edexcel 9FM0/4C",
+    "year": 2025,
+    "pages": 16,
+    "scanned": false,
+    "pdf_rel": "",
+    "aux_pdfs": [],
+    "question_ids": [
+      "mdb_edexcel_fm_9fm0_4c_2025_1",
+      "mdb_edexcel_fm_9fm0_4c_2025_2",
+      "mdb_edexcel_fm_9fm0_4c_2025_3",
+      "mdb_edexcel_fm_9fm0_4c_2025_4",
+      "mdb_edexcel_fm_9fm0_4c_2025_5",
+      "mdb_edexcel_fm_9fm0_4c_2025_6",
+      "mdb_edexcel_fm_9fm0_4c_2025_7",
+      "mdb_edexcel_fm_9fm0_4c_2025_8"
+    ]
+  },
+  {
+    "id": "paper_mdb_2025_edexcel_9fm0_4d",
+    "track": "alevel_fm",
+    "board": "Edexcel",
+    "title": "Edexcel Further Maths 9FM0/4D — Decision Mathematics 2 (June 2025)",
+    "paper": "Edexcel 9FM0/4D",
+    "year": 2025,
+    "pages": 14,
+    "scanned": false,
+    "pdf_rel": "",
+    "aux_pdfs": [],
+    "question_ids": [
+      "mdb_edexcel_fm_9fm0_4d_2025_1",
+      "mdb_edexcel_fm_9fm0_4d_2025_2",
+      "mdb_edexcel_fm_9fm0_4d_2025_3",
+      "mdb_edexcel_fm_9fm0_4d_2025_4",
+      "mdb_edexcel_fm_9fm0_4d_2025_5",
+      "mdb_edexcel_fm_9fm0_4d_2025_6",
+      "mdb_edexcel_fm_9fm0_4d_2025_7"
+    ]
+  },
+  {
+    "id": "paper_mdb_2025_ocr_y531_01",
+    "track": "alevel_fm",
+    "board": "OCR",
+    "title": "OCR AS Further Maths Y531/01 — Pure Core (June 2025)",
+    "paper": "OCR Y531/01",
+    "year": 2025,
+    "pages": 18,
+    "scanned": false,
+    "pdf_rel": "",
+    "aux_pdfs": [
+      {
+        "label": "OCR Mark Scheme PDF",
+        "url": "https://www.ocr.org.uk/Images/752737-mark-scheme-pure-core.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_ocr_as_fm_y531_01_2025_jun_1",
+      "mdb_ocr_as_fm_y531_01_2025_jun_2",
+      "mdb_ocr_as_fm_y531_01_2025_jun_3",
+      "mdb_ocr_as_fm_y531_01_2025_jun_4",
+      "mdb_ocr_as_fm_y531_01_2025_jun_5",
+      "mdb_ocr_as_fm_y531_01_2025_jun_6",
+      "mdb_ocr_as_fm_y531_01_2025_jun_7",
+      "mdb_ocr_as_fm_y531_01_2025_jun_8",
+      "mdb_ocr_as_fm_y531_01_2025_jun_9"
+    ]
+  },
+  {
+    "id": "paper_mdb_2025_ocr_y532_01",
+    "track": "alevel_fm",
+    "board": "OCR",
+    "title": "OCR AS Further Maths Y532/01 — Statistics (June 2025)",
+    "paper": "OCR Y532/01",
+    "year": 2025,
+    "pages": 12,
+    "scanned": false,
+    "pdf_rel": "",
+    "aux_pdfs": [
+      {
+        "label": "OCR Mark Scheme PDF",
+        "url": "https://www.ocr.org.uk/Images/752738-mark-scheme-statistics.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_ocr_as_fm_y532_01_2025_jun_1",
+      "mdb_ocr_as_fm_y532_01_2025_jun_2",
+      "mdb_ocr_as_fm_y532_01_2025_jun_3",
+      "mdb_ocr_as_fm_y532_01_2025_jun_4",
+      "mdb_ocr_as_fm_y532_01_2025_jun_5",
+      "mdb_ocr_as_fm_y532_01_2025_jun_6"
+    ]
+  },
+  {
+    "id": "paper_mdb_2025_ocr_y533_01",
+    "track": "alevel_fm",
+    "board": "OCR",
+    "title": "OCR AS Further Maths Y533/01 — Mechanics (June 2025)",
+    "paper": "OCR Y533/01",
+    "year": 2025,
+    "pages": 14,
+    "scanned": false,
+    "pdf_rel": "",
+    "aux_pdfs": [
+      {
+        "label": "OCR Mark Scheme PDF",
+        "url": "https://www.ocr.org.uk/Images/752739-mark-scheme-mechanics.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_ocr_as_fm_y533_01_2025_jun_1",
+      "mdb_ocr_as_fm_y533_01_2025_jun_2",
+      "mdb_ocr_as_fm_y533_01_2025_jun_3",
+      "mdb_ocr_as_fm_y533_01_2025_jun_4",
+      "mdb_ocr_as_fm_y533_01_2025_jun_5",
+      "mdb_ocr_as_fm_y533_01_2025_jun_6",
+      "mdb_ocr_as_fm_y533_01_2025_jun_7"
+    ]
+  },
+  {
+    "id": "paper_mdb_2025_ocr_y534_01",
+    "track": "alevel_fm",
+    "board": "OCR",
+    "title": "OCR AS Further Maths Y534/01 — Discrete Mathematics (June 2025)",
+    "paper": "OCR Y534/01",
+    "year": 2025,
+    "pages": 14,
+    "scanned": false,
+    "pdf_rel": "",
+    "aux_pdfs": [
+      {
+        "label": "OCR Mark Scheme PDF",
+        "url": "https://www.ocr.org.uk/Images/752740-mark-scheme-discrete-mathematics.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_ocr_as_fm_y534_01_2025_jun_1",
+      "mdb_ocr_as_fm_y534_01_2025_jun_2",
+      "mdb_ocr_as_fm_y534_01_2025_jun_3",
+      "mdb_ocr_as_fm_y534_01_2025_jun_4",
+      "mdb_ocr_as_fm_y534_01_2025_jun_5",
+      "mdb_ocr_as_fm_y534_01_2025_jun_6",
+      "mdb_ocr_as_fm_y534_01_2025_jun_7"
+    ]
+  },
+  {
+    "id": "paper_mdb_2025_ocr_y535_01",
+    "track": "alevel_fm",
+    "board": "OCR",
+    "title": "OCR AS Further Maths Y535/01 — Additional Pure Mathematics (June 2025)",
+    "paper": "OCR Y535/01",
+    "year": 2025,
+    "pages": 14,
+    "scanned": false,
+    "pdf_rel": "",
+    "aux_pdfs": [
+      {
+        "label": "OCR Mark Scheme PDF",
+        "url": "https://www.ocr.org.uk/Images/752741-mark-scheme-additional-pure-mathematics.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_ocr_as_fm_y535_01_2025_jun_1",
+      "mdb_ocr_as_fm_y535_01_2025_jun_2",
+      "mdb_ocr_as_fm_y535_01_2025_jun_3",
+      "mdb_ocr_as_fm_y535_01_2025_jun_4",
+      "mdb_ocr_as_fm_y535_01_2025_jun_5",
+      "mdb_ocr_as_fm_y535_01_2025_jun_6",
+      "mdb_ocr_as_fm_y535_01_2025_jun_7"
+    ]
+  },
+  {
+    "id": "paper_mdb_2025_ocr_y540_01",
+    "track": "alevel_fm",
+    "board": "OCR",
+    "title": "OCR Further Maths Y540/01 — Pure Core 1 (June 2025)",
+    "paper": "OCR Y540/01",
+    "year": 2025,
+    "pages": 20,
+    "scanned": false,
+    "pdf_rel": "",
+    "aux_pdfs": [],
+    "question_ids": [
+      "mdb_ocr_fm_y540_01_2025_1",
+      "mdb_ocr_fm_y540_01_2025_2",
+      "mdb_ocr_fm_y540_01_2025_3",
+      "mdb_ocr_fm_y540_01_2025_4",
+      "mdb_ocr_fm_y540_01_2025_5",
+      "mdb_ocr_fm_y540_01_2025_6",
+      "mdb_ocr_fm_y540_01_2025_7",
+      "mdb_ocr_fm_y540_01_2025_8",
+      "mdb_ocr_fm_y540_01_2025_9",
+      "mdb_ocr_fm_y540_01_2025_10"
+    ]
+  },
+  {
+    "id": "paper_mdb_2025_ocr_y541_01",
+    "track": "alevel_fm",
+    "board": "OCR",
+    "title": "OCR Further Maths Y541/01 — Pure Core 2 (June 2025)",
+    "paper": "OCR Y541/01",
+    "year": 2025,
+    "pages": 20,
+    "scanned": false,
+    "pdf_rel": "",
+    "aux_pdfs": [],
+    "question_ids": [
+      "mdb_ocr_fm_y541_01_2025_1",
+      "mdb_ocr_fm_y541_01_2025_2",
+      "mdb_ocr_fm_y541_01_2025_3",
+      "mdb_ocr_fm_y541_01_2025_4",
+      "mdb_ocr_fm_y541_01_2025_5",
+      "mdb_ocr_fm_y541_01_2025_6",
+      "mdb_ocr_fm_y541_01_2025_7",
+      "mdb_ocr_fm_y541_01_2025_8",
+      "mdb_ocr_fm_y541_01_2025_9",
+      "mdb_ocr_fm_y541_01_2025_10"
+    ]
+  },
+  {
+    "id": "paper_mdb_2025_ocr_y542_01",
+    "track": "alevel_fm",
+    "board": "OCR",
+    "title": "OCR Further Maths Y542/01 — Statistics (June 2025)",
+    "paper": "OCR Y542/01",
+    "year": 2025,
+    "pages": 18,
+    "scanned": false,
+    "pdf_rel": "",
+    "aux_pdfs": [],
+    "question_ids": [
+      "mdb_ocr_fm_y542_01_2025_1",
+      "mdb_ocr_fm_y542_01_2025_2",
+      "mdb_ocr_fm_y542_01_2025_3",
+      "mdb_ocr_fm_y542_01_2025_4",
+      "mdb_ocr_fm_y542_01_2025_5",
+      "mdb_ocr_fm_y542_01_2025_6",
+      "mdb_ocr_fm_y542_01_2025_7",
+      "mdb_ocr_fm_y542_01_2025_8",
+      "mdb_ocr_fm_y542_01_2025_9"
+    ]
+  },
+  {
+    "id": "paper_mdb_2025_ocr_y543_01",
+    "track": "alevel_fm",
+    "board": "OCR",
+    "title": "OCR Further Maths Y543/01 — Mechanics (June 2025)",
+    "paper": "OCR Y543/01",
+    "year": 2025,
+    "pages": 18,
+    "scanned": false,
+    "pdf_rel": "",
+    "aux_pdfs": [],
+    "question_ids": [
+      "mdb_ocr_fm_y543_01_2025_1",
+      "mdb_ocr_fm_y543_01_2025_2",
+      "mdb_ocr_fm_y543_01_2025_3",
+      "mdb_ocr_fm_y543_01_2025_4",
+      "mdb_ocr_fm_y543_01_2025_5",
+      "mdb_ocr_fm_y543_01_2025_6",
+      "mdb_ocr_fm_y543_01_2025_7",
+      "mdb_ocr_fm_y543_01_2025_8",
+      "mdb_ocr_fm_y543_01_2025_9"
+    ]
+  },
+  {
+    "id": "paper_mdb_2025_ocr_y544_01",
+    "track": "alevel_fm",
+    "board": "OCR",
+    "title": "OCR Further Maths Y544/01 — Discrete Mathematics (June 2025)",
+    "paper": "OCR Y544/01",
+    "year": 2025,
+    "pages": 14,
+    "scanned": false,
+    "pdf_rel": "",
+    "aux_pdfs": [],
+    "question_ids": [
+      "mdb_ocr_fm_y544_01_2025_1",
+      "mdb_ocr_fm_y544_01_2025_2",
+      "mdb_ocr_fm_y544_01_2025_3",
+      "mdb_ocr_fm_y544_01_2025_4",
+      "mdb_ocr_fm_y544_01_2025_5",
+      "mdb_ocr_fm_y544_01_2025_6",
+      "mdb_ocr_fm_y544_01_2025_7"
+    ]
+  },
+  {
+    "id": "paper_mdb_2025_ocr_y545_01",
+    "track": "alevel_fm",
+    "board": "OCR",
+    "title": "OCR Further Maths Y545/01 — Additional Pure Mathematics (June 2025)",
+    "paper": "OCR Y545/01",
+    "year": 2025,
+    "pages": 16,
+    "scanned": false,
+    "pdf_rel": "",
+    "aux_pdfs": [],
+    "question_ids": [
+      "mdb_ocr_fm_y545_01_2025_1",
+      "mdb_ocr_fm_y545_01_2025_2",
+      "mdb_ocr_fm_y545_01_2025_3",
+      "mdb_ocr_fm_y545_01_2025_4",
+      "mdb_ocr_fm_y545_01_2025_5",
+      "mdb_ocr_fm_y545_01_2025_6",
+      "mdb_ocr_fm_y545_01_2025_7",
+      "mdb_ocr_fm_y545_01_2025_8"
+    ]
+  },
+  {
+    "id": "paper_mdb_2025_edexcel_8ma0_01",
+    "track": "alevel_maths",
+    "board": "Edexcel",
+    "title": "Edexcel AS Maths 8MA0/01 — Pure Mathematics (June 2025)",
+    "paper": "Edexcel 8MA0/01",
+    "year": 2025,
+    "pages": 30,
+    "scanned": false,
+    "pdf_rel": "",
+    "aux_pdfs": [
+      {
+        "label": "Edexcel Mark Scheme PDF",
+        "url": "https://qualifications.pearson.com/content/dam/pdf/A-Level/Mathematics/2017/Exam-materials/8ma0-01-rms-20250814.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_edexcel_as_maths_8ma0_01_2025_jun_1",
+      "mdb_edexcel_as_maths_8ma0_01_2025_jun_2",
+      "mdb_edexcel_as_maths_8ma0_01_2025_jun_3",
+      "mdb_edexcel_as_maths_8ma0_01_2025_jun_4",
+      "mdb_edexcel_as_maths_8ma0_01_2025_jun_5",
+      "mdb_edexcel_as_maths_8ma0_01_2025_jun_6",
+      "mdb_edexcel_as_maths_8ma0_01_2025_jun_7",
+      "mdb_edexcel_as_maths_8ma0_01_2025_jun_8",
+      "mdb_edexcel_as_maths_8ma0_01_2025_jun_9",
+      "mdb_edexcel_as_maths_8ma0_01_2025_jun_10",
+      "mdb_edexcel_as_maths_8ma0_01_2025_jun_11",
+      "mdb_edexcel_as_maths_8ma0_01_2025_jun_12",
+      "mdb_edexcel_as_maths_8ma0_01_2025_jun_13",
+      "mdb_edexcel_as_maths_8ma0_01_2025_jun_14",
+      "mdb_edexcel_as_maths_8ma0_01_2025_jun_15"
+    ]
+  },
+  {
+    "id": "paper_mdb_2025_edexcel_8ma0_21",
+    "track": "alevel_maths",
+    "board": "Edexcel",
+    "title": "Edexcel AS Maths 8MA0/21 — Statistics (June 2025)",
+    "paper": "Edexcel 8MA0/21",
+    "year": 2025,
+    "pages": 12,
+    "scanned": false,
+    "pdf_rel": "",
+    "aux_pdfs": [
+      {
+        "label": "Edexcel Mark Scheme PDF",
+        "url": "https://qualifications.pearson.com/content/dam/pdf/A-Level/Mathematics/2017/Exam-materials/8ma0-21-rms-20250814.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_edexcel_as_maths_8ma0_21_2025_jun_1",
+      "mdb_edexcel_as_maths_8ma0_21_2025_jun_2",
+      "mdb_edexcel_as_maths_8ma0_21_2025_jun_3",
+      "mdb_edexcel_as_maths_8ma0_21_2025_jun_4",
+      "mdb_edexcel_as_maths_8ma0_21_2025_jun_5"
+    ]
+  },
+  {
+    "id": "paper_mdb_2025_edexcel_8ma0_22",
+    "track": "alevel_maths",
+    "board": "Edexcel",
+    "title": "Edexcel AS Maths 8MA0/22 — Mechanics (June 2025)",
+    "paper": "Edexcel 8MA0/22",
+    "year": 2025,
+    "pages": 12,
+    "scanned": false,
+    "pdf_rel": "",
+    "aux_pdfs": [
+      {
+        "label": "Edexcel Mark Scheme PDF",
+        "url": "https://qualifications.pearson.com/content/dam/pdf/A-Level/Mathematics/2017/Exam-materials/8ma0-22-rms-20250814.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_edexcel_as_maths_8ma0_22_2025_jun_1",
+      "mdb_edexcel_as_maths_8ma0_22_2025_jun_2",
+      "mdb_edexcel_as_maths_8ma0_22_2025_jun_3",
+      "mdb_edexcel_as_maths_8ma0_22_2025_jun_4"
+    ]
+  },
+  {
+    "id": "paper_mdb_2025_edexcel_9ma0_01",
+    "track": "alevel_maths",
+    "board": "Edexcel",
+    "title": "Edexcel Maths 9MA0/01 — Pure Mathematics 1 (June 2025)",
+    "paper": "Edexcel 9MA0/01",
+    "year": 2025,
+    "pages": 32,
+    "scanned": false,
+    "pdf_rel": "",
+    "aux_pdfs": [],
+    "question_ids": [
+      "mdb_edexcel_maths_9ma0_01_2025_1",
+      "mdb_edexcel_maths_9ma0_01_2025_2",
+      "mdb_edexcel_maths_9ma0_01_2025_3",
+      "mdb_edexcel_maths_9ma0_01_2025_4",
+      "mdb_edexcel_maths_9ma0_01_2025_5",
+      "mdb_edexcel_maths_9ma0_01_2025_6",
+      "mdb_edexcel_maths_9ma0_01_2025_7",
+      "mdb_edexcel_maths_9ma0_01_2025_8",
+      "mdb_edexcel_maths_9ma0_01_2025_9",
+      "mdb_edexcel_maths_9ma0_01_2025_10",
+      "mdb_edexcel_maths_9ma0_01_2025_11",
+      "mdb_edexcel_maths_9ma0_01_2025_12",
+      "mdb_edexcel_maths_9ma0_01_2025_13",
+      "mdb_edexcel_maths_9ma0_01_2025_14",
+      "mdb_edexcel_maths_9ma0_01_2025_15",
+      "mdb_edexcel_maths_9ma0_01_2025_16"
+    ]
+  },
+  {
+    "id": "paper_mdb_2025_edexcel_9ma0_02",
+    "track": "alevel_maths",
+    "board": "Edexcel",
+    "title": "Edexcel Maths 9MA0/02 — Pure Mathematics 2 (June 2025)",
+    "paper": "Edexcel 9MA0/02",
+    "year": 2025,
+    "pages": 30,
+    "scanned": false,
+    "pdf_rel": "",
+    "aux_pdfs": [],
+    "question_ids": [
+      "mdb_edexcel_maths_9ma0_02_2025_1",
+      "mdb_edexcel_maths_9ma0_02_2025_2",
+      "mdb_edexcel_maths_9ma0_02_2025_3",
+      "mdb_edexcel_maths_9ma0_02_2025_4",
+      "mdb_edexcel_maths_9ma0_02_2025_5",
+      "mdb_edexcel_maths_9ma0_02_2025_6",
+      "mdb_edexcel_maths_9ma0_02_2025_7",
+      "mdb_edexcel_maths_9ma0_02_2025_8",
+      "mdb_edexcel_maths_9ma0_02_2025_9",
+      "mdb_edexcel_maths_9ma0_02_2025_10",
+      "mdb_edexcel_maths_9ma0_02_2025_11",
+      "mdb_edexcel_maths_9ma0_02_2025_12",
+      "mdb_edexcel_maths_9ma0_02_2025_13",
+      "mdb_edexcel_maths_9ma0_02_2025_14",
+      "mdb_edexcel_maths_9ma0_02_2025_15"
+    ]
+  },
+  {
+    "id": "paper_mdb_2025_edexcel_9ma0_31",
+    "track": "alevel_maths",
+    "board": "Edexcel",
+    "title": "Edexcel Maths 9MA0/31 — Statistics (June 2025)",
+    "paper": "Edexcel 9MA0/31",
+    "year": 2025,
+    "pages": 12,
+    "scanned": false,
+    "pdf_rel": "",
+    "aux_pdfs": [],
+    "question_ids": [
+      "mdb_edexcel_maths_9ma0_31_2025_1",
+      "mdb_edexcel_maths_9ma0_31_2025_2",
+      "mdb_edexcel_maths_9ma0_31_2025_3",
+      "mdb_edexcel_maths_9ma0_31_2025_4",
+      "mdb_edexcel_maths_9ma0_31_2025_5",
+      "mdb_edexcel_maths_9ma0_31_2025_6"
+    ]
+  },
+  {
+    "id": "paper_mdb_2025_edexcel_9ma0_32",
+    "track": "alevel_maths",
+    "board": "Edexcel",
+    "title": "Edexcel Maths 9MA0/32 — Mechanics (June 2025)",
+    "paper": "Edexcel 9MA0/32",
+    "year": 2025,
+    "pages": 12,
+    "scanned": false,
+    "pdf_rel": "",
+    "aux_pdfs": [],
+    "question_ids": [
+      "mdb_edexcel_maths_9ma0_32_2025_1",
+      "mdb_edexcel_maths_9ma0_32_2025_2",
+      "mdb_edexcel_maths_9ma0_32_2025_3",
+      "mdb_edexcel_maths_9ma0_32_2025_4",
+      "mdb_edexcel_maths_9ma0_32_2025_5",
+      "mdb_edexcel_maths_9ma0_32_2025_6"
+    ]
+  },
+  {
+    "id": "paper_mdb_2025_ocr_h230_01",
+    "track": "alevel_maths",
+    "board": "OCR",
+    "title": "OCR AS Maths H230/01 — Pure Mathematics and Statistics (June 2025)",
+    "paper": "OCR H230/01",
+    "year": 2025,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "",
+    "aux_pdfs": [
+      {
+        "label": "OCR Mark Scheme PDF",
+        "url": "https://www.ocr.org.uk/Images/752747-mark-scheme-pure-mathematics-and-statistics.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_ocr_as_maths_h230_01_2025_jun_1",
+      "mdb_ocr_as_maths_h230_01_2025_jun_2",
+      "mdb_ocr_as_maths_h230_01_2025_jun_3",
+      "mdb_ocr_as_maths_h230_01_2025_jun_4",
+      "mdb_ocr_as_maths_h230_01_2025_jun_5",
+      "mdb_ocr_as_maths_h230_01_2025_jun_6",
+      "mdb_ocr_as_maths_h230_01_2025_jun_7",
+      "mdb_ocr_as_maths_h230_01_2025_jun_8",
+      "mdb_ocr_as_maths_h230_01_2025_jun_9",
+      "mdb_ocr_as_maths_h230_01_2025_jun_10",
+      "mdb_ocr_as_maths_h230_01_2025_jun_11",
+      "mdb_ocr_as_maths_h230_01_2025_jun_12"
+    ]
+  },
+  {
+    "id": "paper_mdb_2025_ocr_h230_02",
+    "track": "alevel_maths",
+    "board": "OCR",
+    "title": "OCR AS Maths H230/02 — Pure Mathematics and Mechanics (June 2025)",
+    "paper": "OCR H230/02",
+    "year": 2025,
+    "pages": 22,
+    "scanned": false,
+    "pdf_rel": "",
+    "aux_pdfs": [
+      {
+        "label": "OCR Mark Scheme PDF",
+        "url": "https://www.ocr.org.uk/Images/752748-mark-scheme-pure-mathematics-and-mechanics.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_ocr_as_maths_h230_02_2025_jun_1",
+      "mdb_ocr_as_maths_h230_02_2025_jun_2",
+      "mdb_ocr_as_maths_h230_02_2025_jun_3",
+      "mdb_ocr_as_maths_h230_02_2025_jun_4",
+      "mdb_ocr_as_maths_h230_02_2025_jun_5",
+      "mdb_ocr_as_maths_h230_02_2025_jun_6",
+      "mdb_ocr_as_maths_h230_02_2025_jun_7",
+      "mdb_ocr_as_maths_h230_02_2025_jun_8",
+      "mdb_ocr_as_maths_h230_02_2025_jun_9",
+      "mdb_ocr_as_maths_h230_02_2025_jun_10",
+      "mdb_ocr_as_maths_h230_02_2025_jun_11"
+    ]
+  },
+  {
+    "id": "paper_mdb_2025_ocr_h240_01",
+    "track": "alevel_maths",
+    "board": "OCR",
+    "title": "OCR Maths H240/01 — Pure Mathematics (June 2025)",
+    "paper": "OCR H240/01",
+    "year": 2025,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "",
+    "aux_pdfs": [],
+    "question_ids": [
+      "mdb_ocr_maths_h240_01_2025_1",
+      "mdb_ocr_maths_h240_01_2025_2",
+      "mdb_ocr_maths_h240_01_2025_3",
+      "mdb_ocr_maths_h240_01_2025_4",
+      "mdb_ocr_maths_h240_01_2025_5",
+      "mdb_ocr_maths_h240_01_2025_6",
+      "mdb_ocr_maths_h240_01_2025_7",
+      "mdb_ocr_maths_h240_01_2025_8",
+      "mdb_ocr_maths_h240_01_2025_9",
+      "mdb_ocr_maths_h240_01_2025_10",
+      "mdb_ocr_maths_h240_01_2025_11",
+      "mdb_ocr_maths_h240_01_2025_12"
+    ]
+  },
+  {
+    "id": "paper_mdb_2025_ocr_h240_02",
+    "track": "alevel_maths",
+    "board": "OCR",
+    "title": "OCR Maths H240/02 — Pure Mathematics & Statistics (June 2025)",
+    "paper": "OCR H240/02",
+    "year": 2025,
+    "pages": 30,
+    "scanned": false,
+    "pdf_rel": "",
+    "aux_pdfs": [],
+    "question_ids": [
+      "mdb_ocr_maths_h240_02_2025_1",
+      "mdb_ocr_maths_h240_02_2025_2",
+      "mdb_ocr_maths_h240_02_2025_3",
+      "mdb_ocr_maths_h240_02_2025_4",
+      "mdb_ocr_maths_h240_02_2025_5",
+      "mdb_ocr_maths_h240_02_2025_6",
+      "mdb_ocr_maths_h240_02_2025_7",
+      "mdb_ocr_maths_h240_02_2025_8",
+      "mdb_ocr_maths_h240_02_2025_9",
+      "mdb_ocr_maths_h240_02_2025_10",
+      "mdb_ocr_maths_h240_02_2025_11",
+      "mdb_ocr_maths_h240_02_2025_12",
+      "mdb_ocr_maths_h240_02_2025_13",
+      "mdb_ocr_maths_h240_02_2025_14",
+      "mdb_ocr_maths_h240_02_2025_15"
+    ]
+  },
+  {
+    "id": "paper_mdb_2025_ocr_h240_03",
+    "track": "alevel_maths",
+    "board": "OCR",
+    "title": "OCR Maths H240/03 — Pure Mathematics & Mechanics (June 2025)",
+    "paper": "OCR H240/03",
+    "year": 2025,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "",
+    "aux_pdfs": [],
+    "question_ids": [
+      "mdb_ocr_maths_h240_03_2025_1",
+      "mdb_ocr_maths_h240_03_2025_2",
+      "mdb_ocr_maths_h240_03_2025_3",
+      "mdb_ocr_maths_h240_03_2025_4",
+      "mdb_ocr_maths_h240_03_2025_5",
+      "mdb_ocr_maths_h240_03_2025_6",
+      "mdb_ocr_maths_h240_03_2025_7",
+      "mdb_ocr_maths_h240_03_2025_8",
+      "mdb_ocr_maths_h240_03_2025_9",
+      "mdb_ocr_maths_h240_03_2025_10",
+      "mdb_ocr_maths_h240_03_2025_11",
+      "mdb_ocr_maths_h240_03_2025_12"
+    ]
   }
 ]

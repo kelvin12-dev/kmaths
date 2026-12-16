@@ -45,9 +45,11 @@ export async function renderSiklosView(container, params = {}) {
       topicFilter: '',
       searchQ: '',
       showNotes: false,
+      selectedIds: [],
     };
   }
   const st = state.siklosState;
+  const selectedIds = new Set(Array.isArray(st.selectedIds) ? st.selectedIds : []);
   if (params.tab) {
     if (params.tab !== st.activeTab) {
       st.activeTab = params.tab;
@@ -72,7 +74,52 @@ export async function renderSiklosView(container, params = {}) {
     st.topicFilter = topicFilter;
     st.searchQ = searchQ;
     st.showNotes = showNotes;
+    st.selectedIds = Array.from(selectedIds);
     saveViewStates();
+  };
+
+  const syncSelectionBar = () => {
+    const selPdfBtn = container.querySelector('#sik-sel-pdf-btn');
+    if (selPdfBtn) {
+      selPdfBtn.textContent = `Selected PDF (${selectedIds.size})`;
+      selPdfBtn.disabled = selectedIds.size === 0;
+    }
+    let bar = container.querySelector('#sik-float-bar');
+    if (selectedIds.size > 0) {
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.id = 'sik-float-bar';
+        bar.className = 'floating-selection-bar';
+        container.appendChild(bar);
+      }
+      bar.innerHTML = `
+        <span style="font-weight:600;">${selectedIds.size} selected</span>
+        <button type="button" class="btn-ghost btn-sm" id="sik-float-clear">Clear</button>
+        <button type="button" class="btn btn-sm" id="sik-float-online">Sit Online</button>
+        <button type="button" class="btn-primary btn-sm" id="sik-float-pdf">Download PDF</button>
+      `;
+      bar.querySelector('#sik-float-clear')?.addEventListener('click', () => {
+        selectedIds.clear();
+        syncSaved();
+        resultsWrap.querySelectorAll('[data-sik-sel]').forEach((cb) => { cb.checked = false; });
+        syncSelectionBar();
+      });
+      bar.querySelector('#sik-float-online')?.addEventListener('click', () => {
+        syncSaved();
+        navigate('timed_exam', {
+          questionIds: Array.from(selectedIds),
+          title: 'Selected Siklos & STEP Problems',
+          subtitle: 'Custom Practice Selection',
+          paperType: 'step',
+          untimed: true,
+        });
+      });
+      bar.querySelector('#sik-float-pdf')?.addEventListener('click', () => {
+        downloadModulePdf(Array.from(selectedIds), 'Selected Siklos & STEP Practice', 'kmaths_siklos_selected');
+      });
+    } else if (bar) {
+      bar.remove();
+    }
   };
 
   const tabs = [
@@ -101,6 +148,9 @@ export async function renderSiklosView(container, params = {}) {
         <select id="sik-mod-sel" style="min-width:220px;"></select>
         <select id="sik-topic-sel" style="min-width:190px;display:none;"></select>
         <button class="btn btn-sm" id="sik-notes-btn">${ICONS.book} Topic Notes</button>
+        <button type="button" class="btn btn-sm" id="sik-sel-all-btn">Select All</button>
+        <button type="button" class="btn-ghost btn-sm" id="sik-clear-sel-btn">Clear</button>
+        <button type="button" class="btn btn-sm" id="sik-sel-pdf-btn" disabled>Selected PDF (0)</button>
         <button class="btn-primary btn-sm" id="sik-pdf-btn">Download Module PDF</button>
       </div>
     </div>
@@ -233,10 +283,14 @@ export async function renderSiklosView(container, params = {}) {
     const hasHint = Boolean(q.hints?.length || ref?.comment);
     const ordPrefix = orderNum != null ? `Q${orderNum} · ` : '';
     const spoilerSafe = state.bootstrap?.settings?.spoiler_safe === 'true';
+    const checked = selectedIds.has(q.id);
     return `
       <div class="card card-hover" data-open-qid="${escHtml(q.id)}">
         <div class="flex items-center justify-between gap-2">
           <div class="badge-row">
+            <label class="flex items-center gap-1" style="cursor:pointer;font-size:12px;font-weight:600;margin-right:4px;" data-stop="1">
+              <input type="checkbox" data-sik-sel="${escHtml(q.id)}" ${checked ? 'checked' : ''} />
+            </label>
             <span class="badge blue">${escHtml(ordPrefix)}${escHtml(q.paper || 'STEP')}</span>
             ${spoilerSafe ? '' : `<span class="badge">${escHtml(diffLabel(q.difficulty || 3))}</span>`}
             ${hasHint ? '<span class="badge ok">Hints</span>' : ''}
@@ -262,9 +316,18 @@ export async function renderSiklosView(container, params = {}) {
   const bindResultEvents = (groupMods) => {
     renderMathIn(resultsWrap);
 
-    resultsWrap.querySelectorAll('[data-stop]').forEach((el) => {
+    resultsWrap.querySelectorAll('[data-stop], [data-sik-sel]').forEach((el) => {
       el.addEventListener('click', (e) => e.stopPropagation());
     });
+    resultsWrap.querySelectorAll('[data-sik-sel]').forEach((cb) => {
+      cb.addEventListener('change', (e) => {
+        if (e.target.checked) selectedIds.add(cb.dataset.sikSel);
+        else selectedIds.delete(cb.dataset.sikSel);
+        syncSaved();
+        syncSelectionBar();
+      });
+    });
+    syncSelectionBar();
 
     resultsWrap.querySelectorAll('[data-open-mod]').forEach((el) => {
       el.addEventListener('click', () => {
@@ -517,6 +580,25 @@ export async function renderSiklosView(container, params = {}) {
     showNotes = !showNotes;
     syncSaved();
     renderNotes();
+  });
+
+  container.querySelector('#sik-sel-all-btn')?.addEventListener('click', () => {
+    if (!visibleQuestions.length) { toast('No questions to select.'); return; }
+    const cap = visibleQuestions.slice(0, 200);
+    cap.forEach((q) => selectedIds.add(q.id));
+    syncSaved();
+    resultsWrap.querySelectorAll('[data-sik-sel]').forEach((cb) => { cb.checked = selectedIds.has(cb.dataset.sikSel); });
+    syncSelectionBar();
+    toast(visibleQuestions.length > 200 ? 'Selected first 200 visible problems.' : `Selected all ${cap.length} problems.`);
+  });
+  container.querySelector('#sik-clear-sel-btn')?.addEventListener('click', () => {
+    selectedIds.clear();
+    syncSaved();
+    resultsWrap.querySelectorAll('[data-sik-sel]').forEach((cb) => { cb.checked = false; });
+    syncSelectionBar();
+  });
+  container.querySelector('#sik-sel-pdf-btn')?.addEventListener('click', () => {
+    downloadModulePdf(Array.from(selectedIds), 'Selected Siklos & STEP Practice', 'kmaths_siklos_selected');
   });
 
   container.querySelector('#sik-pdf-btn').addEventListener('click', (e) => {

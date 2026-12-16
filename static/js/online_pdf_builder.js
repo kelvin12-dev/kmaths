@@ -365,6 +365,33 @@ async function pngBytesToCanvas(bytes) {
   return { canvas: c, width: c.width, height: c.height, widthRatio: 0.98 };
 }
 
+function findCleanSliceRow(canvas, approxY, minY) {
+  const h = canvas.height;
+  const w = canvas.width;
+  const target = Math.max(minY + 10, Math.min(h, approxY));
+  if (target >= h) return h;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const r0 = Math.max(minY + 8, target - 42);
+  const r1 = Math.min(h - 1, target + 8);
+  const bandH = r1 - r0 + 1;
+  if (bandH <= 2) return target;
+  const data = ctx.getImageData(0, r0, w, bandH).data;
+  const stepX = Math.max(1, Math.floor(w / 140));
+  for (let y = r1; y >= r0; y--) {
+    const off = (y - r0) * w * 4;
+    let dirty = false;
+    for (let x = 0; x < w; x += stepX) {
+      const i = off + x * 4;
+      if (data[i] < 244 || data[i + 1] < 244 || data[i + 2] < 244) {
+        dirty = true;
+        break;
+      }
+    }
+    if (!dirty) return y;
+  }
+  return target;
+}
+
 async function sliceCanvasForPage(canvas, srcY0, srcY1) {
   const h = Math.max(1, srcY1 - srcY0);
   const nc = document.createElement('canvas');
@@ -453,6 +480,153 @@ async function buildAqaTypesetPngCanvas(q) {
   });
   const block = await pngBytesToCanvas(new Uint8Array(await blob.arrayBuffer()));
   return { ...block, isScan: false, isMcq: false, hasBuiltInMarks: true };
+}
+
+function stripStepCitationTag(tex) {
+  let s = String(tex || '').trim();
+  s = s.replace(/^\*\*Question\s+\d+:?\*\*\s*/i, '');
+  s = s.replace(/(?:\s|\n)*(?:\*\*|__)?\[STEP\s+[I123]+[^\]]*\](?:\*\*|__)?\s*$/i, '');
+  return s.trim();
+}
+
+function applyStepSlantedIneq(tex) {
+  if (!tex) return '';
+  return String(tex)
+    .replace(/⩽/g, '$\\leqslant$')
+    .replace(/⩾/g, '$\\geqslant$')
+    .replace(/≤/g, '$\\leqslant$')
+    .replace(/≥/g, '$\\geqslant$')
+    .replace(/\\le(?![a-zA-Z])/g, '\\leqslant')
+    .replace(/\\leq(?![a-zA-Z])/g, '\\leqslant')
+    .replace(/\\ge(?![a-zA-Z])/g, '\\geqslant')
+    .replace(/\\geq(?![a-zA-Z])/g, '\\geqslant');
+}
+
+function splitStepSubpartsJs(mdText, pat) {
+  const stash = [];
+  const protectedTxt = String(mdText || '').replace(
+    /\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\]|\\begin\{(align\*?|gather\*?|equation\*?|cases)\}[\s\S]*?\\end\{\1\}/g,
+    (m) => { stash.push(m); return `@@STDM${stash.length - 1}@@`; },
+  );
+  const lines = protectedTxt.split(/\r?\n/);
+  const stemLines = [];
+  const parts = [];
+  for (const ln of lines) {
+    const m = pat.exec(ln);
+    if (m) parts.push({ lbl: m[1], lines: [ln.slice(m[0].length).trimStart()] });
+    else if (parts.length) parts[parts.length - 1].lines.push(ln);
+    else stemLines.push(ln);
+  }
+  const restore = (ls) => {
+    let out = ls.join('\n').trim();
+    stash.forEach((dm, i) => { out = out.replace(`@@STDM${i}@@`, () => dm); });
+    return out;
+  };
+  return { stem: restore(stemLines), parts: parts.map((p) => ({ lbl: p.lbl, body: restore(p.lines) })) };
+}
+
+async function buildStepTypesetPngCanvas(q, qNum) {
+  let raw = stripStepCitationTag(q.latex_question || q.plain_text || q.title || '');
+  if (q.diagram_images?.length && !raw.includes('/api/diagrams/') && !raw.includes('data/diagrams/')) {
+    raw = `${raw}\n\n${q.diagram_images.map((d) => `![Diagram](/api/diagrams/${String(d).replace(/^diagrams\//, '')})`).join('\n\n')}`;
+  }
+  // Break inline Roman parts after punctuation onto separate lines cleanly
+  raw = raw.replace(
+    /(?<=[\.\?!\$\}\)])[ \t]+(?=(?:\*\*|\{\\bfseries\s*)?\((?:i|ii|iii|iv|v|vi|vii|viii)\)(?:\*\*|\})?[ \t]+[A-Za-z\$\\])/g,
+    '\n\n',
+  );
+  const romanPat = /^\s*(?:\*\*|\{\\bfseries\s*)?\(((?:i|ii|iii|iv|v|vi|vii|viii))\)(?:\*\*|\})?\s+/;
+  const alphaPat = /^\s*(?:\*\*|\{\\bfseries\s*)?\(([a-f])\)(?:\*\*|\})?\s+/;
+
+  let { stem, parts: romanParts } = splitStepSubpartsJs(raw, romanPat);
+  if (!romanParts.length) {
+    const cand = splitStepSubpartsJs(raw, alphaPat);
+    if (cand.parts.length && cand.parts[0].lbl === 'a') {
+      stem = cand.stem;
+      romanParts = cand.parts;
+    }
+  }
+
+  const mdHtml = (md) => formatMarkdownMath(applyStepSlantedIneq(md));
+  const partRowHtml = (lblHtml, contentHtml, leftPadPx, lblWidthPx) => `
+    <div style="display:grid;grid-template-columns:${lblWidthPx}px 1fr;align-items:baseline;margin-left:${leftPadPx}px;">
+      <div style="font-weight:700;">${lblHtml}</div>
+      <div style="min-width:0;">${contentHtml}</div>
+    </div>
+  `;
+
+  let bodyHtml = '';
+  const hasStem = Boolean(stem.trim());
+  const cssPartGap = 'margin-top:14px;';
+  if (!hasStem && romanParts.length > 0) {
+    romanParts.forEach((rp, idx) => {
+      const sub = splitStepSubpartsJs(rp.body, alphaPat);
+      const useSub = sub.parts.length && sub.parts[0].lbl === 'a' && !'abcdef'.includes(rp.lbl);
+      let innerHtml = useSub ? (sub.stem.trim() ? mdHtml(sub.stem) : '') : mdHtml(rp.body);
+      if (useSub) {
+        innerHtml += sub.parts.map((sp, si) => `
+          <div style="margin-top:${(si === 0 && !sub.stem.trim()) ? '0' : '10px'};">
+            ${partRowHtml(`(${sp.lbl})`, mdHtml(sp.body), 0, 38.4)}
+          </div>
+        `).join('');
+      }
+      if (idx === 0) {
+        bodyHtml += `
+          <div style="display:grid;grid-template-columns:40.6px 38.4px 1fr;align-items:baseline;">
+            <div style="font-weight:700;">${qNum}</div>
+            <div style="font-weight:700;">(${rp.lbl})</div>
+            <div style="min-width:0;">${innerHtml}</div>
+          </div>
+        `;
+      } else {
+        bodyHtml += `<div style="${cssPartGap}">${partRowHtml(`(${rp.lbl})`, innerHtml, 40.6, 38.4)}</div>`;
+      }
+    });
+  } else {
+    let qColHtml = hasStem ? mdHtml(stem) : '';
+    if (romanParts.length > 0) {
+      qColHtml += romanParts.map((rp, idx) => {
+        const sub = splitStepSubpartsJs(rp.body, alphaPat);
+        const useSub = sub.parts.length && sub.parts[0].lbl === 'a' && !'abcdef'.includes(rp.lbl);
+        let innerHtml = useSub ? (sub.stem.trim() ? mdHtml(sub.stem) : '') : mdHtml(rp.body);
+        if (useSub) {
+          innerHtml += sub.parts.map((sp, si) => `
+            <div style="margin-top:${(si === 0 && !sub.stem.trim()) ? '0' : '10px'};">
+              ${partRowHtml(`(${sp.lbl})`, mdHtml(sp.body), 0, 38.4)}
+            </div>
+          `).join('');
+        }
+        return `<div style="margin-top:${idx === 0 ? '14px' : '14px'};">${partRowHtml(`(${rp.lbl})`, innerHtml, 0, 38.4)}</div>`;
+      }).join('');
+    }
+    bodyHtml = `
+      <div style="display:grid;grid-template-columns:40.6px 1fr;align-items:baseline;">
+        <div style="font-weight:700;">${qNum}</div>
+        <div style="min-width:0;">${qColHtml}</div>
+      </div>
+    `;
+  }
+
+  const wrapped = `
+    <div class="math-prose step-2022-q" style="color:#000000;text-align:justify;">
+      <style>
+        .step-2022-q p { margin: 0 0 9px; }
+        .step-2022-q p:last-child { margin-bottom: 0; }
+        .step-2022-q .katex-display { margin: 9px 0 !important; }
+      </style>
+      ${bodyHtml}
+    </div>
+  `;
+  const blob = await rasterizeHtmlToPngBlob(wrapped, {
+    widthPx: 623,
+    pixelRatio: 3.0,
+    padding: '2px 0px',
+    fontFamily: '"KaTeX_Main","Computer Modern Serif",Georgia,"Times New Roman",serif',
+    fontSize: '14.55px',
+    lineHeight: '1.25',
+  });
+  const block = await pngBytesToCanvas(new Uint8Array(await blob.arrayBuffer()));
+  return { ...block, isScan: false, isMcq: false, hasBuiltInMarks: true, hasEmbeddedQNum: true };
 }
 
 function drawCoverBarcode(page, x0, y0, label, helv, rgb) {
@@ -770,8 +944,42 @@ function drawAqaBoxFooter(page, pageNum, fonts, shortCode, showTurnOver) {
   page.drawText(scTxt, { x: 189 * MM - scW, y: 9.2 * MM, size: 7, font: helv, color: black });
 }
 
+const STEP_CODE39 = {
+  0: 'nnnwwnwnn', 1: 'wnnwnnnnw', 2: 'nnwwnnnnw', 3: 'wnwwnnnnn',
+  4: 'nnnwwnnnw', 5: 'wnnwwnnnn', 6: 'nnwwwnnnn', 7: 'nnnwnnwnw',
+  8: 'wnnwnnwnn', 9: 'nnwwnnwnn', '*': 'nwnnwnwnn',
+};
+
+function drawStepBlankPage(pdfDoc, fonts) {
+  const { rgb } = window.PDFLib;
+  const page = pdfDoc.addPage([A4_W, A4_H]);
+  page.drawText('BLANK PAGE', {
+    x: 247.8,
+    y: A4_H - 239.2,
+    size: 15.07,
+    font: fonts.helvBold,
+    color: rgb(0, 0, 0),
+  });
+  return page;
+}
+
+function drawStepPageHeaderNum(page, pageNum, fonts) {
+  const { rgb } = window.PDFLib;
+  const s = String(pageNum);
+  const w = fonts.times.widthOfTextAtSize(s, 10.91);
+  page.drawText(s, {
+    x: 524.2 - w,
+    y: A4_H - 65.7,
+    size: 10.91,
+    font: fonts.times,
+    color: rgb(0, 0, 0),
+  });
+}
+
 async function drawStepCoverPage(pdfDoc, page, fonts, meta, count) {
-  const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const { helv, helvBold } = fonts;
+  const { rgb, degrees } = window.PDFLib;
+  const black = rgb(0, 0, 0);
   const setClean = String(meta.set_name || 'Set A').trim() || 'Set A';
   const displayDate = formatDisplayDate(meta.paper_date);
   const dur = String(meta.duration_label || '3 hours').trim();
@@ -779,110 +987,160 @@ async function drawStepCoverPage(pdfDoc, page, fonts, meta, count) {
   const stepLvl = String(meta.step_level || '');
   const codeMap = { 'STEP 1': '9465', 'STEP 2': '9470', 'STEP 3': '9475' };
 
-  let paperCode = codeMap[stepLvl] || '9465/9470/9475';
-  let headMain = 'SIXTH TERM EXAMINATION PAPERS';
-  let headSub = codeMap[stepLvl] ? stepLvl.toUpperCase().replace('STEP ', 'MATHEMATICS ') : 'MATHEMATICS';
-  let extraMat = 'Answer Booklet';
+  let paperCode = codeMap[stepLvl] || '9475';
+  let headMain = 'Sixth Term Examination Papers';
+  let headSub = codeMap[stepLvl] ? stepLvl.toUpperCase().replace('STEP ', 'MATHEMATICS ') : 'MATHEMATICS 3';
 
   if (paperType === 'aea') {
     paperCode = '9801';
-    headMain = 'ADVANCED EXTENSION AWARD';
+    headMain = 'Advanced Extension Award';
     headSub = 'MATHEMATICS';
-    extraMat = 'Mathematical Formulae and Statistical Tables';
   } else if (paperType === 'interview') {
     paperCode = 'OXB-INT';
-    headMain = 'OXBRIDGE MATHEMATICS INTERVIEW';
+    headMain = 'Oxbridge Mathematics Interview';
     headSub = 'PAST INTERVIEW & PRACTICE PROBLEMS';
-    extraMat = 'Plain Working Paper (No Calculator)';
   } else if (paperType === 'alevel_fm') {
     paperCode = '7367';
-    headMain = 'A-LEVEL FURTHER MATHEMATICS';
+    headMain = 'A-Level Further Mathematics';
     headSub = 'FURTHER MATHEMATICS';
   } else if (paperType === 'alevel_maths') {
     paperCode = '7357';
-    headMain = 'A-LEVEL MATHEMATICS';
+    headMain = 'A-Level Mathematics';
     headSub = 'MATHEMATICS';
   }
 
   if (String(meta.level_heading || '').trim()) {
-    headMain = String(meta.level_heading).trim().toUpperCase();
+    headMain = safeAscii(meta.level_heading).trim();
   }
-  if (String(meta.subject_heading || '').trim()) {
-    headSub = String(meta.subject_heading).trim().toUpperCase();
+  const shUp = safeAscii(meta.subject_heading || '').trim().toUpperCase();
+  if (shUp && !(paperType === 'step' && shUp === 'MATHEMATICS' && codeMap[stepLvl])) {
+    headSub = shUp;
   }
 
-  const maxNote = (paperType === 'step' && count >= 8)
-    ? 'All questions carry equal weight (20 marks). Your best six answers will be counted.'
-    : `This custom paper contains ${count} selected question(s).`;
-  const subNote = String(meta.subtitle || 'Custom Mathematics Practice Paper');
-
-  const coverHtml = `
-    <div style="font-family:'KaTeX_Main','Computer Modern Serif',Georgia,serif;color:#000000;line-height:1.52;">
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;">
-        <div>
-          <div style="font-size:17px;font-weight:700;letter-spacing:0.02em;">${esc(headMain)}</div>
-          <div style="font-size:25px;font-weight:700;margin-top:6px;">${esc(headSub)}</div>
-          <div style="font-size:15px;font-weight:700;margin-top:6px;">${esc(displayDate)}</div>
-        </div>
-        <div style="text-align:right;flex-shrink:0;">
-          <div style="font-size:17px;font-weight:700;">${esc(paperCode)}</div>
-          <div style="font-size:15px;font-weight:700;margin-top:6px;">${esc(setClean)}</div>
-          <div style="font-size:15px;margin-top:6px;">Time: ${esc(dur)}</div>
-        </div>
-      </div>
-
-      <div style="margin-top:26px;font-size:15px;"><strong>Additional Materials:</strong> ${esc(extraMat)}</div>
-
-      <hr style="border:none;border-top:1.4px solid #000;margin:22px 0 14px;" />
-      <div style="font-size:15.5px;font-weight:700;">INSTRUCTIONS TO CANDIDATES</div>
-      <div style="font-size:15px;margin-top:6px;">Please read this page carefully, but do not open this question paper until you are ready to begin.</div>
-      <ul style="font-size:15px;margin:8px 0 18px 22px;padding:0;line-height:1.65;">
-        <li>Write your answers clearly on plain paper or in the answer booklet provided.</li>
-        <li>Begin each answer on a new page.</li>
-        <li>Calculators are <strong>not</strong> permitted unless otherwise stated.</li>
-        <li>Formulae booklets are <strong>not</strong> permitted in STEP examinations.</li>
-      </ul>
-
-      <div style="font-size:15.5px;font-weight:700;">INFORMATION FOR CANDIDATES</div>
-      <ul style="font-size:15px;margin:8px 0 18px 22px;padding:0;line-height:1.65;">
-        <li>${esc(maxNote)}</li>
-        <li>${esc(subNote)}</li>
-        <li>Candidates are reminded that extra credit is given for complete answers and that little credit is given for isolated fragments.</li>
-      </ul>
-      <hr style="border:none;border-top:1.4px solid #000;margin:14px 0 0;" />
-    </div>
-  `;
-
+  // 1. Official Cambridge Assessment Admissions Testing crest + wordmark top-right
   try {
-    const blob = await rasterizeHtmlToPngBlob(coverHtml, {
-      widthPx: 620,
-      pixelRatio: 2.5,
-      padding: '4px 4px',
-      fontFamily: '"KaTeX_Main","Computer Modern Serif",Georgia,"Times New Roman",serif',
-      fontSize: '15.5px',
-      lineHeight: '1.55',
-    });
-    const pngBytes = new Uint8Array(await blob.arrayBuffer());
-    const img = await pdfDoc.embedPng(pngBytes);
-    const drawW = 170 * MM;
-    const drawH = (img.height / img.width) * drawW;
-    page.drawImage(img, { x: 20 * MM, y: A4_H - 22 * MM - drawH, width: drawW, height: drawH });
-    const { times } = fonts;
-    const { rgb } = window.PDFLib;
-    page.drawText(safeAscii(`(c) kmaths Papers - ${meta.title || 'Practice Paper'}`), {
-      x: 20 * MM, y: 18 * MM, size: 9, font: times, color: rgb(0.2, 0.2, 0.2),
-    });
-  } catch (_) {
-    const { times, timesBold } = fonts;
-    const { rgb } = window.PDFLib;
-    const black = rgb(0, 0, 0);
-    page.drawText(safeAscii(headMain), { x: 20 * MM, y: A4_H - 34 * MM, size: 14, font: timesBold, color: black });
-    page.drawText(safeAscii(headSub), { x: 20 * MM, y: A4_H - 44 * MM, size: 20, font: timesBold, color: black });
-    page.drawText(`${setClean} | ${displayDate} | Time: ${dur}`, { x: 20 * MM, y: A4_H - 54 * MM, size: 12, font: times, color: black });
+    const logoRes = await fetch(`${BASE_URL}static/icons/cambridge_admissions_logo.png`);
+    if (logoRes.ok) {
+      const logoBytes = new Uint8Array(await logoRes.arrayBuffer());
+      const logoImg = await pdfDoc.embedPng(logoBytes);
+      page.drawImage(logoImg, { x: 340.45, y: A4_H - 70.96 - 38.63, width: 226.04, height: 38.63 });
+    }
+  } catch (_) {}
+
+  // 2. Left-margin vertical Code-39 barcode (*8924095334*)
+  const bcFull = '*8924095334*';
+  const narrowU = 0.78;
+  const wideU = narrowU * 2.45;
+  let yCurTop = 224.2;
+  for (let ci = 0; ci < bcFull.length; ci++) {
+    const pat = STEP_CODE39[bcFull[ci]] || STEP_CODE39['0'];
+    for (let si = 0; si < pat.length; si++) {
+      const hU = pat[si] === 'w' ? wideU : narrowU;
+      if (si % 2 === 0) {
+        page.drawRectangle({ x: 18.2, y: A4_H - (yCurTop + hU), width: 18.6, height: hU, color: black });
+      }
+      yCurTop += hU;
+    }
+    if (ci < bcFull.length - 1) yCurTop += narrowU;
   }
+  const bcText = bcFull.split('').join(' ');
+  const bcTw = helv.widthOfTextAtSize(bcText, 8.2);
+  page.drawText(bcText, {
+    x: 42.5,
+    y: A4_H - (224.2 + (yCurTop - 224.2 - bcTw) / 2),
+    size: 8.2,
+    font: helv,
+    color: black,
+    rotate: degrees(-90),
+  });
+
+  // 3. Cover header left & right
+  page.drawText(safeAscii(headMain), { x: 85.0, y: A4_H - 151.5, size: 14, font: helvBold, color: black });
+  page.drawText(safeAscii(headSub), { x: 85.0, y: A4_H - 171.4, size: 14, font: helvBold, color: black });
+  page.drawText(safeAscii(displayDate), { x: 85.0, y: A4_H - 191.2, size: 14, font: helvBold, color: black });
+
+  const sessionLbl = paperType === 'step' ? 'Morning' : safeAscii(setClean);
+  const timeLbl = `Time: ${safeAscii(dur)}`;
+  const drawR = (txt, yTop, sz, f) => {
+    const t = safeAscii(txt);
+    const tw = f.widthOfTextAtSize(t, sz);
+    page.drawText(t, { x: 564.0 - tw, y: A4_H - yTop, size: sz, font: f, color: black });
+  };
+  drawR(paperCode, 151.5, 14, helvBold);
+  drawR(sessionLbl, 171.3, 12, helv);
+  drawR(timeLbl, 191.2, 12, helv);
+
+  // 4. Body copy at exact STEP 3 2022 baseline positions (12pt sans, 13.8pt leading, no bullets)
+  let yt = 238.6;
+  const drawLine = (t, bold = false) => {
+    const f = bold ? helvBold : helv;
+    page.drawText(t, { x: 85.0, y: A4_H - yt, size: 12, font: f, color: black });
+    yt += 13.8;
+  };
+  const drawMixed = (segs) => {
+    let cx = 85.0;
+    for (const [t, b] of segs) {
+      const f = b ? helvBold : helv;
+      page.drawText(t, { x: cx, y: A4_H - yt, size: 12, font: f, color: black });
+      cx += f.widthOfTextAtSize(t, 12);
+    }
+    yt += 13.8;
+  };
+
+  drawLine('Additional Material: Answer Booklet');
+  yt += 13.8;
+  drawLine('INSTRUCTIONS TO CANDIDATES', true);
+  yt += 6.9;
+  drawLine('Read this page carefully, but do not open this question paper until you are told that you');
+  drawLine('may do so.');
+  yt += 13.8;
+  drawLine('Read the additional instructions on the front of the answer booklet.');
+  yt += 13.8;
+  drawLine('Write your name, centre number, candidate number, date of birth, and indicate the paper');
+  drawLine('number in the spaces provided on the answer booklet.');
+  yt += 27.6;
+
+  const numWords = { 1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six' };
+  const bestWord = count >= 6 ? 'six' : (numWords[count] || String(count));
+  drawLine('INFORMATION FOR CANDIDATES', true);
+  yt += 6.9;
+  drawLine(`There ${count === 1 ? 'is 1 question' : `are ${count} questions`} in this paper.`);
+  yt += 13.8;
+  drawLine('Each question is marked out of 20. There is no restriction of choice.');
+  yt += 13.8;
+  drawLine('All questions attempted will be marked.');
+  yt += 13.8;
+  drawMixed([
+    ['Your final mark will be based on the ', false],
+    [bestWord, true],
+    [' questions for which you gain the highest marks.', false],
+  ]);
+  yt += 13.8;
+  drawMixed([
+    ['You are advised to concentrate on no more than ', false],
+    [bestWord, true],
+    [' questions. Little credit will be given', false],
+  ]);
+  drawLine('for fragmentary answers.');
+  yt += 13.8;
+  drawLine('You must shade the appropriate Question Answered circle on every page of the answer');
+  drawLine('booklet that you write on. Failure to do so might mean that some of your answers are not');
+  drawLine('marked.');
+  yt += 13.8;
+  drawLine('There is NO Mathematical Formulae Booklet.', true);
+  yt += 13.8;
+  drawLine('Calculators are not permitted.', true);
+  yt += 27.6;
+  drawLine('Wait to be told you may begin before turning this page.', true);
+
+  // 5. Bottom horizontal rule & Cambridge copyright footer
+  page.drawLine({ start: { x: 85.0, y: A4_H - 747.5 }, end: { x: 548.4, y: A4_H - 747.5 }, thickness: 0.9, color: black });
+  page.drawText('\u00A9 Cambridge University Press & Assessment', { x: 85.0, y: A4_H - 776.4, size: 10, font: helv, color: black });
+  const pvW = helv.widthOfTextAtSize('PV1', 10);
+  page.drawText('PV1', { x: 552.0 - pvW, y: A4_H - 776.4, size: 10, font: helv, color: black });
 }
 
-async function buildQuestionRenderData(q, isAqaBoxStyle, preferModernLatex = false) {
+async function buildQuestionRenderData(q, isAqaBoxStyle, preferModernLatex = false, qNum = 1) {
   const scans = getQuestionScans(q);
   const qRawTxt = (q.latex_question || q.plain_text || '').trim();
   const hasMdbEmbed = /!\[[^\]]*\]\([^)]*diagrams\/mdb\//i.test(qRawTxt);
@@ -903,13 +1161,19 @@ async function buildQuestionRenderData(q, isAqaBoxStyle, preferModernLatex = fal
         stripBorders: isAqaBoxStyle,
         stripGutterNum: true,
       });
-      if (stacked) return { ...stacked, isScan: true, isMcq: false, hasBuiltInMarks: false };
+      if (stacked) return { ...stacked, isScan: true, isMcq: false, hasBuiltInMarks: false, hasEmbeddedQNum: false };
     } catch (_) {}
   }
 
   if (isAqaBoxStyle && (q.latex_question || q.plain_text || '').trim()) {
     try {
       return await buildAqaTypesetPngCanvas(q);
+    } catch (_) {}
+  }
+
+  if (!isAqaBoxStyle && (q.latex_question || q.plain_text || '').trim()) {
+    try {
+      return await buildStepTypesetPngCanvas(q, qNum);
     } catch (_) {}
   }
 
@@ -975,21 +1239,22 @@ export async function generateOnlinePdfBytes(questions, meta = {}) {
   const codeNum = (subjUp.includes('FURTHER') || paperType === 'alevel_fm') ? '7367' : '7357';
   const shortCode = `Jun26/${codeNum}/${paperNum}`;
 
-  // Page 1 Cover
+  // Page 1 Cover (+ Official Page 2 BLANK PAGE for STEP)
   const coverPage = pdfDoc.addPage([A4_W, A4_H]);
   if (isAqaBoxStyle) {
     drawAqaCoverPage(coverPage, fonts, meta, totalMarks, questions.length);
   } else {
     await drawStepCoverPage(pdfDoc, coverPage, fonts, meta, questions.length);
+    drawStepBlankPage(pdfDoc, fonts);
   }
 
   let pageNum = 2;
   let page = pdfDoc.addPage([A4_W, A4_H]);
   const questionPages = [{ page, pageNum }];
   if (isAqaBoxStyle) drawAqaBoxFrame(page, pageNum, fonts);
-  else page.drawText(String(pageNum), { x: A4_W / 2 - 4, y: A4_H - 14 * MM, size: 10, font: times, color: rgb(0, 0, 0) });
+  else drawStepPageHeaderNum(page, pageNum, fonts);
 
-  const pageTopY = (pn) => (isAqaBoxStyle ? (pn === 2 ? 252 * MM : 268 * MM) : 275 * MM);
+  const pageTopY = (pn) => (isAqaBoxStyle ? (pn === 2 ? 252 * MM : 268 * MM) : (A4_H - 96));
   const minBotY = isAqaBoxStyle ? 28 * MM : 22 * MM;
   let curY = pageTopY(pageNum);
 
@@ -1009,36 +1274,46 @@ export async function generateOnlinePdfBytes(questions, meta = {}) {
     page = pdfDoc.addPage([A4_W, A4_H]);
     questionPages.push({ page, pageNum });
     if (isAqaBoxStyle) drawAqaBoxFrame(page, pageNum, fonts);
-    else page.drawText(String(pageNum), { x: A4_W / 2 - 4, y: A4_H - 14 * MM, size: 10, font: times, color: rgb(0, 0, 0) });
+    else drawStepPageHeaderNum(page, pageNum, fonts);
     curY = pageTopY(pageNum);
   };
 
   let lastSection = '';
-  const stepSecLabel = (q) => {
+  const stepSecInfo = (q) => {
     const m = String(q.module || 'Pure').toLowerCase();
-    if (m.includes('mech')) return 'Section B: Mechanics';
-    if (m.includes('stat') || m.includes('prob')) return 'Section C: Probability and Statistics';
-    return 'Section A: Pure Mathematics';
+    if (m.includes('mech')) return [1, 'Section B:', 'Mechanics'];
+    if (m.includes('stat') || m.includes('prob')) return [2, 'Section C:', 'Probability and Statistics'];
+    return [0, 'Section A:', 'Pure Mathematics'];
   };
+  const stepModulesPresent = new Set(questions.map((q) => stepSecInfo(q)[0]));
+  const showStepSections = isStepStyle && (stepModulesPresent.size > 1 || (paperType === 'step' && questions.length >= 6));
+  const orderedQuestions = showStepSections
+    ? questions.slice().sort((a, b) => stepSecInfo(a)[0] - stepSecInfo(b)[0] || Number(a.year || 2015) - Number(b.year || 2015) || Number(a.question_number || 1) - Number(b.question_number || 1))
+    : questions;
 
-  for (let qi = 0; qi < questions.length; qi++) {
-    const q = questions[qi];
+  for (let qi = 0; qi < orderedQuestions.length; qi++) {
+    const q = orderedQuestions[qi];
     const qNum = qi + 1;
     const qMarks = Number(q.marks || 8);
 
-    if (isStepStyle) {
-      const sec = stepSecLabel(q);
-      if (sec !== lastSection) {
-        if (curY < minBotY + 55 * MM) newBodyPage(false);
-        page.drawText(sec, { x: 29 * MM, y: curY - 4 * MM, size: 12.5, font: timesBold, color: rgb(0, 0, 0) });
-        curY -= 11 * MM;
-        lastSection = sec;
+    if (showStepSections) {
+      const [, sPfx, sRest] = stepSecInfo(q);
+      const secFull = `${sPfx} ${sRest}`;
+      if (secFull !== lastSection) {
+        if (lastSection) {
+          if (orderedQuestions.length >= 6) newBodyPage(false);
+          else { curY -= 8 * MM; if (curY < minBotY + 45 * MM) newBodyPage(false); }
+        }
+        page.drawText(sPfx, { x: 56.7, y: curY - 12, size: 14.34, font: timesBold, color: rgb(0, 0, 0) });
+        page.drawText(sRest, { x: 151.5, y: curY - 12, size: 14.34, font: timesBold, color: rgb(0, 0, 0) });
+        curY -= 44;
+        lastSection = secFull;
       }
     }
 
-    const rdata = await buildQuestionRenderData(q, isAqaBoxStyle, isStepStyle);
-    const colLeftX = isAqaBoxStyle ? 36.5 * MM : 28.5 * MM;
-    const maxColW = isAqaBoxStyle ? 148 * MM : 162 * MM;
+    const rdata = await buildQuestionRenderData(q, isAqaBoxStyle, isStepStyle, qNum);
+    const colLeftX = isAqaBoxStyle ? 36.5 * MM : (rdata.hasEmbeddedQNum ? 56.7 : 87.2);
+    const maxColW = isAqaBoxStyle ? 148 * MM : (rdata.hasEmbeddedQNum ? 467.5 : 437.0);
     const targetW = rdata.isScan
       ? Math.min(maxColW, maxColW * (rdata.widthRatio || 0.94))
       : maxColW;
@@ -1054,24 +1329,26 @@ export async function generateOnlinePdfBytes(questions, meta = {}) {
       newBodyPage(true);
     }
 
-    // Draw Question Number in clean left gutter
-    page.drawText(String(qNum), {
-      x: isAqaBoxStyle ? 20.5 * MM : 18 * MM,
-      y: curY - 4.8 * MM,
-      size: isAqaBoxStyle ? 11 : 12,
-      font: isAqaBoxStyle ? helvBold : timesBold,
-      color: rgb(0, 0, 0),
-    });
+    // Draw Question Number in clean left gutter (unless STEP canvas already embeds aligned qNum)
+    if (!rdata.hasEmbeddedQNum) {
+      page.drawText(String(qNum), {
+        x: isAqaBoxStyle ? 20.5 * MM : 56.7,
+        y: isAqaBoxStyle ? (curY - 4.8 * MM) : (curY - 10.5),
+        size: isAqaBoxStyle ? 11 : 10.91,
+        font: isAqaBoxStyle ? helvBold : timesBold,
+        color: rgb(0, 0, 0),
+      });
+    }
 
-    // Slice rendered canvas across pages if tall
+    // Slice rendered canvas across pages (nudge to clean white row on tall math blocks)
     let srcY = 0;
     while (srcY < rdata.height) {
       const availPts = curY - minBotY;
       if (availPts < 18 * MM) {
         newBodyPage(false);
       }
-      const maxSlicePx = Math.max(40, Math.floor((curY - minBotY) / scale));
-      const nextSrcY = Math.min(rdata.height, srcY + maxSlicePx);
+      const rawNext = Math.min(rdata.height, srcY + Math.max(40, Math.floor((curY - minBotY) / scale)));
+      const nextSrcY = rawNext < rdata.height ? findCleanSliceRow(rdata.canvas, rawNext, srcY) : rdata.height;
       const sliceBytes = await sliceCanvasForPage(rdata.canvas, srcY, nextSrcY);
       const pdfImg = await pdfDoc.embedPng(sliceBytes);
       const sliceH = (nextSrcY - srcY) * scale;
@@ -1133,6 +1410,8 @@ export async function generateOnlinePdfBytes(questions, meta = {}) {
       const qp = questionPages[pi];
       drawAqaBoxFooter(qp.page, qp.pageNum, fonts, shortCode, pi < questionPages.length - 1);
     }
+  } else {
+    drawStepBlankPage(pdfDoc, fonts);
   }
 
   // Optional Worked Solutions Pages

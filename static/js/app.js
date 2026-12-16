@@ -939,10 +939,26 @@ export function mountMultiTopicCombobox(mountEl, opts = {}) {
     const qLow = query.trim().toLowerCase();
     const available = topics.filter((t) => !selectedSet.has(t.id));
     const matched = qLow ? available.filter((t) => labelFor(t).toLowerCase().includes(qLow)) : available;
+    const actionBar = !qLow && (available.length > 0 || values.length > 0) ? `
+      <div style="display:flex;justify-content:space-between;gap:6px;padding:6px 10px;border-bottom:1px solid var(--border);background:var(--surface-subtle);font-size:12px;">
+        ${available.length ? `<button type="button" class="btn-ghost btn-sm" data-mt-select-all="1">Select All (${topics.length})</button>` : '<span></span>'}
+        ${values.length ? `<button type="button" class="btn-ghost btn-sm" data-mt-clear-all="1">Clear All</button>` : ''}
+      </div>
+    ` : '';
     const rows = matched.slice(0, 80).map((t) => `
       <div class="topic-combo-opt" data-tid="${escHtml(t.id)}">+ ${escHtml(labelFor(t))}</div>
     `).join('');
-    menu.innerHTML = rows || `<div class="muted" style="padding:8px 10px;font-size:12.5px;">${available.length ? 'No matching topic' : 'All available topics selected'}</div>`;
+    menu.innerHTML = actionBar + (rows || `<div class="muted" style="padding:8px 10px;font-size:12.5px;">${available.length ? 'No matching topic' : 'All available topics selected'}</div>`);
+    menu.querySelector('[data-mt-select-all]')?.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      menu.classList.add('hidden');
+      onChange(topics.map((t) => t.id));
+    });
+    menu.querySelector('[data-mt-clear-all]')?.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      menu.classList.add('hidden');
+      onChange([]);
+    });
     menu.querySelectorAll('.topic-combo-opt').forEach((row) => {
       row.addEventListener('mousedown', (e) => {
         e.preventDefault();

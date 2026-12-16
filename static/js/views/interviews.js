@@ -266,6 +266,9 @@ export async function renderInterviewsView(container, params = {}) {
             </div>
             <div class="flex items-center gap-2 wrap">
               <span class="muted" id="int-match-count" style="font-size:12.5px;">${qRes.total} matching</span>
+              <button type="button" class="btn btn-sm" id="int-sel-page-btn">Select Page</button>
+              <button type="button" class="btn btn-sm" id="int-sel-all-btn">Select All</button>
+              <button type="button" class="btn-ghost btn-sm" id="int-clear-sel-btn">Clear</button>
               <button class="btn btn-sm" id="int-pick-n-btn">Quick Sheet PDF (First N)</button>
               <button class="btn-primary btn-sm" id="int-gen-sel-btn" ${selectedIds.size === 0 ? 'disabled' : ''}>Download PDF (${selectedIds.size} selected)</button>
             </div>
@@ -605,6 +608,27 @@ export async function renderInterviewsView(container, params = {}) {
       });
     };
 
+    container.querySelector('#int-sel-page-btn')?.addEventListener('click', () => {
+      const items = qRes.items || [];
+      if (!items.length) { toast('No questions on this page.'); return; }
+      items.forEach((q) => selectedIds.add(q.id));
+      container.querySelectorAll('[data-sel-qid]').forEach((cb) => { cb.checked = selectedIds.has(cb.dataset.selQid); });
+      syncIntSelectionUi();
+      toast(`Selected all ${items.length} questions on this page.`);
+    });
+    container.querySelector('#int-sel-all-btn')?.addEventListener('click', () => {
+      const ids = qRes.all_matching_ids || [];
+      if (!ids.length) { toast('No matching questions.'); return; }
+      ids.forEach((id) => selectedIds.add(id));
+      container.querySelectorAll('[data-sel-qid]').forEach((cb) => { cb.checked = selectedIds.has(cb.dataset.selQid); });
+      syncIntSelectionUi();
+      toast(qRes.total > ids.length ? `Selected first ${ids.length} of ${qRes.total} matching questions.` : `Selected all ${ids.length} matching questions.`);
+    });
+    container.querySelector('#int-clear-sel-btn')?.addEventListener('click', () => {
+      selectedIds.clear();
+      container.querySelectorAll('[data-sel-qid]').forEach((cb) => { cb.checked = false; });
+      syncIntSelectionUi();
+    });
     container.querySelector('#int-gen-sel-btn')?.addEventListener('click', () => openPdfModal(Array.from(selectedIds), false));
     container.querySelector('#int-pick-n-btn')?.addEventListener('click', () => {
       if (!qRes.all_matching_ids.length) { toast('No matching questions.'); return; }

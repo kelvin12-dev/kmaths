@@ -15,7 +15,7 @@ import {
   toast,
   trackLabel,
 } from '../app.js';
-import { copyQuestionScreenshot } from '../screenshot_copy.js';
+import { copyImageUrlScreenshot, copyQuestionScreenshot } from '../screenshot_copy.js';
 
 function cleanTbTitle(q) {
   const ex = q.exercise_name || '';
@@ -99,9 +99,11 @@ export async function renderTextbooksView(container, params = {}) {
       <div class="flex items-center justify-between wrap gap-2">
         <div>
           <div style="font-weight:600;font-size:15.5px;">Further Maths &amp; A-Level Maths Textbooks</div>
-          <div class="section-sub">Curated Green, Blue, Red &amp; Purple exercises across all 4 AQA textbooks — filter by textbook, topic, chapter, or exercise.</div>
+          <div class="section-sub">Curated Green, Blue, Red &amp; Purple exercises across all ${books.length} AQA textbooks — filter by textbook, topic, chapter, or exercise.</div>
         </div>
         <div class="flex gap-2 wrap">
+          <button type="button" class="btn btn-sm" id="tb-select-all-btn">Select All</button>
+          <button type="button" class="btn-ghost btn-sm" id="tb-clear-sel-btn">Clear</button>
           <button class="btn-primary btn-sm" id="tb-pdf-btn" disabled>Generate Worksheet PDF (0)</button>
         </div>
       </div>
@@ -109,7 +111,7 @@ export async function renderTextbooksView(container, params = {}) {
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin-top:12px;">
         <input type="search" id="tb-q" value="${escHtml(searchQ)}" placeholder="Search topic (e.g. Matrices, Integration), chapter, exercise (3B) or question..." />
         <select id="tb-book">
-          <option value="">All 4 Textbooks (${allItems.length})</option>
+          <option value="">All ${books.length} Textbooks (${allItems.length})</option>
           ${books.map((b) => `<option value="${escHtml(b.id)}" ${bookId === b.id ? 'selected' : ''}>${escHtml(b.title)} (${b.count})</option>`).join('')}
         </select>
         <div id="tb-topic-wrap"></div>
@@ -137,8 +139,11 @@ export async function renderTextbooksView(container, params = {}) {
   const topicWrap = container.querySelector('#tb-topic-wrap');
   const exSel = container.querySelector('#tb-ex');
   const pdfBtn = container.querySelector('#tb-pdf-btn');
+  const selectAllBtn = container.querySelector('#tb-select-all-btn');
+  const clearSelBtn = container.querySelector('#tb-clear-sel-btn');
   const countLbl = container.querySelector('#tb-count-lbl');
   const resultsWrap = container.querySelector('#tb-results-wrap');
+  let lastFiltered = [];
 
   const syncTopicCombo = () => {
     const base = allItems.filter((q) => !bookId || q.book_id === bookId);
@@ -262,6 +267,7 @@ export async function renderTextbooksView(container, params = {}) {
     });
 
     const shown = filtered.slice(0, pageLimit);
+    lastFiltered = filtered;
     countLbl.textContent = `${filtered.length} matching questions${filtered.length > shown.length ? ` (showing ${shown.length})` : ''}`;
     syncSelectionBar();
 
@@ -290,7 +296,7 @@ export async function renderTextbooksView(container, params = {}) {
 
     const activeExamples = [];
     const seenWeImg = new Set();
-    if (exerciseName || filtered.length <= 24) {
+    if (exerciseName || topicFilter || filtered.length <= 36) {
       for (const exMeta of exercisesMeta) {
         if (bookId && exMeta.book_id !== bookId) continue;
         if (topicFilter && exMeta.topic !== topicFilter) continue;
@@ -301,7 +307,7 @@ export async function renderTextbooksView(container, params = {}) {
             activeExamples.push({ ...we, exName: exMeta.exercise_name });
           }
         }
-        if (activeExamples.length >= 12) break;
+        if (activeExamples.length >= 16) break;
       }
     }
 
@@ -319,12 +325,12 @@ export async function renderTextbooksView(container, params = {}) {
       </div>
     ` : '';
 
-    const examplesPanelHtml = (exerciseName && activeExamples.length) ? `
+    const examplesPanelHtml = ((exerciseName || activeExamples.length) && activeExamples.length) ? `
       <div class="card mb-2" style="padding:14px 16px;border-left:4px solid var(--ok);">
         <div class="flex items-center justify-between wrap gap-2">
           <div>
-            <div style="font-weight:600;font-size:14px;">${ICONS.book} Worked Examples for ${escHtml(exerciseName)} (${activeExamples.length})</div>
-            <div class="muted" style="font-size:12px;">Included directly with ${escHtml(exerciseName)} so you can revise the example methods before practising.</div>
+            <div style="font-weight:600;font-size:14px;">${ICONS.book} Worked Examples${exerciseName ? ` for ${escHtml(exerciseName)}` : ''} (${activeExamples.length})</div>
+            <div class="muted" style="font-size:12px;">Click <strong>Copy Question</strong> to copy just the example prompt without the solution attached.</div>
           </div>
           <button type="button" class="btn btn-sm" id="tb-toggle-examples-btn">${showExamples ? 'Hide Worked Examples' : `Show Worked Examples (${activeExamples.length})`}</button>
         </div>
@@ -332,7 +338,13 @@ export async function renderTextbooksView(container, params = {}) {
           <div style="display:flex;flex-direction:column;gap:12px;">
             ${activeExamples.map((we) => `
               <div class="card" style="padding:12px;background:var(--surface-subtle);">
-                <div style="font-weight:600;font-size:13px;margin-bottom:6px;">${escHtml(we.title || 'Worked Example')}</div>
+                <div class="flex items-center justify-between wrap gap-2" style="margin-bottom:6px;">
+                  <div style="font-weight:600;font-size:13px;">${escHtml(we.title || 'Worked Example')}${!exerciseName && we.exName ? ` <span class="muted" style="font-weight:400;">(${escHtml(we.exName)})</span>` : ''}</div>
+                  <div class="flex gap-1 wrap">
+                    <button type="button" class="btn btn-sm" data-copy-we-q="${escHtml(we.question_image || we.image)}" data-we-title="${escHtml(we.title || 'Worked Example')}">${ICONS.copy} Copy Question</button>
+                    <button type="button" class="btn-ghost btn-sm" data-copy-we-full="${escHtml(we.image)}" data-we-title="${escHtml(we.title || 'Worked Example')}">Copy w/ Solution</button>
+                  </div>
+                </div>
                 <div class="question-canvas" style="display:flex;flex-direction:column;gap:8px;">
                   <img src="${escHtml(resolveScanUrl(we.image))}" class="question-crop-img tb-ex-img" alt="${escHtml(we.title || 'Worked Example')}" />
                 </div>
@@ -402,6 +414,18 @@ export async function renderTextbooksView(container, params = {}) {
         openImageLightbox(im.src, im.alt || 'Worked Example');
       });
     });
+    resultsWrap.querySelectorAll('[data-copy-we-q]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        copyImageUrlScreenshot(btn.dataset.copyWeQ, `${btn.dataset.weTitle || 'Worked Example'} (Question)`);
+      });
+    });
+    resultsWrap.querySelectorAll('[data-copy-we-full]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        copyImageUrlScreenshot(btn.dataset.copyWeFull, `${btn.dataset.weTitle || 'Worked Example'} (Full)`);
+      });
+    });
     resultsWrap.querySelectorAll('[data-stop], [data-tb-sel]').forEach((el) => {
       el.addEventListener('click', (e) => e.stopPropagation());
     });
@@ -466,6 +490,24 @@ export async function renderTextbooksView(container, params = {}) {
       syncSaved();
       renderResults();
     }, 180);
+  });
+
+  selectAllBtn?.addEventListener('click', () => {
+    const cap = 250;
+    const toAdd = lastFiltered.slice(0, cap);
+    for (const q of toAdd) selectedIds.add(q.id);
+    syncSaved();
+    resultsWrap.querySelectorAll('[data-tb-sel]').forEach((cb) => {
+      cb.checked = selectedIds.has(cb.dataset.tbSel);
+    });
+    syncSelectionBar();
+    toast(lastFiltered.length > cap ? `Selected first ${cap} matching questions (narrow filter for fewer).` : `Selected all ${toAdd.length} matching questions.`);
+  });
+  clearSelBtn?.addEventListener('click', () => {
+    selectedIds.clear();
+    syncSaved();
+    resultsWrap.querySelectorAll('[data-tb-sel]').forEach((cb) => { cb.checked = false; });
+    syncSelectionBar();
   });
 
   pdfBtn.addEventListener('click', () => {

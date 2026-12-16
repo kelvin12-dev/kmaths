@@ -33,6 +33,7 @@ export async function renderExploreView(container) {
         status: '',
         year_min: '',
         year_max: '',
+        step_levels: [],
         q: '',
         page: 1,
       },
@@ -108,6 +109,7 @@ export async function renderExploreView(container) {
   const renderResultsOnly = async () => {
     const seq = ++reqSeq;
     const showAqaSpecOpt = (filters.track === 'alevel_fm' || filters.track === 'alevel_maths') && filters.board === 'AQA';
+    const stepLvls = Array.isArray(filters.step_levels) ? filters.step_levels : [];
     const qs = new URLSearchParams({
       track: filters.track,
       board: filters.board,
@@ -119,6 +121,7 @@ export async function renderExploreView(container) {
       status: filters.status,
       year_min: filters.year_min,
       year_max: filters.year_max,
+      step_levels: (!filters.track || filters.track === 'step') ? stepLvls.join(',') : '',
       q: filters.q,
       page: String(filters.page),
       limit: '24',
@@ -259,6 +262,11 @@ export async function renderExploreView(container) {
     wasSingleModule = exState.wasSingleModule = cascade.singleModule;
 
     const showAqaSpecOpt = (filters.track === 'alevel_fm' || filters.track === 'alevel_maths') && filters.board === 'AQA';
+    const showStepLevelBar = !filters.track || filters.track === 'step';
+    const curStepLvls = Array.isArray(filters.step_levels) ? filters.step_levels : [];
+    const yearsDesc = [];
+    for (let y = 2026; y >= 1987; y -= 1) yearsDesc.push(String(y));
+    const exactYearVal = (filters.year_min && filters.year_min === filters.year_max) ? String(filters.year_min) : '';
 
     const trackCounts = state.bootstrap?.counts_by_track || {};
     const trackOrder = [
@@ -295,8 +303,18 @@ export async function renderExploreView(container) {
             <label><input type="checkbox" id="exp-al" ${filters.alevel_suitable ? 'checked' : ''} /> A-Level suitable</label>
             ${showAqaSpecOpt ? `<label title="Also pull questions from Edexcel, OCR, IAL &amp; suitable AEA that match the AQA specification"><input type="checkbox" id="exp-aqa-spec" ${filters.aqa_spec_cross ? 'checked' : ''} /> Include AQA-spec (other boards &amp; AEA)</label>` : ''}
             <label title="Hide topic tags to avoid giving away the method"><input type="checkbox" id="exp-spoiler" ${spoilerSafe ? 'checked' : ''} /> Spoiler-safe</label>
-            <input type="number" id="exp-ymin" placeholder="Year ≥" min="1987" max="2026" value="${escHtml(filters.year_min)}" style="width:86px;padding:4px 8px;" />
-            <input type="number" id="exp-ymax" placeholder="Year ≤" min="1987" max="2026" value="${escHtml(filters.year_max)}" style="width:86px;padding:4px 8px;" />
+            <select id="exp-year" style="padding:4px 8px;" title="Filter to a specific year">
+              <option value="">Any Year</option>
+              ${yearsDesc.map((y) => `<option value="${y}" ${exactYearVal === y ? 'selected' : ''}>${y}</option>`).join('')}
+            </select>
+            <select id="exp-ymin" style="padding:4px 8px;" title="From year">
+              <option value="">From Year</option>
+              ${yearsDesc.slice().reverse().map((y) => `<option value="${y}" ${String(filters.year_min || '') === y ? 'selected' : ''}>From ${y}</option>`).join('')}
+            </select>
+            <select id="exp-ymax" style="padding:4px 8px;" title="To year">
+              <option value="">To Year</option>
+              ${yearsDesc.map((y) => `<option value="${y}" ${String(filters.year_max || '') === y ? 'selected' : ''}>To ${y}</option>`).join('')}
+            </select>
             <select id="exp-status" style="padding:4px 8px;">
               <option value="">Any Status</option>
               <option value="unseen" ${filters.status === 'unseen' ? 'selected' : ''}>Unseen</option>
@@ -307,10 +325,24 @@ export async function renderExploreView(container) {
           </div>
           <div class="flex items-center gap-2 wrap">
             <span class="muted" id="exp-match-count" style="font-size:12.5px;">Loading...</span>
+            <button type="button" class="btn btn-sm" id="exp-sel-page-btn" title="Select all questions shown on this page">Select Page</button>
+            <button type="button" class="btn btn-sm" id="exp-sel-all-btn" title="Select matching questions for Practice Paper / Worksheet">Select All</button>
+            <button type="button" class="btn-ghost btn-sm" id="exp-clear-sel-btn">Clear</button>
             <button class="btn btn-sm" id="exp-pick-n-btn">Quick PDF (First N)</button>
             <button class="btn-primary btn-sm" id="exp-gen-sel-btn" ${selectedIds.size === 0 ? 'disabled' : ''}>Generate PDF (${selectedIds.size} selected)</button>
           </div>
         </div>
+        ${showStepLevelBar ? `
+          <div class="flex items-center gap-2 wrap mt-2 pt-2" style="border-top:1px solid var(--border);font-size:12.5px;">
+            <span class="muted" style="font-weight:600;">STEP Paper:</span>
+            <button type="button" class="btn-ghost btn-sm ${curStepLvls.length === 0 || curStepLvls.length === 3 ? 'active' : ''}" data-step-lvl="ALL" style="${(curStepLvls.length === 0 || curStepLvls.length === 3) ? 'background:var(--accent-soft);color:var(--accent);font-weight:600;' : ''}">All STEP (1 / 2 / 3)</button>
+            ${['STEP 1', 'STEP 2', 'STEP 3'].map((lvl) => {
+              const on = curStepLvls.includes(lvl);
+              return `<button type="button" class="btn-ghost btn-sm ${on ? 'active' : ''}" data-step-lvl="${lvl}" style="${on ? 'background:var(--accent);color:#fff;font-weight:600;' : ''}">${lvl}</button>`;
+            }).join('')}
+            <span class="muted" style="font-size:11.5px;">(Toggle any combination, e.g. STEP 1 + 2 or STEP 2 + 3)</span>
+          </div>
+        ` : ''}
       </div>
       <div id="explore-results-wrap"><div class="muted">Loading matching questions...</div></div>
     `;
@@ -360,13 +392,51 @@ export async function renderExploreView(container) {
       },
     });
     bindFilter('#exp-status', 'status');
-    bindFilter('#exp-ymin', 'year_min');
-    bindFilter('#exp-ymax', 'year_max');
+    const yearExactEl = container.querySelector('#exp-year');
+    const yearMinEl = container.querySelector('#exp-ymin');
+    const yearMaxEl = container.querySelector('#exp-ymax');
+    yearExactEl?.addEventListener('change', (e) => {
+      const y = e.target.value;
+      filters.year_min = y;
+      filters.year_max = y;
+      if (yearMinEl) yearMinEl.value = y;
+      if (yearMaxEl) yearMaxEl.value = y;
+      filters.page = 1;
+      renderResultsOnly();
+    });
+    const onYearRangeChange = () => {
+      filters.year_min = yearMinEl?.value || '';
+      filters.year_max = yearMaxEl?.value || '';
+      if (yearExactEl) {
+        yearExactEl.value = (filters.year_min && filters.year_min === filters.year_max) ? filters.year_min : '';
+      }
+      filters.page = 1;
+      renderResultsOnly();
+    };
+    yearMinEl?.addEventListener('change', onYearRangeChange);
+    yearMaxEl?.addEventListener('change', onYearRangeChange);
+    container.querySelectorAll('[data-step-lvl]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const val = btn.dataset.stepLvl;
+        let cur = Array.isArray(filters.step_levels) ? [...filters.step_levels] : [];
+        if (val === 'ALL') {
+          cur = [];
+        } else if (cur.includes(val)) {
+          cur = cur.filter((x) => x !== val);
+        } else {
+          cur.push(val);
+        }
+        if (cur.length === 3) cur = [];
+        filters.step_levels = cur;
+        filters.page = 1;
+        renderPage();
+      });
+    });
     bindFilter('#exp-short', 'short_only', true);
     bindFilter('#exp-al', 'alevel_suitable', true);
     bindFilter('#exp-aqa-spec', 'aqa_spec_cross', true);
     container.querySelector('#exp-reset-btn')?.addEventListener('click', () => {
-      Object.assign(filters, { track: '', board: '', module: '', topic: '', short_only: false, alevel_suitable: false, aqa_spec_cross: true, status: '', year_min: '', year_max: '', q: '', page: 1 });
+      Object.assign(filters, { track: '', board: '', module: '', topic: '', short_only: false, alevel_suitable: false, aqa_spec_cross: true, status: '', year_min: '', year_max: '', step_levels: [], q: '', page: 1 });
       exState.wasSingleBoard = false;
       exState.wasSingleModule = false;
       renderPage();
@@ -393,6 +463,27 @@ export async function renderExploreView(container) {
       }, 260);
     });
 
+    container.querySelector('#exp-sel-page-btn')?.addEventListener('click', () => {
+      const items = lastRes.items || [];
+      if (!items.length) { toast('No questions on this page.'); return; }
+      items.forEach((q) => selectedIds.add(q.id));
+      syncSelected();
+      renderResultsOnly();
+      toast(`Selected all ${items.length} questions on this page.`);
+    });
+    container.querySelector('#exp-sel-all-btn')?.addEventListener('click', () => {
+      const ids = lastRes.all_matching_ids || [];
+      if (!ids.length) { toast('No matching questions.'); return; }
+      ids.forEach((id) => selectedIds.add(id));
+      syncSelected();
+      renderResultsOnly();
+      toast(lastRes.total > ids.length ? `Selected first ${ids.length} of ${lastRes.total} matching questions.` : `Selected all ${ids.length} matching questions.`);
+    });
+    container.querySelector('#exp-clear-sel-btn')?.addEventListener('click', () => {
+      selectedIds.clear();
+      syncSelected();
+      renderResultsOnly();
+    });
     container.querySelector('#exp-gen-sel-btn').addEventListener('click', () => {
       openPdfModal(Array.from(selectedIds), false);
     });

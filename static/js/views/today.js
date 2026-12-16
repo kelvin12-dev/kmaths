@@ -120,8 +120,8 @@ export async function renderTodayView(container) {
   `;
 
   const sections = [
-    { key: 'alevel_fm', title: 'Further Mathematics', sub: '3 Pure problems & 1 Further Statistics problem.' },
-    { key: 'alevel_maths', title: 'A-Level Mathematics', sub: '1 Pure problem & 1 Statistics problem.' },
+    { key: 'alevel_fm', title: 'Further Mathematics', sub: '2 Pure · 2 Statistics · 2 Discrete (AQA spec).' },
+    { key: 'alevel_maths', title: 'A-Level Mathematics', sub: '2 Pure · 1 Statistics · 1 Mechanics.' },
   ];
 
   for (const sec of sections) {

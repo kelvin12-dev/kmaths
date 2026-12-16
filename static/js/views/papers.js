@@ -1,4 +1,4 @@
-import { api, bindPrivateResourceHubEvents, diffLabel, downloadBlobFile, escHtml, getCascadingOptions, mountMultiTopicCombobox, navigate, renderPrivateResourceHubHtml, state, toast, trackLabel } from '../app.js';
+import { api, bindPrivateResourceHubEvents, diffLabel, downloadBlobFile, escHtml, getCascadingOptions, mountMultiTopicCombobox, navigate, openPdfExportModal, renderPrivateResourceHubHtml, state, toast, trackLabel } from '../app.js';
 
 export async function renderPapersView(container) {
   const papersRes = await api('/api/papers');
@@ -10,6 +10,7 @@ export async function renderPapersView(container) {
       tab: 'generator',
       previewPaper: null,
       paperTrackFilter: '',
+      paperYearFilter: '',
       hubSearch: '',
       genOpts: {
         paper_type: 'alevel_maths',
@@ -17,7 +18,8 @@ export async function renderPapersView(container) {
         module: 'All',
         topics: [],
         mix_sources: ['alevel_maths', 'alevel_fm', 'step'],
-        step_level: 'STEP 1',
+        step_level: 'Any',
+        step_levels: [],
         target_marks: 100,
         num_questions: 12,
         set_name: 'Set A',
@@ -35,6 +37,7 @@ export async function renderPapersView(container) {
   let tab = saved.tab || 'generator';
   let previewPaper = saved.previewPaper || null;
   let paperTrackFilter = saved.paperTrackFilter || '';
+  let paperYearFilter = saved.paperYearFilter || '';
   let paperSearch = saved.paperSearch || '';
   let hubData = null;
   if (tab === 'resources') {
@@ -42,6 +45,7 @@ export async function renderPapersView(container) {
   }
   const genOpts = saved.genOpts;
   if (!Array.isArray(genOpts.topics)) genOpts.topics = [];
+  if (!Array.isArray(genOpts.step_levels)) genOpts.step_levels = [];
   if (!Array.isArray(genOpts.mix_sources) || !genOpts.mix_sources.length) {
     genOpts.mix_sources = ['alevel_maths', 'alevel_fm', 'step'];
   }
@@ -151,7 +155,11 @@ export async function renderPapersView(container) {
 
   const render = () => {
     const cfg = getPaperConfig();
-    const filteredPapers = papers.filter((p) => !paperTrackFilter || p.track === paperTrackFilter);
+    const idxYearsDesc = Array.from(new Set(papers.map((p) => Number(p.year || 0)).filter(Boolean))).sort((a, b) => b - a);
+    const curStepLvls = Array.isArray(genOpts.step_levels) ? genOpts.step_levels : [];
+    const previewSelected = previewPaper
+      ? new Set(previewPaper.selected_qids || (previewPaper.questions || []).map((q) => q.id))
+      : new Set();
 
     const styleBadge = genOpts.pdf_format === 'step_modern'
       ? 'PDF Template: 2010+ STEP 12pt Computer Modern Serif · kmaths Cover'
@@ -265,14 +273,15 @@ export async function renderPapersView(container) {
             </div>
             ${(genOpts.paper_type === 'step' || (genOpts.paper_type === 'mixed_all' && genOpts.mix_sources.includes('step'))) ? `
               <div>
-                <label style="font-size:12px;font-weight:600;">STEP Level</label>
-                <select id="gen-step-lvl" style="width:100%;margin-top:4px;">
-                  <option value="Any" ${genOpts.step_level === 'Any' ? 'selected' : ''}>Any STEP (1 / 2 / 3)</option>
-                  <option value="Accessible" ${genOpts.step_level === 'Accessible' ? 'selected' : ''}>Accessible / Everyday STEP</option>
-                  <option value="STEP 1" ${genOpts.step_level === 'STEP 1' ? 'selected' : ''}>STEP 1</option>
-                  <option value="STEP 2" ${genOpts.step_level === 'STEP 2' ? 'selected' : ''}>STEP 2</option>
-                  <option value="STEP 3" ${genOpts.step_level === 'STEP 3' ? 'selected' : ''}>STEP 3</option>
-                </select>
+                <label style="font-size:12px;font-weight:600;">STEP Papers (Select 1, 2, 3 or combine)</label>
+                <div class="flex gap-1 wrap mt-1">
+                  <button type="button" class="btn-ghost btn-sm" data-gen-step-lvl="ALL" style="${(!curStepLvls.length && genOpts.step_level !== 'Accessible') ? 'background:var(--accent-soft);color:var(--accent);font-weight:600;' : ''}">All</button>
+                  <button type="button" class="btn-ghost btn-sm" data-gen-step-lvl="Accessible" style="${(genOpts.step_level === 'Accessible' && !curStepLvls.length) ? 'background:var(--accent);color:#fff;font-weight:600;' : ''}">Accessible</button>
+                  ${['STEP 1', 'STEP 2', 'STEP 3'].map((lvl) => {
+                    const on = curStepLvls.includes(lvl);
+                    return `<button type="button" class="btn-ghost btn-sm" data-gen-step-lvl="${lvl}" style="${on ? 'background:var(--accent);color:#fff;font-weight:600;' : ''}">${lvl}</button>`;
+                  }).join('')}
+                </div>
               </div>
             ` : '<div></div>'}
             <div class="flex items-center gap-3 wrap" style="padding-top:20px;font-size:13px;">
@@ -286,7 +295,13 @@ export async function renderPapersView(container) {
 
           ${genOpts.paper_type === 'mixed_all' ? `
             <div class="mt-2" style="padding:10px 12px;border-radius:8px;background:var(--surface-subtle);border:1px solid var(--border);">
-              <div style="font-size:12px;font-weight:600;margin-bottom:6px;">Choose Where Questions Come From:</div>
+              <div class="flex items-center justify-between wrap gap-2" style="margin-bottom:6px;">
+                <span style="font-size:12px;font-weight:600;">Choose Where Questions Come From:</span>
+                <div class="flex gap-1">
+                  <button type="button" class="btn-ghost btn-sm" id="mix-src-all-btn">Select All Sources</button>
+                  <button type="button" class="btn-ghost btn-sm" id="mix-src-reset-btn">Default Mix</button>
+                </div>
+              </div>
               <div class="flex items-center gap-3 wrap" style="font-size:13px;">
                 ${[
                   ['alevel_maths', 'A-Level Maths'],
@@ -314,10 +329,12 @@ export async function renderPapersView(container) {
             <div class="flex items-center justify-between wrap gap-2 mb-2">
               <div>
                 <div style="font-weight:600;font-size:15.5px;">kmaths Papers: ${escHtml(previewPaper.title)} (${escHtml(previewPaper.set_name || genOpts.set_name)})</div>
-                <div class="section-sub">${escHtml(previewPaper.subtitle)} · ${escHtml(previewPaper.paper_date || genOpts.paper_date)} · ${previewPaper.duration_label} · ${previewPaper.total_marks} marks (${previewPaper.questions.length} questions)</div>
+                <div class="section-sub">${escHtml(previewPaper.subtitle)} · ${escHtml(previewPaper.paper_date || genOpts.paper_date)} · ${previewPaper.duration_label} · <span id="prev-sel-summary">${previewSelected.size}/${previewPaper.questions.length} selected (${previewPaper.total_marks}m)</span></div>
                 ${previewPaper.note ? `<div class="badge warn mt-1">${escHtml(previewPaper.note)}</div>` : ''}
               </div>
-              <div class="flex gap-2">
+              <div class="flex gap-2 wrap">
+                <button type="button" class="btn btn-sm" id="prev-sel-all-btn">Select All</button>
+                <button type="button" class="btn-ghost btn-sm" id="prev-clear-sel-btn">Deselect All</button>
                 <button class="btn-primary" id="run-preview-timed-btn">Do This Paper Online</button>
                 <button class="btn" id="dl-preview-pdf-btn">Download This PDF</button>
               </div>
@@ -326,7 +343,10 @@ export async function renderPapersView(container) {
               ${previewPaper.questions.map((q, idx) => `
                 <div class="card" style="padding:12px 14px;">
                   <div class="flex items-center justify-between gap-2">
-                    <span class="badge blue">Q${idx + 1} · ${escHtml(trackLabel(q.track))} (${escHtml(q.board || '')})</span>
+                    <label class="flex items-center gap-2" style="cursor:pointer;">
+                      <input type="checkbox" data-prev-chk="${escHtml(q.id)}" ${previewSelected.has(q.id) ? 'checked' : ''} />
+                      <span class="badge blue">Q${idx + 1} · ${escHtml(trackLabel(q.track))} (${escHtml(q.board || '')})</span>
+                    </label>
                     <span class="badge">${q.marks} marks · ${escHtml(diffLabel(q.difficulty))}</span>
                   </div>
                   <div class="mt-1" style="font-weight:600;font-size:13.5px;">${escHtml(q.title)}</div>
@@ -344,9 +364,13 @@ export async function renderPapersView(container) {
       ${tab === 'index' ? `
         <div class="card">
           <div class="flex items-center justify-between wrap gap-2 mb-3">
-            <div style="font-weight:600;">Past Papers Index (STEP 1987–2026, AEA, A-Level &amp; IAL FM)</div>
+            <div style="font-weight:600;">Past Papers Index (STEP 1987–2026, AEA, A-Level &amp; IAL FM, 2025 Papers)</div>
             <div class="flex items-center gap-2 wrap">
-              <input type="search" id="idx-paper-search" placeholder="Search paper title or year..." value="${escHtml(paperSearch)}" style="min-width:210px;" />
+              <input type="search" id="idx-paper-search" placeholder="Search paper title or code..." value="${escHtml(paperSearch)}" style="min-width:200px;" />
+              <select id="idx-year-filter">
+                <option value="">All Years</option>
+                ${idxYearsDesc.map((y) => `<option value="${y}" ${String(paperYearFilter) === String(y) ? 'selected' : ''}>${y}</option>`).join('')}
+              </select>
               <select id="idx-track-filter">
                 <option value="">All Papers</option>
                 ${idxTracksPresent.map(([tid, label]) => `<option value="${escHtml(tid)}" ${paperTrackFilter === tid ? 'selected' : ''}>${escHtml(label)}</option>`).join('')}
@@ -482,9 +506,37 @@ export async function renderPapersView(container) {
         genOpts.num_questions = Number(e.target.value);
         resetPreview();
       });
-      container.querySelector('#gen-step-lvl')?.addEventListener('change', (e) => {
-        genOpts.step_level = e.target.value;
+      container.querySelector('#mix-src-all-btn')?.addEventListener('click', () => {
+        genOpts.mix_sources = ['alevel_maths', 'alevel_fm', 'step', 'aea', 'interview', 'cambridge_ia'];
         resetPreview();
+        render();
+      });
+      container.querySelector('#mix-src-reset-btn')?.addEventListener('click', () => {
+        genOpts.mix_sources = ['alevel_maths', 'alevel_fm', 'step'];
+        resetPreview();
+        render();
+      });
+      container.querySelectorAll('[data-gen-step-lvl]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const v = btn.dataset.genStepLvl;
+          let cur = Array.isArray(genOpts.step_levels) ? [...genOpts.step_levels] : [];
+          if (v === 'ALL') {
+            cur = [];
+            genOpts.step_level = 'Any';
+          } else if (v === 'Accessible') {
+            cur = [];
+            genOpts.step_level = 'Accessible';
+          } else {
+            genOpts.step_level = 'Any';
+            if (cur.includes(v)) cur = cur.filter((x) => x !== v);
+            else cur.push(v);
+            if (cur.length === 3) cur = [];
+          }
+          genOpts.step_levels = cur;
+          if (cur.length === 1) genOpts.step_level = cur[0];
+          resetPreview();
+          render();
+        });
       });
       container.querySelector('#gen-sols')?.addEventListener('change', (e) => { genOpts.include_solutions = e.target.checked; });
       container.querySelector('#gen-space')?.addEventListener('change', (e) => { genOpts.working_space = e.target.checked; });
@@ -563,12 +615,52 @@ export async function renderPapersView(container) {
         }
       };
 
+      const getCheckedPreviewIds = () => {
+        if (!previewPaper) return [];
+        if (Array.isArray(previewPaper.selected_qids)) return previewPaper.selected_qids;
+        return (previewPaper.questions || []).map((q) => q.id);
+      };
+      const syncPreviewSelUi = () => {
+        if (!previewPaper) return;
+        const checkedSet = new Set(getCheckedPreviewIds());
+        const sumEl = container.querySelector('#prev-sel-summary');
+        const selMarks = (previewPaper.questions || []).filter((q) => checkedSet.has(q.id)).reduce((a, q) => a + (q.marks || 20), 0);
+        if (sumEl) sumEl.textContent = `${checkedSet.size}/${previewPaper.questions.length} selected (${selMarks}m)`;
+      };
+      container.querySelector('#prev-sel-all-btn')?.addEventListener('click', () => {
+        if (!previewPaper) return;
+        previewPaper.selected_qids = (previewPaper.questions || []).map((q) => q.id);
+        container.querySelectorAll('[data-prev-chk]').forEach((cb) => { cb.checked = true; });
+        syncPreviewSelUi();
+      });
+      container.querySelector('#prev-clear-sel-btn')?.addEventListener('click', () => {
+        if (!previewPaper) return;
+        previewPaper.selected_qids = [];
+        container.querySelectorAll('[data-prev-chk]').forEach((cb) => { cb.checked = false; });
+        syncPreviewSelUi();
+      });
+      container.querySelectorAll('[data-prev-chk]').forEach((cb) => {
+        cb.addEventListener('change', () => {
+          if (!previewPaper) return;
+          const set = new Set(getCheckedPreviewIds());
+          if (cb.checked) set.add(cb.dataset.prevChk);
+          else set.delete(cb.dataset.prevChk);
+          previewPaper.selected_qids = (previewPaper.questions || []).map((q) => q.id).filter((id) => set.has(id));
+          syncPreviewSelUi();
+        });
+      });
+
       container.querySelector('#gen-direct-pdf-btn').addEventListener('click', () => triggerDownload(null));
       container.querySelector('#dl-preview-pdf-btn')?.addEventListener('click', () => {
-        triggerDownload(previewPaper.questions.map((q) => q.id));
+        const ids = getCheckedPreviewIds();
+        if (!ids.length) { toast('Select at least one question.'); return; }
+        triggerDownload(ids);
       });
       container.querySelector('#run-preview-timed-btn')?.addEventListener('click', () => {
-        launchOnlinePaper(previewPaper);
+        const ids = getCheckedPreviewIds();
+        if (!ids.length) { toast('Select at least one question.'); return; }
+        const checkedSet = new Set(ids);
+        launchOnlinePaper({ ...previewPaper, questions: (previewPaper.questions || []).filter((q) => checkedSet.has(q.id)) });
       });
 
       container.querySelectorAll('[data-open-qid]').forEach((b) => {
@@ -576,7 +668,10 @@ export async function renderPapersView(container) {
       });
       container.querySelectorAll('[data-remove-idx]').forEach((b) => {
         b.addEventListener('click', () => {
-          previewPaper.questions.splice(Number(b.dataset.removeIdx), 1);
+          const [removed] = previewPaper.questions.splice(Number(b.dataset.removeIdx), 1);
+          if (removed && Array.isArray(previewPaper.selected_qids)) {
+            previewPaper.selected_qids = previewPaper.selected_qids.filter((id) => id !== removed.id);
+          }
           previewPaper.total_marks = previewPaper.questions.reduce((acc, q) => acc + (q.marks || 20), 0);
           saved.previewPaper = previewPaper;
           render();
@@ -588,7 +683,9 @@ export async function renderPapersView(container) {
         if (!tbody) return;
         const ql = paperSearch.trim().toLowerCase();
         const list = papers.filter((p) => (!paperTrackFilter || p.track === paperTrackFilter)
-          && (!ql || `${p.title} ${p.year} ${p.board || ''} ${p.track}`.toLowerCase().includes(ql)));
+          && (!paperYearFilter || String(p.year || '') === String(paperYearFilter))
+          && (!ql || `${p.title} ${p.paper || ''} ${p.year} ${p.board || ''} ${p.track}`.toLowerCase().includes(ql)));
+        const paperById = new Map(list.map((p) => [p.id, p]));
         tbody.innerHTML = list.map((p) => `
           <tr>
             <td style="font-weight:600;">${escHtml(p.title)} ${p.scanned ? '<span class="badge">Scan</span>' : ''}</td>
@@ -596,14 +693,20 @@ export async function renderPapersView(container) {
             <td>${p.question_ids?.length || 0}</td>
             <td>
               <div class="flex gap-2 wrap">
-                <a class="btn btn-sm" href="/api/source-pdf?rel=${encodeURIComponent(p.pdf_rel)}" target="_blank">Paper PDF ↗</a>
-                ${(p.aux_pdfs || []).map((a) => `<a class="btn-ghost btn-sm" href="/api/source-pdf?rel=${encodeURIComponent(a.pdf_rel)}" target="_blank">${escHtml(a.label)} ↗</a>`).join('')}
+                ${p.pdf_rel ? `<a class="btn btn-sm" href="/api/source-pdf?rel=${encodeURIComponent(p.pdf_rel)}" target="_blank">Paper PDF ↗</a>` : ''}
+                ${(p.aux_pdfs || []).map((a) => {
+                  const href = a.pdf_rel ? `/api/source-pdf?rel=${encodeURIComponent(a.pdf_rel)}` : escHtml(a.url || '#');
+                  return `<a class="btn-ghost btn-sm" href="${href}" target="_blank" rel="noopener">${escHtml(a.label)} ↗</a>`;
+                }).join('')}
+                ${(!p.pdf_rel && (p.question_ids?.length || 0) >= 1) ? `<button type="button" class="btn btn-sm" data-idx-gen-pdf="${escHtml(p.id)}">Generate Paper PDF</button>` : ''}
               </div>
             </td>
             <td>
-              ${(p.question_ids?.length || 0) >= 1
-                ? `<button class="btn-primary btn-sm" data-launch-paper="${escHtml(p.id)}" data-launch-track="${escHtml(p.track)}">${p.track === 'step' && p.question_ids.length >= 6 ? '3h Timed Mock' : 'Sit Online'}</button>`
-                : `<span class="muted" style="font-size:12px;">PDF Ready</span>`}
+              <div class="flex gap-1 wrap">
+                ${(p.question_ids?.length || 0) >= 1
+                  ? `<button class="btn-primary btn-sm" data-launch-paper="${escHtml(p.id)}" data-launch-track="${escHtml(p.track)}">${p.track === 'step' && p.question_ids.length >= 6 ? '3h Timed Mock' : 'Sit Online'}</button>`
+                  : `<span class="muted" style="font-size:12px;">PDF Ready</span>`}
+              </div>
             </td>
           </tr>
         `).join('') || '<tr><td colspan="5" class="muted" style="padding:18px 12px;">No matching papers found.</td></tr>';
@@ -613,11 +716,54 @@ export async function renderPapersView(container) {
             paperType: b.dataset.launchTrack || '',
           }));
         });
+        tbody.querySelectorAll('[data-idx-gen-pdf]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const p = paperById.get(b.dataset.idxGenPdf);
+            if (!p || !(p.question_ids || []).length) return;
+            const isFm = p.track === 'alevel_fm';
+            const isStep = p.track === 'step' || p.track === 'aea';
+            openPdfExportModal({
+              title: p.title,
+              subtitle: `${p.board || ''} · ${p.year || ''}`,
+              defaultFileName: p.title.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''),
+              defaultFormat: isStep ? 'step_modern' : 'aqa',
+              defaultSubject: isFm ? 'FURTHER MATHEMATICS' : 'MATHEMATICS',
+              defaultWorkingSpace: p.track === 'alevel_maths' || p.track === 'alevel_fm',
+              onDownload: async (opts) => {
+                const resPdf = await fetch('/api/pdf/worksheet', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    question_ids: p.question_ids,
+                    title: opts.title,
+                    subtitle: opts.subtitle,
+                    board: p.board || 'AQA',
+                    paper_type: p.track,
+                    pdf_format: opts.pdf_format,
+                    subject_heading: opts.subject_heading,
+                    pdf_filename: opts.pdf_filename,
+                    include_solutions: opts.include_solutions,
+                    working_space: opts.working_space,
+                  }),
+                });
+                if (!resPdf.ok) throw new Error(`HTTP ${resPdf.status}`);
+                const blob = await resPdf.blob();
+                downloadBlobFile(blob, `${opts.pdf_filename || 'kmaths_paper'}.pdf`);
+                toast('Paper PDF downloaded.');
+              },
+            });
+          });
+        });
       };
       renderIndexRows();
       container.querySelector('#idx-paper-search')?.addEventListener('input', (e) => {
         paperSearch = e.target.value;
         saved.paperSearch = paperSearch;
+        renderIndexRows();
+      });
+      container.querySelector('#idx-year-filter')?.addEventListener('change', (e) => {
+        paperYearFilter = e.target.value;
+        saved.paperYearFilter = paperYearFilter;
         renderIndexRows();
       });
       container.querySelector('#idx-track-filter').addEventListener('change', (e) => {
