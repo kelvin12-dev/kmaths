@@ -547,7 +547,10 @@ async function buildStepTypesetPngCanvas(q, qNum) {
     }
   }
 
-  const mdHtml = (md) => formatMarkdownMath(applyStepSlantedIneq(md));
+  const mdHtml = (md) => {
+    const htmlStr = formatMarkdownMath(applyStepSlantedIneq(md));
+    return htmlStr.replace(/(?<!\$)\$(?!\$)((?:\\.|[^$\\])+?)\$([.,;:!?])/g, '<span style="white-space:nowrap;">$$$1$$$2</span>');
+  };
   const partRowHtml = (lblHtml, contentHtml, leftPadPx, lblWidthPx) => `
     <div style="display:grid;grid-template-columns:${lblWidthPx}px 1fr;align-items:baseline;margin-left:${leftPadPx}px;">
       <div style="font-weight:700;">${lblHtml}</div>
@@ -1077,12 +1080,20 @@ async function drawStepCoverPage(pdfDoc, page, fonts, meta, count) {
     page.drawText(t, { x: 85.0, y: A4_H - yt, size: 12, font: f, color: black });
     yt += 13.8;
   };
+  const spaceW = helv.widthOfTextAtSize('i i', 12) - 2 * helv.widthOfTextAtSize('i', 12);
   const drawMixed = (segs) => {
     let cx = 85.0;
     for (const [t, b] of segs) {
       const f = b ? helvBold : helv;
-      page.drawText(t, { x: cx, y: A4_H - yt, size: 12, font: f, color: black });
-      cx += f.widthOfTextAtSize(t, 12);
+      const leadSp = t.startsWith(' ');
+      const trailSp = t.endsWith(' ');
+      const core = t.trim();
+      if (leadSp) cx += spaceW;
+      if (core) {
+        page.drawText(core, { x: cx, y: A4_H - yt, size: 12, font: f, color: black });
+        cx += f.widthOfTextAtSize(core, 12);
+      }
+      if (trailSp) cx += spaceW;
     }
     yt += 13.8;
   };
@@ -1296,21 +1307,6 @@ export async function generateOnlinePdfBytes(questions, meta = {}) {
     const qNum = qi + 1;
     const qMarks = Number(q.marks || 8);
 
-    if (showStepSections) {
-      const [, sPfx, sRest] = stepSecInfo(q);
-      const secFull = `${sPfx} ${sRest}`;
-      if (secFull !== lastSection) {
-        if (lastSection) {
-          if (orderedQuestions.length >= 6) newBodyPage(false);
-          else { curY -= 8 * MM; if (curY < minBotY + 45 * MM) newBodyPage(false); }
-        }
-        page.drawText(sPfx, { x: 56.7, y: curY - 12, size: 14.34, font: timesBold, color: rgb(0, 0, 0) });
-        page.drawText(sRest, { x: 151.5, y: curY - 12, size: 14.34, font: timesBold, color: rgb(0, 0, 0) });
-        curY -= 44;
-        lastSection = secFull;
-      }
-    }
-
     const rdata = await buildQuestionRenderData(q, isAqaBoxStyle, isStepStyle, qNum);
     const colLeftX = isAqaBoxStyle ? 36.5 * MM : (rdata.hasEmbeddedQNum ? 56.7 : 87.2);
     const maxColW = isAqaBoxStyle ? 148 * MM : (rdata.hasEmbeddedQNum ? 467.5 : 437.0);
@@ -1324,6 +1320,25 @@ export async function generateOnlinePdfBytes(questions, meta = {}) {
     const minNeededH = isAqaBoxStyle && workingSpace && !rdata.isMcq
       ? Math.min(totalDrawH, 90 * MM) + 34 * MM
       : Math.min(totalDrawH, 100 * MM) + 12 * MM;
+
+    if (showStepSections) {
+      const [, sPfx, sRest] = stepSecInfo(q);
+      const secFull = `${sPfx} ${sRest}`;
+      if (secFull !== lastSection) {
+        if (lastSection) {
+          if (orderedQuestions.length >= 6) {
+            newBodyPage(false);
+          } else {
+            curY -= 8 * MM;
+            if (curY - (44 + minNeededH) < minBotY) newBodyPage(false);
+          }
+        }
+        page.drawText(sPfx, { x: 56.7, y: curY - 12, size: 14.34, font: timesBold, color: rgb(0, 0, 0) });
+        page.drawText(sRest, { x: 151.5, y: curY - 12, size: 14.34, font: timesBold, color: rgb(0, 0, 0) });
+        curY -= 44;
+        lastSection = secFull;
+      }
+    }
 
     if (curY < pageTopY(pageNum) - 18 * MM && curY - minNeededH < minBotY) {
       newBodyPage(true);
