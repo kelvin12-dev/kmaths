@@ -212,6 +212,7 @@ function emptyTables() {
     crop_overrides: [],
     settings: [],
     question_boards: [],
+    reported_issues: [],
   };
 }
 
@@ -2914,6 +2915,49 @@ async function handleApiLocally(urlStr, opts = {}) {
     return jsonResp({ ok: true, settings: getSettingsDict() });
   }
 
+  if (path === '/api/reported-issues') {
+    const all = url.searchParams.get('all') === '1';
+    mem.tables.reported_issues = mem.tables.reported_issues || [];
+    const items = all ? mem.tables.reported_issues : mem.tables.reported_issues.filter((r) => (r.status || 'open') === 'open');
+    return jsonResp({ items: items.slice().sort((a, b) => (b.created_at || '').localeCompare(a.created_at || '')) });
+  }
+
+  if (path === '/api/report-issue' && method === 'POST') {
+    const body = await parseBody(opts);
+    const qid = String(body.question_id || '').trim();
+    if (!qid) return jsonResp({ ok: false, error: 'Missing question_id' }, 400);
+    mem.tables.reported_issues = mem.tables.reported_issues || [];
+    const rec = {
+      id: body.id || makeUid('rep'),
+      question_id: qid,
+      question_title: String(body.question_title || '').slice(0, 200),
+      track: String(body.track || '').slice(0, 40),
+      issue_type: String(body.issue_type || 'Bad / Cutoff Scan').slice(0, 80),
+      view_mode: String(body.view_mode || '').slice(0, 40),
+      scan_path: String(body.scan_path || '').slice(0, 240),
+      details: String(body.details || '').slice(0, 2000),
+      status: String(body.status || 'open').slice(0, 24),
+      reporter: mem.activeAccount?.username || 'guest',
+      created_at: body.created_at || nowIso(),
+    };
+    const idx = mem.tables.reported_issues.findIndex((r) => r.id === rec.id);
+    if (idx >= 0) mem.tables.reported_issues[idx] = rec;
+    else mem.tables.reported_issues.unshift(rec);
+    mem.dataRev += 1;
+    await saveUserTablesToIdb(true);
+    broadcastLocalSync({ data_rev: mem.dataRev });
+    return jsonResp({ ok: true, issue: rec, mail_to: 'kuche20@oakgrove.school' });
+  }
+
+  if (path.startsWith('/api/reported-issues/') && method === 'DELETE') {
+    const iid = decodeURIComponent(path.slice('/api/reported-issues/'.length));
+    mem.tables.reported_issues = (mem.tables.reported_issues || []).filter((r) => r.id !== iid);
+    mem.dataRev += 1;
+    await saveUserTablesToIdb(true);
+    broadcastLocalSync({ data_rev: mem.dataRev });
+    return jsonResp({ ok: true });
+  }
+
   if (path === '/api/backup/export') {
     return jsonResp({ exported_at: nowIso(), version: 1, tables: mem.tables });
   }
@@ -3455,6 +3499,16 @@ function mergeRemoteTablesIntoLocal(remoteTables = {}, remActiveQid = '', remAct
     }
   }
   mem.tables.settings = Array.from(sMap.entries()).map(([key, value]) => ({ key, value }));
+
+  const riMap = new Map((mem.tables.reported_issues || []).map((r) => [r.id, r]));
+  for (const r of (remoteTables.reported_issues || [])) {
+    if (!r || !r.id || !r.question_id) continue;
+    if (!riMap.has(r.id)) {
+      riMap.set(r.id, { ...r });
+      changed = true;
+    }
+  }
+  mem.tables.reported_issues = Array.from(riMap.values());
 
   if (remActiveQid && remActiveTs > (_cloudState.activeQidTs || '') && remActiveQid !== mem.activeQid) {
     mem.activeQid = remActiveQid;

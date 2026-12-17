@@ -200,6 +200,7 @@ export const ICONS = {
   pdf: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="M9 15l3 3 3-3"/></svg>',
   book: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
   play: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>',
+  flag: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>',
 };
 
 export function safeMathSnippet(src, maxLen = 185) {
@@ -268,6 +269,111 @@ export async function copyQuestionText(q) {
 
 export function openImageLightbox(src, title = 'Question Image') {
   openModal(title, `<div style="text-align:center"><img src="${src}" style="max-width:100%;height:auto;border-radius:6px;background:#fff;padding:8px;" /></div>`);
+}
+
+export function openReportQuestionModal(q, { viewMode = '', extraNote = '' } = {}) {
+  if (!q) return;
+  const scans = getQuestionScans(q);
+  const scanPath = scans[0] || '';
+  const modeLbl = viewMode === 'image' ? 'Original Scan' : 'Typeset Font';
+  openModal('Report Bad Scan or Question Error', `
+    <div style="font-size:13px;line-height:1.5;">
+      <div style="font-weight:700;">${escHtml(q.title || q.id)}</div>
+      <div class="muted" style="font-size:12px;">ID: <code>${escHtml(q.id)}</code> · Track: ${escHtml(trackLabel(q.track))} · Mode: ${escHtml(modeLbl)}</div>
+    </div>
+    <div class="mt-3">
+      <label style="font-size:12.5px;font-weight:600;">Issue Type</label>
+      <select id="rep-issue-type" style="width:100%;margin-top:4px;">
+        <option value="Bad / Cutoff Scan">Bad / Cutoff Scan (clipped, extra lines, blurry, or 2 questions)</option>
+        <option value="Scan Missing Question Stem">Scan Missing Question Stem (diagram only)</option>
+        <option value="Missing / Broken Diagram">Missing / Broken Diagram</option>
+        <option value="Wrong Question / Typo / Truncated">Wrong Question / Typo / Truncated Text</option>
+        <option value="Wrong or Missing Solution">Wrong or Missing Solution / Mark Scheme</option>
+      </select>
+    </div>
+    <div class="mt-2">
+      <label style="font-size:12.5px;font-weight:600;">What is wrong? (Optional details)</label>
+      <textarea id="rep-issue-details" rows="3" placeholder="e.g. Scan stops before part (b), or question text is cut off..." style="width:100%;margin-top:4px;">${escHtml(extraNote)}</textarea>
+    </div>
+    <div class="mt-3 flex items-center justify-between wrap gap-2">
+      <button type="button" class="btn btn-sm" id="rep-save-only-btn">Log Issue Only</button>
+      <div class="flex gap-2 wrap">
+        <button type="button" class="btn btn-sm" id="rep-copy-btn">Save &amp; Copy Message</button>
+        <button type="button" class="btn-primary btn-sm" id="rep-email-btn">Save &amp; Email Message</button>
+      </div>
+    </div>
+    <div class="muted mt-2" style="font-size:11.5px;">Logged issues also appear in Tools → Reported Issues for fixing.</div>
+  `);
+
+  const readPayload = () => {
+    const issue_type = document.getElementById('rep-issue-type')?.value || 'Bad / Cutoff Scan';
+    const details = document.getElementById('rep-issue-details')?.value.trim() || '';
+    return {
+      question_id: q.id,
+      question_title: q.title || q.id,
+      track: q.track || '',
+      issue_type,
+      view_mode: modeLbl,
+      scan_path: scanPath,
+      details,
+    };
+  };
+
+  const formatReportText = (p) => [
+    `kmaths Issue Report: ${p.issue_type}`,
+    `Question: ${p.question_title} (${p.question_id})`,
+    `Track / Paper: ${trackLabel(p.track)} | ${q.board || ''} | ${q.paper || ''}`,
+    `View Mode: ${p.view_mode}`,
+    p.scan_path ? `Scan File: ${p.scan_path}` : '',
+    `Details: ${p.details || '(none added)'}`,
+  ].filter(Boolean).join('\n');
+
+  const submitReport = async () => {
+    const p = readPayload();
+    const res = await api('/api/report-issue', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(p),
+    });
+    return { payload: p, mailTo: res.mail_to || 'kuche20@oakgrove.school' };
+  };
+
+  document.getElementById('rep-save-only-btn')?.addEventListener('click', async () => {
+    try {
+      await submitReport();
+      closeModal();
+      toast('Issue logged to Tools → Reported Issues.');
+    } catch (err) {
+      toast(err.message);
+    }
+  });
+
+  document.getElementById('rep-copy-btn')?.addEventListener('click', async () => {
+    try {
+      const { payload } = await submitReport();
+      const msg = formatReportText(payload);
+      try { await navigator.clipboard.writeText(msg); } catch (_) {}
+      closeModal();
+      toast('Issue saved & report message copied — paste it into any message.');
+    } catch (err) {
+      toast(err.message);
+    }
+  });
+
+  document.getElementById('rep-email-btn')?.addEventListener('click', async () => {
+    try {
+      const { payload, mailTo } = await submitReport();
+      const msg = formatReportText(payload);
+      try { await navigator.clipboard.writeText(msg); } catch (_) {}
+      const subj = encodeURIComponent(`[kmaths Bug] ${payload.issue_type}: ${payload.question_title}`);
+      const body = encodeURIComponent(msg);
+      closeModal();
+      toast('Issue saved! Opening email report & copied to clipboard.');
+      window.location.href = `mailto:${mailTo}?subject=${subj}&body=${body}`;
+    } catch (err) {
+      toast(err.message);
+    }
+  });
 }
 
 export function openPdfExportModal({
@@ -429,6 +535,7 @@ export function formatMarkdownMath(text) {
     return `\n\n@@IMG${imgs.length - 1}@@\n\n`;
   });
   s = s
+    .replace(/\\%/g, '%')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')

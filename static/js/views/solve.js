@@ -10,6 +10,7 @@ import {
   navigateBack,
   openImageLightbox,
   openModal,
+  openReportQuestionModal,
   refreshBootstrap,
   renderMathIn,
   resolveScanUrl,
@@ -110,6 +111,7 @@ export async function renderSolveView(container, params = {}) {
         <h2 style="margin:0;font-size:16.5px;letter-spacing:-0.01em;">${escHtml(q.title)}</h2>
         <div class="flex items-center gap-1 wrap">
           <button class="btn-ghost btn-sm" id="spoiler-toggle-btn">${spoilerSafe ? 'Spoiler-Safe: ON' : 'Spoiler-Safe: OFF'}</button>
+          <button class="btn-ghost btn-sm" id="report-q-btn" title="Report bad scan or wrong question">${ICONS.flag} Report</button>
           ${(!isStaticOrigin() && q.crop_meta?.pdf_rel) ? `<button class="btn-ghost btn-sm" id="fix-crop-shortcut">Fix Crop</button>` : ''}
           ${q.chapter_pdf ? `<a class="btn-ghost btn-sm" href="${escHtml(resolveScanUrl(q.chapter_pdf))}" target="_blank">${ICONS.book} Topic Textbook PDF ↗</a>` : ''}
           ${q.crop_meta?.pdf_rel ? `<a class="btn-ghost btn-sm" href="/api/source-pdf?rel=${encodeURIComponent(q.crop_meta.pdf_rel)}" target="_blank">Source PDF ↗</a>` : ''}
@@ -524,6 +526,10 @@ export async function renderSolveView(container, params = {}) {
         body: JSON.stringify({ spoiler_safe: String(spoilerSafe) }),
       });
     } catch (_) {}
+  });
+
+  container.querySelector('#report-q-btn')?.addEventListener('click', () => {
+    openReportQuestionModal(q, { viewMode });
   });
 
   container.querySelector('#fix-crop-shortcut')?.addEventListener('click', () => {

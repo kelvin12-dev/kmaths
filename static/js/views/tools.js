@@ -1,4 +1,4 @@
-import { api, downloadBlobFile, escHtml, refreshBootstrap, showAccountModal, state, toast } from '../app.js';
+import { api, downloadBlobFile, escHtml, getQuestionScans, navigate, refreshBootstrap, resolveScanUrl, showAccountModal, state, toast } from '../app.js';
 import { isStaticOrigin } from '../offline_engine.js';
 
 export async function renderToolsView(container, params = {}) {
@@ -8,8 +8,12 @@ export async function renderToolsView(container, params = {}) {
   let tab = params.fixQid ? 'crop' : (canServerCrop ? 'crop' : 'backup');
   let selectedQid = params.fixQid || '';
   let currentQ = selectedQid ? await api(`/api/questions/${encodeURIComponent(selectedQid)}`) : null;
-  let flaggedRes = await api('/api/questions?needs_crop_review=true&limit=30');
+  const [flaggedRes, repRes] = await Promise.all([
+    api('/api/questions?needs_crop_review=true&limit=30'),
+    api('/api/reported-issues').catch(() => ({ items: [] })),
+  ]);
   let flagged = flaggedRes.items || [];
+  let reportedIssues = repRes.items || [];
   let pageNum = currentQ?.crop_meta?.pages?.[0] ?? 0;
   let topPct = 10;
   let botPct = 65;
@@ -17,14 +21,52 @@ export async function renderToolsView(container, params = {}) {
   const render = async () => {
     const settings = state.bootstrap.settings || {};
     const acct = state.bootstrap?.account || { display_name: 'Guest', username: 'guest', is_guest: true, avatar_color: '#64748b' };
+    const cScans = currentQ ? getQuestionScans(currentQ) : [];
     container.innerHTML = `
       <div class="tabs mb-3">
         <button class="tab-btn ${tab === 'backup' ? 'active' : ''}" data-ttab="backup">Backup &amp; Settings</button>
+        <button class="tab-btn ${tab === 'reports' ? 'active' : ''}" data-ttab="reports">Reported Issues (${reportedIssues.length})</button>
         <button class="tab-btn ${tab === 'crop' ? 'active' : ''}" data-ttab="crop">${canServerCrop ? 'Crop &amp; LaTeX Editor' : 'LaTeX Override'}</button>
         ${canServerCrop ? `<button class="tab-btn ${tab === 'import' ? 'active' : ''}" data-ttab="import">Import Past Paper PDF</button>` : ''}
       </div>
 
-      ${tab === 'crop' ? `
+      ${tab === 'reports' ? `
+        <div class="card">
+          <div class="flex items-center justify-between wrap gap-2 mb-3">
+            <div>
+              <div style="font-weight:600;font-size:15.5px;">Reported Scans &amp; Question Errors (${reportedIssues.length})</div>
+              <div class="section-sub">Any question flagged via "Report" appears here so bad scans or wrong text can be reviewed or emailed.</div>
+            </div>
+            <div class="flex gap-2 wrap">
+              <button type="button" class="btn btn-sm" id="rep-copy-all-btn" ${reportedIssues.length ? '' : 'disabled'}>Copy All Reports</button>
+              <button type="button" class="btn-primary btn-sm" id="rep-email-all-btn" ${reportedIssues.length ? '' : 'disabled'}>Email All Reports</button>
+            </div>
+          </div>
+          ${!reportedIssues.length ? '<div class="muted">No open issue reports. Use "Report" inside any question to flag a bad scan or error.</div>' : `
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              ${reportedIssues.map((it) => `
+                <div class="card" style="padding:12px 14px;background:var(--surface-subtle);">
+                  <div class="flex items-center justify-between wrap gap-2">
+                    <div>
+                      <span class="badge warn">${escHtml(it.issue_type)}</span>
+                      <strong style="margin-left:6px;font-size:13.5px;">${escHtml(it.question_title || it.question_id)}</strong>
+                      <div class="muted mt-1" style="font-size:12px;">
+                        ID: <code>${escHtml(it.question_id)}</code>${it.view_mode ? ` · Mode: ${escHtml(it.view_mode)}` : ''}${it.scan_path ? ` · ${escHtml(it.scan_path)}` : ''} · ${(it.created_at || '').slice(0, 10)}
+                      </div>
+                    </div>
+                    <div class="flex gap-1 wrap">
+                      <button type="button" class="btn btn-sm" data-open-rep="${escHtml(it.question_id)}">Open Q</button>
+                      ${canServerCrop ? `<button type="button" class="btn btn-sm" data-fix-rep="${escHtml(it.question_id)}">Fix Crop</button>` : ''}
+                      <button type="button" class="btn-ghost btn-sm" data-del-rep="${escHtml(it.id)}">Resolve</button>
+                    </div>
+                  </div>
+                  ${it.details ? `<div class="mt-2" style="font-size:13px;">${escHtml(it.details)}</div>` : ''}
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      ` : tab === 'crop' ? `
         <div class="grid-3" style="grid-template-columns: 300px 1fr;">
           <div class="card">
             <div style="font-weight:600;font-size:13.5px;">Select Question to Fix</div>
@@ -42,7 +84,7 @@ export async function renderToolsView(container, params = {}) {
             ${!currentQ ? '<div class="muted">Choose a question on the left (or click "Fix Crop" inside any question) to adjust its PDF crop bounds or enter modern LaTeX text.</div>' : `
               <div class="flex items-center justify-between wrap gap-2 mb-2">
                 <div style="font-weight:600;">${escHtml(currentQ.title)}</div>
-                ${currentQ.crop_images?.length ? `<img src="/api/crops/${currentQ.crop_images[0].replace(/^crops\//, '')}" style="max-height:90px;border:1px solid var(--border);border-radius:4px;background:#fff;" />` : ''}
+                ${cScans.length ? `<img src="${escHtml(resolveScanUrl(cScans[0]))}" style="max-height:90px;border:1px solid var(--border);border-radius:4px;background:#fff;" />` : ''}
               </div>
               ${(canServerCrop && currentQ.crop_meta?.pdf_rel) ? `
                 <div class="flex items-center gap-3 wrap mb-2">
@@ -177,6 +219,44 @@ export async function renderToolsView(container, params = {}) {
     container.querySelectorAll('[data-ttab]').forEach((b) => {
       b.addEventListener('click', () => { tab = b.dataset.ttab; render(); });
     });
+
+    if (tab === 'reports') {
+      const fmtAll = () => reportedIssues.map((it, idx) => (
+        `${idx + 1}. [${it.issue_type}] ${it.question_title || it.question_id} (${it.question_id})`
+        + (it.view_mode ? ` | Mode: ${it.view_mode}` : '')
+        + (it.scan_path ? ` | File: ${it.scan_path}` : '')
+        + (it.details ? `\n   Details: ${it.details}` : '')
+      )).join('\n\n');
+      container.querySelector('#rep-copy-all-btn')?.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(fmtAll()); toast('Copied all issue reports.'); } catch (_) { toast('Copy failed.'); }
+      });
+      container.querySelector('#rep-email-all-btn')?.addEventListener('click', () => {
+        const subj = encodeURIComponent(`[kmaths] ${reportedIssues.length} Reported Scan / Question Issues`);
+        const body = encodeURIComponent(fmtAll().slice(0, 1800));
+        window.location.href = `mailto:kuche20@oakgrove.school?subject=${subj}&body=${body}`;
+      });
+      container.querySelectorAll('[data-open-rep]').forEach((b) => {
+        b.addEventListener('click', () => navigate('solve', { qid: b.dataset.openRep, sourceMode: 'explore' }));
+      });
+      container.querySelectorAll('[data-fix-rep]').forEach((b) => {
+        b.addEventListener('click', async () => {
+          selectedQid = b.dataset.fixRep;
+          currentQ = await api(`/api/questions/${encodeURIComponent(selectedQid)}`);
+          pageNum = currentQ.crop_meta?.pages?.[0] ?? 0;
+          tab = 'crop';
+          render();
+        });
+      });
+      container.querySelectorAll('[data-del-rep]').forEach((b) => {
+        b.addEventListener('click', async () => {
+          const iid = b.dataset.delRep;
+          await api(`/api/reported-issues/${encodeURIComponent(iid)}`, { method: 'DELETE' });
+          reportedIssues = reportedIssues.filter((x) => x.id !== iid);
+          toast('Issue marked resolved.');
+          render();
+        });
+      });
+    }
 
     if (tab === 'crop') {
       const sInp = container.querySelector('#crop-search-inp');

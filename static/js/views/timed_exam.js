@@ -1,4 +1,4 @@
-import { api, downloadBlobFile, escHtml, formatMarkdownMath, ICONS, navigate, openImageLightbox, refreshBootstrap, renderMathIn, resolveScanUrl, state, toast, trackLabel } from '../app.js';
+import { api, downloadBlobFile, escHtml, formatMarkdownMath, ICONS, navigate, openImageLightbox, openReportQuestionModal, refreshBootstrap, renderMathIn, resolveScanUrl, state, toast, trackLabel } from '../app.js';
 import { copyQuestionScreenshot } from '../screenshot_copy.js';
 
 let examTimer = null;
@@ -417,6 +417,7 @@ export async function renderTimedExamView(container, params = {}) {
                 <button class="btn btn-sm" id="te-next-q" ${currentIdx >= exam.questions.length - 1 ? 'disabled' : ''}>Next →</button>
                 <button class="btn btn-sm ${doneSet.has(q.id) ? 'btn-primary' : ''}" id="te-done-btn">${doneSet.has(q.id) ? '✓ Done' : 'Mark Done'}</button>
                 <button class="btn btn-sm" id="te-flag-btn">${flaggedSet.has(q.id) ? '⚑ Flagged' : 'Flag'}</button>
+                <button class="btn btn-sm" id="te-report-btn" title="Report bad scan or wrong question">${ICONS.flag} Report</button>
                 <button class="btn btn-sm" id="te-copy-q-btn" title="Copy PNG screenshot of question">${ICONS.copy} Copy</button>
                 ${hasBothModes ? `<button class="btn btn-sm" id="te-toggle-mode">${curMode === 'image' ? 'View Modern Font' : 'View Original Scan'}</button>` : ''}
               </div>
@@ -599,6 +600,9 @@ export async function renderTimedExamView(container, params = {}) {
     });
     container.querySelector('#te-copy-q-btn')?.addEventListener('click', () => {
       if (q) copyQuestionScreenshot(q, { mode: curMode });
+    });
+    container.querySelector('#te-report-btn')?.addEventListener('click', () => {
+      if (q) openReportQuestionModal(q, { viewMode: curMode === 'image' ? 'image' : 'modern_latex' });
     });
 
     // Immediate Inline Per-Question Mark & Solution Check
