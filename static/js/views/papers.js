@@ -375,6 +375,7 @@ export async function renderPapersView(container) {
                 <option value="">All Papers</option>
                 ${idxTracksPresent.map(([tid, label]) => `<option value="${escHtml(tid)}" ${paperTrackFilter === tid ? 'selected' : ''}>${escHtml(label)}</option>`).join('')}
               </select>
+              <button type="button" class="btn btn-sm" id="idx-open-matrix-btn">Paper Matrix →</button>
             </div>
           </div>
           <div class="table-wrap">
@@ -686,11 +687,15 @@ export async function renderPapersView(container) {
           && (!paperYearFilter || String(p.year || '') === String(paperYearFilter))
           && (!ql || `${p.title} ${p.paper || ''} ${p.year} ${p.board || ''} ${p.track}`.toLowerCase().includes(ql)));
         const paperById = new Map(list.map((p) => [p.id, p]));
-        tbody.innerHTML = list.map((p) => `
+        const qStatus = state.bootstrap?.question_status || {};
+        tbody.innerHTML = list.map((p) => {
+          const qids = p.question_ids || [];
+          const doneCnt = qids.filter((id) => qStatus[id]).length;
+          return `
           <tr>
             <td style="font-weight:600;">${escHtml(p.title)} ${p.scanned ? '<span class="badge">Scan</span>' : ''}</td>
             <td>${p.year}</td>
-            <td>${p.question_ids?.length || 0}</td>
+            <td>${qids.length}${doneCnt > 0 ? ` <span class="badge ok" style="margin-left:4px;">${doneCnt}/${qids.length}</span>` : ''}</td>
             <td>
               <div class="flex gap-2 wrap">
                 ${p.pdf_rel ? `<a class="btn btn-sm" href="/api/source-pdf?rel=${encodeURIComponent(p.pdf_rel)}" target="_blank">Paper PDF ↗</a>` : ''}
@@ -698,18 +703,19 @@ export async function renderPapersView(container) {
                   const href = a.pdf_rel ? `/api/source-pdf?rel=${encodeURIComponent(a.pdf_rel)}` : escHtml(a.url || '#');
                   return `<a class="btn-ghost btn-sm" href="${href}" target="_blank" rel="noopener">${escHtml(a.label)} ↗</a>`;
                 }).join('')}
-                ${(!p.pdf_rel && (p.question_ids?.length || 0) >= 1) ? `<button type="button" class="btn btn-sm" data-idx-gen-pdf="${escHtml(p.id)}">Generate Paper PDF</button>` : ''}
+                ${(!p.pdf_rel && qids.length >= 1) ? `<button type="button" class="btn btn-sm" data-idx-gen-pdf="${escHtml(p.id)}">Generate Paper PDF</button>` : ''}
               </div>
             </td>
             <td>
               <div class="flex gap-1 wrap">
-                ${(p.question_ids?.length || 0) >= 1
-                  ? `<button class="btn-primary btn-sm" data-launch-paper="${escHtml(p.id)}" data-launch-track="${escHtml(p.track)}">${p.track === 'step' && p.question_ids.length >= 6 ? '3h Timed Mock' : 'Sit Online'}</button>`
+                ${qids.length >= 1
+                  ? `<button class="btn-primary btn-sm" data-launch-paper="${escHtml(p.id)}" data-launch-track="${escHtml(p.track)}">${p.track === 'step' && qids.length >= 6 ? '3h Timed Mock' : 'Sit Online'}</button>`
                   : `<span class="muted" style="font-size:12px;">PDF Ready</span>`}
               </div>
             </td>
           </tr>
-        `).join('') || '<tr><td colspan="5" class="muted" style="padding:18px 12px;">No matching papers found.</td></tr>';
+        `;
+        }).join('') || '<tr><td colspan="5" class="muted" style="padding:18px 12px;">No matching papers found.</td></tr>';
         tbody.querySelectorAll('[data-launch-paper]').forEach((b) => {
           b.addEventListener('click', () => navigate('timed_exam', {
             paperId: b.dataset.launchPaper,
@@ -756,6 +762,7 @@ export async function renderPapersView(container) {
         });
       };
       renderIndexRows();
+      container.querySelector('#idx-open-matrix-btn')?.addEventListener('click', () => navigate('analytics', { subTab: 'matrix' }));
       container.querySelector('#idx-paper-search')?.addEventListener('input', (e) => {
         paperSearch = e.target.value;
         saved.paperSearch = paperSearch;

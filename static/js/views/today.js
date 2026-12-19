@@ -1,16 +1,35 @@
-import { api, diffLabel, escHtml, getQuestionScans, ICONS, navigate, renderMathIn, renderQuestionPreviewHtml, showAccountModal, state, toast } from '../app.js';
+import {
+  api,
+  diffLabel,
+  escHtml,
+  getExamDates,
+  getQuestionScans,
+  ICONS,
+  isBookmarked,
+  navigate,
+  openExamDatesModal,
+  openQuestionInSolve,
+  renderMathIn,
+  renderQuestionPreviewHtml,
+  showAccountModal,
+  state,
+  toast,
+  toggleBookmark,
+} from '../app.js';
 import { copyQuestionScreenshot } from '../screenshot_copy.js';
+import { toggleReferenceDrawer } from '../reference_drawer.js';
 
 function renderQuestionCard(slot, track, isSide = false) {
   const q = slot.question;
   const isDone = slot.status === 'done';
+  const starred = isBookmarked(q.id);
   const topicName = slot.topic_info?.name || slot.topic;
   const modName = slot.slot_role || slot.topic_info?.module || q.module || '';
   const hasScan = getQuestionScans(q).length > 0;
   const spoilerSafe = state.bootstrap?.settings?.spoiler_safe === 'true';
 
   return `
-    <div class="card card-hover" data-open-qid="${escHtml(q.id)}" style="${isSide ? 'border-left:3px solid var(--accent);height:100%;display:flex;flex-direction:column;justify-content:space-between;' : 'display:flex;flex-direction:column;justify-content:space-between;'}">
+    <div class="card card-hover q-perf-card ${isDone ? 'card-done' : ''}" data-open-qid="${escHtml(q.id)}" style="${isSide ? 'border-left:3px solid var(--accent);height:100%;display:flex;flex-direction:column;justify-content:space-between;' : 'display:flex;flex-direction:column;justify-content:space-between;'}">
       <div>
         <div class="flex items-center justify-between gap-2">
           <div class="badge-row">
@@ -20,8 +39,9 @@ function renderQuestionCard(slot, track, isSide = false) {
             ${isDone ? '<span class="badge ok">Done ✓</span>' : ''}
           </div>
           <div class="flex items-center gap-1" style="flex-shrink:0;" data-stop="1">
-            <button class="btn-ghost btn-sm" data-copy-qid="${escHtml(q.id)}" data-copy-mode="modern_latex" title="Copy PNG screenshot">${ICONS.copy} Copy</button>
-            ${hasScan ? `<button class="btn-ghost btn-sm" data-copy-qid="${escHtml(q.id)}" data-copy-mode="image" title="Copy Original Scan PNG">${ICONS.scan} Scan</button>` : ''}
+            <button class="star-btn ${starred ? 'starred' : ''}" data-star-qid="${escHtml(q.id)}" title="${starred ? 'Remove bookmark' : 'Bookmark question'}">${starred ? ICONS.starFilled : ICONS.star}</button>
+            <button class="btn-ghost btn-sm" data-copy-qid="${escHtml(q.id)}" data-copy-mode="modern_latex" title="Copy PNG screenshot">${ICONS.copy}</button>
+            ${hasScan ? `<button class="btn-ghost btn-sm" data-copy-qid="${escHtml(q.id)}" data-copy-mode="image" title="Copy Original Scan PNG">${ICONS.scan}</button>` : ''}
             <button class="btn-ghost btn-sm" data-swap-track="${track}" data-swap-slot="${slot.slot_index}" title="Swap question on same topic">${ICONS.swap}</button>
           </div>
         </div>
@@ -37,17 +57,42 @@ function renderQuestionCard(slot, track, isSide = false) {
   `;
 }
 
+function buildCountdownHtml() {
+  const dates = getExamDates();
+  const todayMid = new Date();
+  todayMid.setHours(0, 0, 0, 0);
+  const pills = dates.map((d) => {
+    const dt = new Date(`${d.date}T00:00:00`);
+    const days = Math.ceil((dt - todayMid) / 86400000);
+    if (Number.isNaN(days) || days < -1) return '';
+    const txt = days === 0 ? 'Today' : (days < 0 ? 'Done' : `${days}d`);
+    return `<span class="countdown-pill" title="${escHtml(d.date)}"><strong>${escHtml(txt)}</strong><span>to ${escHtml(d.label)}</span></span>`;
+  }).filter(Boolean).join('');
+  return `
+    <div class="countdown-strip">
+      ${pills}
+      <button type="button" class="btn-ghost btn-sm" id="today-edit-dates-btn" style="font-size:11.5px;padding:2px 8px;">Edit Dates</button>
+    </div>
+  `;
+}
+
 export async function renderTodayView(container) {
   const data = await api('/api/today');
   const cov = data.step_14day_coverage;
   const covPct = cov.total_topics ? Math.round((cov.covered_count / cov.total_topics) * 100) : 0;
   const sunCount = (data.sunday_wrong_queue || []).length;
   const allSlots = [...(data.tracks.step || []), ...(data.tracks.alevel_fm || []), ...(data.tracks.alevel_maths || [])];
+  const allQueueIds = allSlots.map((s) => s.question?.id).filter(Boolean);
   const totalDaily = allSlots.length;
   const doneDaily = allSlots.filter((s) => s.status === 'done').length;
   const nextSlot = allSlots.find((s) => s.status !== 'done') || allSlots[0];
   const badgeEl = document.getElementById('nav-today-badge');
   if (badgeEl) badgeEl.textContent = totalDaily;
+
+  const ringR = 23;
+  const ringC = 2 * Math.PI * ringR;
+  const ringPct = totalDaily ? doneDaily / totalDaily : 0;
+  const ringOffset = ringC * (1 - ringPct);
 
   const dateFmt = new Date(`${data.date}T12:00:00`).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
   let html = '';
@@ -82,19 +127,31 @@ export async function renderTodayView(container) {
   html += `
     <div class="hero-strip mb-3">
       <div class="flex items-center justify-between wrap gap-3">
-        <div>
-          <div class="muted" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;">${escHtml(dateFmt)}</div>
-          <div style="font-size:19px;font-weight:700;letter-spacing:-0.015em;margin-top:2px;">Today's Study Studio · ${doneDaily} of ${totalDaily} done</div>
-          <div class="section-sub mt-1">14-day STEP rotation: <strong>${cov.covered_count} / ${cov.total_topics}</strong> topics covered (${covPct}%).</div>
+        <div class="flex items-center gap-3">
+          <div class="hero-ring-wrap" title="${doneDaily} of ${totalDaily} daily questions complete">
+            <svg width="58" height="58" viewBox="0 0 58 58">
+              <circle cx="29" cy="29" r="${ringR}" fill="none" stroke="var(--border)" stroke-width="5" />
+              <circle cx="29" cy="29" r="${ringR}" fill="none" stroke="var(--ok)" stroke-width="5" stroke-linecap="round"
+                stroke-dasharray="${ringC.toFixed(2)}" stroke-dashoffset="${ringOffset.toFixed(2)}" transform="rotate(-90 29 29)" />
+            </svg>
+            <span class="hero-ring-label">${doneDaily}/${totalDaily}</span>
+          </div>
+          <div>
+            <div class="muted" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;">${escHtml(dateFmt)}</div>
+            <div style="font-size:19px;font-weight:700;letter-spacing:-0.015em;margin-top:2px;">Today's Study Studio · ${doneDaily} of ${totalDaily} done</div>
+            <div class="section-sub mt-1">14-day STEP rotation: <strong>${cov.covered_count} / ${cov.total_topics}</strong> topics covered (${covPct}%).</div>
+          </div>
         </div>
         <div class="flex items-center gap-2 wrap">
-          <button class="btn btn-sm" id="go-heatmap-btn">Topic Heatmap →</button>
-          ${nextSlot?.question ? `<button class="btn-primary" id="continue-next-btn" data-qid="${escHtml(nextSlot.question.id)}">${ICONS.play} ${doneDaily === 0 ? 'Start First Question' : (doneDaily < totalDaily ? 'Continue Next Question' : 'Review First Question')}</button>` : ''}
+          <button class="btn btn-sm" id="today-formulas-btn">${ICONS.formula} Formulas</button>
+          <button class="btn btn-sm" id="go-matrix-btn">${ICONS.matrix} Paper Matrix</button>
+          ${nextSlot?.question ? `<button class="btn-primary" id="continue-next-btn" data-qid="${escHtml(nextSlot.question.id)}">${ICONS.play} ${doneDaily === 0 ? 'Start First Question' : (doneDaily < totalDaily ? 'Continue Next' : 'Review First')}</button>` : ''}
         </div>
       </div>
       <div class="progress-track mt-3">
         <div class="progress-fill" style="width:${covPct}%"></div>
       </div>
+      ${buildCountdownHtml()}
     </div>
   `;
 
@@ -145,10 +202,12 @@ export async function renderTodayView(container) {
   container.querySelector('#today-create-acct-btn')?.addEventListener('click', () => showAccountModal('register'));
   container.querySelector('#today-signin-btn')?.addEventListener('click', () => showAccountModal('login'));
   container.querySelector('#go-sunday-btn')?.addEventListener('click', () => navigate('sunday'));
-  container.querySelector('#go-heatmap-btn')?.addEventListener('click', () => navigate('analytics'));
+  container.querySelector('#today-formulas-btn')?.addEventListener('click', () => toggleReferenceDrawer('formulas'));
+  container.querySelector('#go-matrix-btn')?.addEventListener('click', () => navigate('analytics', { subTab: 'matrix' }));
+  container.querySelector('#today-edit-dates-btn')?.addEventListener('click', () => openExamDatesModal(() => renderTodayView(container)));
   container.querySelector('#continue-next-btn')?.addEventListener('click', (e) => {
     const qid = e.currentTarget.dataset.qid;
-    if (qid) navigate('solve', { qid, sourceMode: 'daily' });
+    if (qid) openQuestionInSolve(qid, { sourceMode: 'daily', queueIds: allQueueIds });
   });
 
   const qById = new Map();
@@ -157,6 +216,15 @@ export async function renderTodayView(container) {
       if (sl.question) qById.set(sl.question.id, sl.question);
     }
   }
+  container.querySelectorAll('[data-star-qid]').forEach((btn) => {
+    btn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const on = await toggleBookmark(btn.dataset.starQid);
+      btn.classList.toggle('starred', on);
+      btn.innerHTML = on ? ICONS.starFilled : ICONS.star;
+      btn.title = on ? 'Remove bookmark' : 'Bookmark question';
+    });
+  });
   container.querySelectorAll('[data-copy-qid]').forEach((btn) => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -171,7 +239,6 @@ export async function renderTodayView(container) {
       const track = btn.dataset.swapTrack;
       const slot_index = Number(btn.dataset.swapSlot);
       btn.disabled = true;
-      btn.textContent = 'Swapping...';
       try {
         await api('/api/today/swap', {
           method: 'POST',
@@ -183,14 +250,13 @@ export async function renderTodayView(container) {
       } catch (err) {
         toast(err.message);
         btn.disabled = false;
-        btn.textContent = 'Swap';
       }
     });
   });
 
   container.querySelectorAll('[data-open-qid]').forEach((card) => {
     card.addEventListener('click', () => {
-      navigate('solve', { qid: card.dataset.openQid, sourceMode: 'daily' });
+      openQuestionInSolve(card.dataset.openQid, { sourceMode: 'daily', queueIds: allQueueIds });
     });
   });
 }

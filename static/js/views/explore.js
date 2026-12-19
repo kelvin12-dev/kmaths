@@ -6,15 +6,19 @@ import {
   escHtml,
   getCascadingOptions,
   ICONS,
+  isBookmarked,
   mountTopicCombobox,
   navigate,
   openModal,
   openPdfExportModal,
+  openQuestionInSolve,
   renderMathIn,
   renderQuestionPreviewHtml,
+  renderStatusBadgeHtml,
   sanitizeCascadeState,
   state,
   toast,
+  toggleBookmark,
   trackLabel,
 } from '../app.js';
 import { copyQuestionScreenshot } from '../screenshot_copy.js';
@@ -33,6 +37,8 @@ export async function renderExploreView(container) {
         status: '',
         year_min: '',
         year_max: '',
+        diff: '',
+        sort: 'default',
         step_levels: [],
         q: '',
         page: 1,
@@ -119,6 +125,9 @@ export async function renderExploreView(container) {
       alevel_suitable: String(filters.alevel_suitable),
       aqa_spec_cross: String(Boolean(showAqaSpecOpt && filters.aqa_spec_cross)),
       status: filters.status,
+      diff_min: filters.diff ? String(filters.diff) : '1',
+      diff_max: filters.diff ? String(filters.diff) : '5',
+      sort: filters.sort || 'default',
       year_min: filters.year_min,
       year_max: filters.year_max,
       step_levels: (!filters.track || filters.track === 'step') ? stepLvls.join(',') : '',
@@ -180,18 +189,21 @@ export async function renderExploreView(container) {
       }
     };
 
+    const pageQueueIds = (res.items || []).map((x) => x.id);
     wrap.innerHTML = `
       <div class="grid-2">
         ${res.items.map((q) => {
           const checked = selectedIds.has(q.id);
+          const starred = isBookmarked(q.id);
           return `
-            <div class="card card-hover" data-open-card="${escHtml(q.id)}">
+            <div class="card card-hover q-perf-card" data-open-card="${escHtml(q.id)}">
               <div class="flex items-center justify-between gap-2">
                 <label class="flex items-center gap-2" style="cursor:pointer;font-size:12px;font-weight:600;" data-stop="1">
                   <input type="checkbox" data-sel-qid="${escHtml(q.id)}" ${checked ? 'checked' : ''} />
                   <span>Select</span>
                 </label>
                 <div class="badge-row">
+                  ${renderStatusBadgeHtml(q.id)}
                   <span class="badge blue">${escHtml(trackLabel(q.track))}</span>
                   ${spoilerSafe ? '' : `<span class="badge">${escHtml(diffLabel(q.difficulty))}</span>`}
                   <span class="badge">${q.marks}m · ~${q.est_minutes}m</span>
@@ -203,7 +215,8 @@ export async function renderExploreView(container) {
               ${renderQuestionPreviewHtml(q)}
               <div class="mt-2 flex justify-between items-center gap-2">
                 <span class="muted" style="font-size:11.5px;">${q.render_mode === 'image' ? 'Original Scan' : 'Typeset Font'}</span>
-                <div class="flex gap-1" data-stop="1">
+                <div class="flex items-center gap-1" data-stop="1">
+                  <button type="button" class="star-btn ${starred ? 'starred' : ''}" data-exp-star="${escHtml(q.id)}" title="${starred ? 'Remove bookmark' : 'Bookmark question'}">${starred ? ICONS.starFilled : ICONS.star}</button>
                   <button class="btn-ghost btn-sm" data-exp-copy="${escHtml(q.id)}" title="Copy PNG screenshot">${ICONS.copy} Copy</button>
                   <button class="btn-ghost btn-sm" data-open-qid="${escHtml(q.id)}">Solve →</button>
                 </div>
@@ -233,6 +246,15 @@ export async function renderExploreView(container) {
       });
     });
 
+    wrap.querySelectorAll('[data-exp-star]').forEach((btn) => {
+      btn.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        const on = await toggleBookmark(btn.dataset.expStar);
+        btn.classList.toggle('starred', on);
+        btn.innerHTML = on ? ICONS.starFilled : ICONS.star;
+      });
+    });
+
     wrap.querySelectorAll('[data-exp-copy]').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -244,7 +266,7 @@ export async function renderExploreView(container) {
     wrap.querySelectorAll('[data-open-qid], [data-open-card]').forEach((el) => {
       el.addEventListener('click', () => {
         const qid = el.dataset.openQid || el.dataset.openCard;
-        if (qid) navigate('solve', { qid, sourceMode: 'explore' });
+        if (qid) openQuestionInSolve(qid, { sourceMode: 'explore', queueIds: pageQueueIds });
       });
     });
 
@@ -319,17 +341,40 @@ export async function renderExploreView(container) {
               <option value="">Any Status</option>
               <option value="unseen" ${filters.status === 'unseen' ? 'selected' : ''}>Unseen</option>
               <option value="attempted" ${filters.status === 'attempted' ? 'selected' : ''}>Attempted</option>
+              <option value="solved" ${filters.status === 'solved' ? 'selected' : ''}>Solved ✓</option>
               <option value="wrong" ${filters.status === 'wrong' ? 'selected' : ''}>In Wrong Bank</option>
+              <option value="bookmarked" ${filters.status === 'bookmarked' ? 'selected' : ''}>★ Bookmarked</option>
+            </select>
+            <select id="exp-diff" style="padding:4px 8px;" title="Filter by difficulty level">
+              <option value="">Any Difficulty</option>
+              <option value="1" ${String(filters.diff || '') === '1' ? 'selected' : ''}>Intro (1)</option>
+              <option value="2" ${String(filters.diff || '') === '2' ? 'selected' : ''}>Standard (2)</option>
+              <option value="3" ${String(filters.diff || '') === '3' ? 'selected' : ''}>Challenging (3)</option>
+              <option value="4" ${String(filters.diff || '') === '4' ? 'selected' : ''}>Hard (4)</option>
+              <option value="5" ${String(filters.diff || '') === '5' ? 'selected' : ''}>Extension (5)</option>
+            </select>
+            <select id="exp-sort" style="padding:4px 8px;" title="Sort matching questions">
+              <option value="default" ${(filters.sort || 'default') === 'default' ? 'selected' : ''}>Sort: Default</option>
+              <option value="newest" ${filters.sort === 'newest' ? 'selected' : ''}>Newest First</option>
+              <option value="oldest" ${filters.sort === 'oldest' ? 'selected' : ''}>Oldest First</option>
+              <option value="easiest" ${filters.sort === 'easiest' ? 'selected' : ''}>Easiest First</option>
+              <option value="hardest" ${filters.sort === 'hardest' ? 'selected' : ''}>Hardest First</option>
+              <option value="shortest" ${filters.sort === 'shortest' ? 'selected' : ''}>Shortest Time</option>
+              <option value="marks_desc" ${filters.sort === 'marks_desc' ? 'selected' : ''}>Most Marks</option>
+              <option value="random" ${filters.sort === 'random' ? 'selected' : ''}>Shuffle</option>
             </select>
             <button class="btn-ghost btn-sm" id="exp-reset-btn">Reset Filters</button>
           </div>
-          <div class="flex items-center gap-2 wrap">
-            <span class="muted" id="exp-match-count" style="font-size:12.5px;">Loading...</span>
-            <button type="button" class="btn btn-sm" id="exp-sel-page-btn" title="Select all questions shown on this page">Select Page</button>
-            <button type="button" class="btn btn-sm" id="exp-sel-all-btn" title="Select matching questions for Practice Paper / Worksheet">Select All</button>
-            <button type="button" class="btn-ghost btn-sm" id="exp-clear-sel-btn">Clear</button>
-            <button class="btn btn-sm" id="exp-pick-n-btn">Quick PDF (First N)</button>
-            <button class="btn-primary btn-sm" id="exp-gen-sel-btn" ${selectedIds.size === 0 ? 'disabled' : ''}>Generate PDF (${selectedIds.size} selected)</button>
+          <div class="flex items-center justify-between wrap gap-2 mt-2" style="width:100%;padding-top:8px;border-top:1px solid var(--border);">
+            <span class="muted" id="exp-match-count" style="font-size:12.5px;font-weight:600;">Loading...</span>
+            <div class="flex items-center gap-2 wrap">
+              <button type="button" class="btn btn-sm" id="exp-random-btn" title="Open a random matching question">${ICONS.shuffle} Surprise Me</button>
+              <button type="button" class="btn btn-sm" id="exp-sel-page-btn" title="Select all questions shown on this page">Select Page</button>
+              <button type="button" class="btn btn-sm" id="exp-sel-all-btn" title="Select matching questions for Practice Paper / Worksheet">Select All</button>
+              <button type="button" class="btn-ghost btn-sm" id="exp-clear-sel-btn">Clear</button>
+              <button class="btn btn-sm" id="exp-pick-n-btn">Quick PDF (First N)</button>
+              <button class="btn-primary btn-sm" id="exp-gen-sel-btn" ${selectedIds.size === 0 ? 'disabled' : ''}>Generate PDF (${selectedIds.size} selected)</button>
+            </div>
           </div>
         </div>
         ${showStepLevelBar ? `
@@ -392,6 +437,8 @@ export async function renderExploreView(container) {
       },
     });
     bindFilter('#exp-status', 'status');
+    bindFilter('#exp-diff', 'diff');
+    bindFilter('#exp-sort', 'sort');
     const yearExactEl = container.querySelector('#exp-year');
     const yearMinEl = container.querySelector('#exp-ymin');
     const yearMaxEl = container.querySelector('#exp-ymax');
@@ -415,6 +462,21 @@ export async function renderExploreView(container) {
     };
     yearMinEl?.addEventListener('change', onYearRangeChange);
     yearMaxEl?.addEventListener('change', onYearRangeChange);
+    const syncStepPillStyles = () => {
+      const cur = Array.isArray(filters.step_levels) ? filters.step_levels : [];
+      container.querySelectorAll('[data-step-lvl]').forEach((b) => {
+        const v = b.dataset.stepLvl;
+        if (v === 'ALL') {
+          const allOn = cur.length === 0 || cur.length === 3;
+          b.classList.toggle('active', allOn);
+          b.style.cssText = allOn ? 'background:var(--accent-soft);color:var(--accent);font-weight:600;' : '';
+        } else {
+          const on = cur.includes(v);
+          b.classList.toggle('active', on);
+          b.style.cssText = on ? 'background:var(--accent);color:#fff;font-weight:600;' : '';
+        }
+      });
+    };
     container.querySelectorAll('[data-step-lvl]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const val = btn.dataset.stepLvl;
@@ -429,17 +491,24 @@ export async function renderExploreView(container) {
         if (cur.length === 3) cur = [];
         filters.step_levels = cur;
         filters.page = 1;
-        renderPage();
+        syncStepPillStyles();
+        renderResultsOnly();
       });
     });
     bindFilter('#exp-short', 'short_only', true);
     bindFilter('#exp-al', 'alevel_suitable', true);
     bindFilter('#exp-aqa-spec', 'aqa_spec_cross', true);
     container.querySelector('#exp-reset-btn')?.addEventListener('click', () => {
-      Object.assign(filters, { track: '', board: '', module: '', topic: '', short_only: false, alevel_suitable: false, aqa_spec_cross: true, status: '', year_min: '', year_max: '', step_levels: [], q: '', page: 1 });
+      Object.assign(filters, { track: '', board: '', module: '', topic: '', short_only: false, alevel_suitable: false, aqa_spec_cross: true, status: '', diff: '', sort: 'default', year_min: '', year_max: '', step_levels: [], q: '', page: 1 });
       exState.wasSingleBoard = false;
       exState.wasSingleModule = false;
       renderPage();
+    });
+    container.querySelector('#exp-random-btn')?.addEventListener('click', () => {
+      const ids = lastRes.all_matching_ids || [];
+      if (!ids.length) { toast('No matching questions.'); return; }
+      const pick = ids[Math.floor(Math.random() * ids.length)];
+      openQuestionInSolve(pick, { sourceMode: 'explore', queueIds: ids.slice(0, 40) });
     });
     container.querySelector('#exp-spoiler')?.addEventListener('change', async (e) => {
       spoilerSafe = e.target.checked;

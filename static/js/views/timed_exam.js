@@ -1,5 +1,6 @@
 import { api, downloadBlobFile, escHtml, formatMarkdownMath, ICONS, navigate, openImageLightbox, openReportQuestionModal, refreshBootstrap, renderMathIn, resolveScanUrl, state, toast, trackLabel } from '../app.js';
 import { copyQuestionScreenshot } from '../screenshot_copy.js';
+import { toggleReferenceDrawer } from '../reference_drawer.js';
 
 let examTimer = null;
 let fsKeyHandler = null;
@@ -340,6 +341,7 @@ export async function renderTimedExamView(container, params = {}) {
           <span class="badge">${qMarks} marks</span>
         </div>
         <div class="flex items-center gap-2">
+          <button type="button" class="btn btn-sm" id="te-fs-formulas-btn" title="Formulas (M)">${ICONS.formula}</button>
           <button class="btn btn-sm" id="te-fs-prev" ${currentIdx <= 0 ? 'disabled' : ''}>← Prev</button>
           <button class="btn btn-sm" id="te-fs-next" ${currentIdx >= exam.questions.length - 1 ? 'disabled' : ''}>Next →</button>
           <span class="meta-chip" id="te-fs-clock" style="font-variant-numeric:tabular-nums;">${clockDisplay}</span>
@@ -359,6 +361,7 @@ export async function renderTimedExamView(container, params = {}) {
           <span class="meta-chip" id="te-clock" style="font-weight:600;font-variant-numeric:tabular-nums;">${untimed ? `Elapsed ${clockDisplay}` : clockDisplay}${paused ? ' (Paused)' : ''}</span>
           <button class="btn btn-sm" id="te-pause-btn">${paused ? 'Resume' : 'Pause'}</button>
           <button class="btn btn-sm" id="te-untimed-btn">${untimed ? 'Untimed Mode' : 'Timed Mode'}</button>
+          <button type="button" class="btn btn-sm" id="te-formulas-btn" title="Formula Sheet &amp; Grade Boundaries (M)">${ICONS.formula} Formulas</button>
           <button class="btn btn-sm" id="te-fs-btn">⛶ Full Screen</button>
           <button class="btn btn-sm" id="te-dl-pdf-btn">Download PDF</button>
           <button class="btn-primary btn-sm" id="te-finish-btn">${markingOpen ? 'Hide Marking Sheet' : 'Finish &amp; Mark'}</button>
@@ -684,6 +687,8 @@ export async function renderTimedExamView(container, params = {}) {
       }, 700);
     });
 
+    container.querySelector('#te-formulas-btn')?.addEventListener('click', () => toggleReferenceDrawer('formulas'));
+    container.querySelector('#te-fs-formulas-btn')?.addEventListener('click', () => toggleReferenceDrawer('formulas'));
     container.querySelector('#te-pick-q')?.addEventListener('change', (e) => {
       if (!q) return;
       if (e.target.checked) {

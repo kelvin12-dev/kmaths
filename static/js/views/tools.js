@@ -1,4 +1,4 @@
-import { api, downloadBlobFile, escHtml, getQuestionScans, navigate, refreshBootstrap, resolveScanUrl, showAccountModal, state, toast } from '../app.js';
+import { api, downloadBlobFile, escHtml, exportProgressCsv, getQuestionScans, navigate, openExamDatesModal, refreshBootstrap, resolveScanUrl, showAccountModal, state, toast } from '../app.js';
 import { isStaticOrigin } from '../offline_engine.js';
 
 export async function renderToolsView(container, params = {}) {
@@ -177,7 +177,11 @@ export async function renderToolsView(container, params = {}) {
             <div class="section-sub mt-1">Download your complete progress, attempts, wrong queue, flashcards, and notes anytime.</div>
             <div class="flex gap-2 wrap mt-3">
               <button class="btn-primary" id="btn-dl-json-backup">Download JSON Backup</button>
+              <button type="button" class="btn" id="btn-dl-csv-progress">Export Progress (.csv)</button>
               ${staticHost ? '' : '<a class="btn" href="/api/backup/sqlite">Download SQLite DB (.db)</a>'}
+            </div>
+            <div class="mt-3">
+              <button type="button" class="btn btn-sm" id="btn-edit-exam-dates">Edit Exam Countdown Dates</button>
             </div>
             <div class="mt-3">
               <label style="font-size:12.5px;font-weight:600;">Restore from JSON Backup</label>
@@ -397,6 +401,8 @@ export async function renderToolsView(container, params = {}) {
         }
       });
 
+      container.querySelector('#btn-dl-csv-progress')?.addEventListener('click', () => exportProgressCsv());
+      container.querySelector('#btn-edit-exam-dates')?.addEventListener('click', () => openExamDatesModal());
       container.querySelector('#btn-dl-json-backup')?.addEventListener('click', async () => {
         try {
           const data = await api('/api/backup/export');

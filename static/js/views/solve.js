@@ -6,6 +6,7 @@ import {
   formatMarkdownMath,
   getQuestionScans,
   ICONS,
+  isBookmarked,
   navigate,
   navigateBack,
   openImageLightbox,
@@ -16,10 +17,12 @@ import {
   resolveScanUrl,
   state,
   toast,
+  toggleBookmark,
   trackLabel,
 } from '../app.js';
 import { isStaticOrigin } from '../offline_engine.js';
 import { copyImageUrlScreenshot, copyQuestionScreenshot } from '../screenshot_copy.js';
+import { toggleReferenceDrawer } from '../reference_drawer.js';
 
 let timerInterval = null;
 let timerVisHandler = null;
@@ -48,6 +51,9 @@ export async function renderSolveView(container, params = {}) {
   let accumulatedMs = 0;
   let runStartedAt = Date.now();
   let running = true;
+  let timerMode = 'stopwatch'; // 'stopwatch' | 'countdown'
+  let countdownDoneNotified = false;
+  const targetSec = Math.max(60, Number(q.est_minutes || 20) * 60);
   const getElapsedSec = () => Math.max(0, Math.floor((accumulatedMs + (running ? (Date.now() - runStartedAt) : 0)) / 1000));
   const scanList = getQuestionScans(q);
   let viewMode = q.render_mode === 'image' && scanList.length ? 'image' : (q.latex_question ? 'modern_latex' : 'image');
@@ -55,6 +61,11 @@ export async function renderSolveView(container, params = {}) {
   let spoilerSafe = state.bootstrap?.settings?.spoiler_safe === 'true';
   let spoilerRevealed = false;
   let currentSimList = q.similar_questions || [];
+  let starred = isBookmarked(q.id);
+  const queueIds = Array.isArray(state.solveQueue) && state.solveQueue.includes(q.id) ? state.solveQueue : null;
+  const queueIdx = queueIds ? queueIds.indexOf(q.id) : -1;
+  const prevQid = queueIds && queueIdx > 0 ? queueIds[queueIdx - 1] : null;
+  const nextQid = queueIds && queueIdx >= 0 && queueIdx < queueIds.length - 1 ? queueIds[queueIdx + 1] : null;
 
   const hasBothModes = Boolean(scanList.length && q.latex_question);
   const lastAttempt = q.attempts?.[0];
@@ -63,15 +74,25 @@ export async function renderSolveView(container, params = {}) {
     <div class="flex items-center justify-between wrap gap-2 mb-2">
       <div class="flex items-center gap-2 wrap">
         <button class="btn btn-sm" id="solve-back-btn">← Back</button>
+        ${queueIds ? `
+          <div class="flex items-center gap-1" title="Step through queue (Alt+← / Alt+→)">
+            <button type="button" class="btn btn-sm" id="solve-prev-btn" ${prevQid ? '' : 'disabled'} style="padding:5px 8px;">${ICONS.chevronLeft}</button>
+            <span class="muted" style="font-size:12px;font-weight:600;padding:0 3px;font-variant-numeric:tabular-nums;">${queueIdx + 1}/${queueIds.length}</span>
+            <button type="button" class="btn btn-sm" id="solve-next-btn" ${nextQid ? '' : 'disabled'} style="padding:5px 8px;">${ICONS.chevronRight}</button>
+          </div>
+        ` : ''}
         <span class="badge blue">${escHtml(trackLabel(q.track))}</span>
         <span class="badge">${escHtml(q.board || '')}</span>
         <span id="solve-spoiler-slot" class="inline-flex items-center gap-2 wrap"></span>
       </div>
       <div class="flex items-center gap-2 wrap">
+        <button type="button" class="star-btn ${starred ? 'starred' : ''}" id="solve-star-btn" title="${starred ? 'Remove bookmark' : 'Bookmark question'}">${starred ? ICONS.starFilled : ICONS.star}</button>
+        <button type="button" class="btn btn-sm" id="solve-formulas-btn" title="Formula Sheet &amp; Grade Boundaries (M)">${ICONS.formula}</button>
         ${hasBothModes ? `<button class="btn btn-sm" id="toggle-render-btn">${viewMode === 'image' ? 'Typeset Font' : 'Original Scan'}</button>` : ''}
         <button class="btn btn-sm" id="copy-q-btn" title="Copy PNG screenshot to clipboard">${ICONS.copy} Copy PNG</button>
         ${hasBothModes ? `<button class="btn btn-sm" id="copy-alt-btn">${ICONS.scan} ${viewMode === 'image' ? 'Copy Modern' : 'Copy Scan'}</button>` : ''}
         <div class="meta-chip" id="stopwatch-display" style="font-variant-numeric:tabular-nums;font-weight:600;">00:00</div>
+        <button type="button" class="btn-ghost btn-sm" id="stopwatch-mode-btn" title="Switch between Stopwatch and Target Countdown (~${q.est_minutes || 20}m)">Timer</button>
         <button class="btn btn-sm" id="stopwatch-toggle">Pause</button>
         <button class="btn-ghost btn-sm" id="stopwatch-reset" title="Reset Timer">↺</button>
         <button class="btn-primary btn-sm" id="fullscreen-q-btn" title="Focus Mode (Shortcut: F)">${ICONS.fullscreen} Full Screen</button>
@@ -84,6 +105,8 @@ export async function renderSolveView(container, params = {}) {
         <strong style="font-size:14px;">${escHtml(q.title)}</strong>
       </div>
       <div class="flex items-center gap-2">
+        <button type="button" class="star-btn ${starred ? 'starred' : ''}" id="fs-star-btn" title="Bookmark question">${starred ? ICONS.starFilled : ICONS.star}</button>
+        <button type="button" class="btn btn-sm" id="fs-formulas-btn" title="Formulas (M)">${ICONS.formula}</button>
         <div class="meta-chip" id="fs-stopwatch" style="font-variant-numeric:tabular-nums;font-weight:600;">00:00</div>
         <button class="btn btn-sm" id="fs-pause-btn">Pause</button>
         <button class="btn-ghost btn-sm" id="fs-reset-btn" title="Reset Timer">↺</button>
@@ -107,6 +130,7 @@ export async function renderSolveView(container, params = {}) {
     ` : ''}
 
     <div class="card mb-2" id="solve-question-card">
+      <div class="pace-track" title="Target pace: ~${q.est_minutes || 20} min"><div class="pace-fill" id="solve-pace-bar"></div></div>
       <div class="flex items-center justify-between wrap gap-2 mb-2">
         <h2 style="margin:0;font-size:16.5px;letter-spacing:-0.01em;">${escHtml(q.title)}</h2>
         <div class="flex items-center gap-1 wrap">
@@ -337,11 +361,28 @@ export async function renderSolveView(container, params = {}) {
   const fsSwDisplay = container.querySelector('#fs-stopwatch');
   const swBtn = container.querySelector('#stopwatch-toggle');
   const fsSwBtn = container.querySelector('#fs-pause-btn');
+  const swModeBtn = container.querySelector('#stopwatch-mode-btn');
+  const paceBar = container.querySelector('#solve-pace-bar');
 
   const syncTimerText = () => {
-    const formatted = formatTimer(getElapsedSec());
+    const elSec = getElapsedSec();
+    let displaySec = elSec;
+    if (timerMode === 'countdown') {
+      displaySec = Math.max(0, targetSec - elSec);
+      if (displaySec === 0 && !countdownDoneNotified && running) {
+        countdownDoneNotified = true;
+        toast(`Target time (${q.est_minutes || 20}m) reached!`, 'warn');
+      }
+    }
+    const formatted = formatTimer(displaySec);
     if (swDisplay) swDisplay.textContent = formatted;
     if (fsSwDisplay) fsSwDisplay.textContent = formatted;
+    if (paceBar) {
+      const ratio = targetSec > 0 ? (elSec / targetSec) : 0;
+      paceBar.style.width = `${Math.min(100, Math.round(ratio * 1000) / 10)}%`;
+      paceBar.classList.toggle('pace-warn', ratio >= 0.85 && ratio <= 1.0);
+      paceBar.classList.toggle('pace-over', ratio > 1.0);
+    }
   };
   const syncRunButtons = () => {
     const lbl = running ? 'Pause' : 'Resume';
@@ -363,11 +404,51 @@ export async function renderSolveView(container, params = {}) {
     accumulatedMs = 0;
     runStartedAt = Date.now();
     running = true;
+    countdownDoneNotified = false;
     syncRunButtons();
     syncTimerText();
   };
 
   syncTimerText();
+  swModeBtn?.addEventListener('click', () => {
+    timerMode = timerMode === 'stopwatch' ? 'countdown' : 'stopwatch';
+    countdownDoneNotified = false;
+    swModeBtn.textContent = timerMode === 'countdown' ? 'Up' : 'Timer';
+    syncTimerText();
+  });
+
+  const cleanupAndGo = (targetQid) => {
+    if (!targetQid) return;
+    setFullScreen(false);
+    document.removeEventListener('keydown', onFsKeyDown);
+    if (timerVisHandler) {
+      document.removeEventListener('visibilitychange', timerVisHandler);
+      timerVisHandler = null;
+    }
+    clearInterval(timerInterval);
+    navigate('solve', { qid: targetQid, sourceMode });
+  };
+
+  container.querySelector('#solve-prev-btn')?.addEventListener('click', () => cleanupAndGo(prevQid));
+  container.querySelector('#solve-next-btn')?.addEventListener('click', () => cleanupAndGo(nextQid));
+
+  const syncStarButtons = () => {
+    ['#solve-star-btn', '#fs-star-btn'].forEach((sel) => {
+      const b = container.querySelector(sel);
+      if (!b) return;
+      b.classList.toggle('starred', starred);
+      b.innerHTML = starred ? ICONS.starFilled : ICONS.star;
+      b.title = starred ? 'Remove bookmark' : 'Bookmark question';
+    });
+  };
+  const onStarClick = async () => {
+    starred = await toggleBookmark(q.id);
+    syncStarButtons();
+  };
+  container.querySelector('#solve-star-btn')?.addEventListener('click', onStarClick);
+  container.querySelector('#fs-star-btn')?.addEventListener('click', onStarClick);
+  container.querySelector('#solve-formulas-btn')?.addEventListener('click', () => toggleReferenceDrawer('formulas'));
+  container.querySelector('#fs-formulas-btn')?.addEventListener('click', () => toggleReferenceDrawer('formulas'));
   timerInterval = setInterval(() => {
     if (!document.body.contains(swDisplay)) {
       clearInterval(timerInterval);
@@ -408,7 +489,18 @@ export async function renderSolveView(container, params = {}) {
     const modalOpen = !document.getElementById('modal-backdrop')?.classList.contains('hidden');
     const ae = document.activeElement;
     const typing = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT' || ae.isContentEditable);
-    if (modalOpen || typing || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (modalOpen || typing) return;
+    if (e.altKey && e.key === 'ArrowLeft' && prevQid) {
+      e.preventDefault();
+      cleanupAndGo(prevQid);
+      return;
+    }
+    if (e.altKey && e.key === 'ArrowRight' && nextQid) {
+      e.preventDefault();
+      cleanupAndGo(nextQid);
+      return;
+    }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     const k = e.key.toLowerCase();
     if (k === 'f') {
       e.preventDefault();

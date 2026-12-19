@@ -13,6 +13,7 @@ import { renderPapersView } from './views/papers.js';
 import { renderTimedExamView } from './views/timed_exam.js';
 import { renderAnalyticsView } from './views/analytics.js';
 import { renderToolsView } from './views/tools.js';
+import { initReferenceDrawer, openReferenceDrawer, toggleReferenceDrawer } from './reference_drawer.js';
 import {
   broadcastLocalSync,
   cacheOfflineSchoolPack,
@@ -38,6 +39,7 @@ export const state = {
   viewParams: {},
   historyStack: [],
   timedExam: null,
+  solveQueue: null,
   exploreState: null,
   interviewsState: null,
   papersState: null,
@@ -101,7 +103,23 @@ export function loadViewStates() {
   } catch (_) {}
 }
 
+const _apiCache = new Map();
+const _API_CACHE_TTL_MS = 25000;
+const _CACHEABLE_API_PREFIXES = ['/api/papers', '/api/siklos-modules', '/api/textbooks', '/api/analytics'];
+
+export function invalidateApiCache() {
+  _apiCache.clear();
+}
+
 export async function api(url, options = {}) {
+  const method = String(options.method || 'GET').toUpperCase();
+  const isCacheableGet = method === 'GET' && _CACHEABLE_API_PREFIXES.some((p) => url === p || url.startsWith(`${p}?`));
+  if (isCacheableGet) {
+    const hit = _apiCache.get(url);
+    if (hit && (Date.now() - hit.ts) < _API_CACHE_TTL_MS) {
+      return hit.data;
+    }
+  }
   const res = await fetch(url, options);
   if (!res.ok) {
     let msg = `HTTP ${res.status}`;
@@ -111,18 +129,201 @@ export async function api(url, options = {}) {
     } catch (_) {}
     throw new Error(msg);
   }
+  if (method !== 'GET') invalidateApiCache();
   const ctype = res.headers.get('content-type') || '';
-  if (ctype.includes('application/json')) return res.json();
+  if (ctype.includes('application/json')) {
+    const json = await res.json();
+    if (isCacheableGet) _apiCache.set(url, { ts: Date.now(), data: json });
+    return json;
+  }
   return res;
 }
 
-export function toast(msg) {
+export function toast(msg, variant = '') {
   const box = document.getElementById('toast-container');
+  if (!box) return;
   const el = document.createElement('div');
-  el.className = 'toast';
+  el.className = `toast${variant ? ` ${variant}` : ''}`;
   el.textContent = msg;
   box.appendChild(el);
   setTimeout(() => el.remove(), 3400);
+}
+
+export function getBookmarkedSet() {
+  try {
+    const raw = state.bootstrap?.settings?.bookmarked_qids;
+    const arr = typeof raw === 'string' ? JSON.parse(raw || '[]') : (Array.isArray(raw) ? raw : []);
+    return new Set(Array.isArray(arr) ? arr.map(String).filter(Boolean) : []);
+  } catch (_) {
+    return new Set();
+  }
+}
+
+export function isBookmarked(qid) {
+  return qid ? getBookmarkedSet().has(String(qid)) : false;
+}
+
+export async function toggleBookmark(qid) {
+  if (!qid) return false;
+  const id = String(qid);
+  const set = getBookmarkedSet();
+  const nextOn = !set.has(id);
+  if (nextOn) set.add(id);
+  else set.delete(id);
+  const serialized = JSON.stringify(Array.from(set));
+  if (state.bootstrap?.settings) state.bootstrap.settings.bookmarked_qids = serialized;
+  try {
+    await api('/api/settings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ bookmarked_qids: serialized }),
+    });
+    toast(nextOn ? 'Saved to Bookmarks ★' : 'Removed from Bookmarks', nextOn ? 'ok' : '');
+  } catch (err) {
+    toast(err?.message || 'Could not update bookmark.', 'warn');
+  }
+  return nextOn;
+}
+
+export function getQuestionStatus(qid) {
+  return (qid && state.bootstrap?.question_status?.[qid]) || null;
+}
+
+export function renderStatusBadgeHtml(qid) {
+  const st = getQuestionStatus(qid);
+  if (!st) return '';
+  if (st.outcome === 'solved') return `<span class="badge ok">Solved ✓</span>`;
+  if (st.outcome === 'wrong') return `<span class="badge danger">Wrong</span>`;
+  return `<span class="badge warn">Partial (${st.marks}/${st.max_marks})</span>`;
+}
+
+export function openQuestionInSolve(qid, { sourceMode = 'explore', queueIds = null } = {}) {
+  state.solveQueue = Array.isArray(queueIds) && queueIds.length > 1 ? queueIds.slice() : null;
+  return navigate('solve', { qid, sourceMode });
+}
+
+function defaultExamDates() {
+  const now = new Date();
+  const yr = now.getMonth() >= 6 ? now.getFullYear() + 1 : now.getFullYear();
+  return [
+    { id: 'al_maths', label: 'A-Level Maths', date: `${yr}-06-03` },
+    { id: 'al_fm', label: 'Further Maths', date: `${yr}-05-22` },
+    { id: 'step2', label: 'STEP 2', date: `${yr}-06-11` },
+    { id: 'step3', label: 'STEP 3', date: `${yr}-06-16` },
+  ];
+}
+
+export function getExamDates() {
+  try {
+    const raw = state.bootstrap?.settings?.exam_dates_json || '';
+    if (raw) {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr) && arr.length) return arr.filter((x) => x && x.label && x.date);
+    }
+  } catch (_) {}
+  return defaultExamDates();
+}
+
+export function openExamDatesModal(onSaved = null) {
+  const items = getExamDates().map((x) => ({ ...x }));
+  const renderRows = () => {
+    const list = document.getElementById('ed-list');
+    if (!list) return;
+    list.innerHTML = items.map((it, i) => `
+      <div class="flex items-center gap-2 mt-2">
+        <input type="text" data-ed-lbl="${i}" value="${escHtml(it.label)}" placeholder="Exam name" style="flex:1;" />
+        <input type="date" data-ed-date="${i}" value="${escHtml(it.date)}" />
+        <button type="button" class="btn-ghost btn-sm" data-ed-rm="${i}" title="Remove">✕</button>
+      </div>
+    `).join('') || '<div class="muted mt-2" style="font-size:12.5px;">No exam dates configured.</div>';
+    list.querySelectorAll('[data-ed-lbl]').forEach((inp) => inp.addEventListener('input', () => { items[Number(inp.dataset.edLbl)].label = inp.value; }));
+    list.querySelectorAll('[data-ed-date]').forEach((inp) => inp.addEventListener('input', () => { items[Number(inp.dataset.edDate)].date = inp.value; }));
+    list.querySelectorAll('[data-ed-rm]').forEach((btn) => btn.addEventListener('click', () => { items.splice(Number(btn.dataset.edRm), 1); renderRows(); }));
+  };
+  openModal('Edit Exam Countdown Dates', `
+    <div class="muted" style="font-size:12.5px;">These countdown pills show on Today and sync with your account.</div>
+    <div id="ed-list" class="mt-2"></div>
+    <div class="mt-3 flex items-center justify-between wrap gap-2">
+      <button type="button" class="btn btn-sm" id="ed-add-btn">+ Add Exam</button>
+      <div class="flex gap-2">
+        <button type="button" class="btn-ghost btn-sm" id="ed-reset-btn">Reset Defaults</button>
+        <button type="button" class="btn-primary btn-sm" id="ed-save-btn">Save Dates</button>
+      </div>
+    </div>
+  `);
+  renderRows();
+  document.getElementById('ed-add-btn')?.addEventListener('click', () => {
+    items.push({ id: `ex_${Date.now()}`, label: 'Exam', date: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10) });
+    renderRows();
+  });
+  document.getElementById('ed-reset-btn')?.addEventListener('click', () => {
+    items.length = 0;
+    defaultExamDates().forEach((d) => items.push(d));
+    renderRows();
+  });
+  document.getElementById('ed-save-btn')?.addEventListener('click', async () => {
+    const clean = items.map((x) => ({ id: x.id || `ex_${Math.random().toString(36).slice(2, 7)}`, label: String(x.label || '').trim(), date: String(x.date || '').trim() })).filter((x) => x.label && x.date);
+    const json = JSON.stringify(clean);
+    if (state.bootstrap?.settings) state.bootstrap.settings.exam_dates_json = json;
+    await api('/api/settings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ exam_dates_json: json }),
+    });
+    closeModal();
+    toast('Exam countdown dates saved.', 'ok');
+    if (typeof onSaved === 'function') onSaved(clean);
+  });
+}
+
+export async function exportProgressCsv() {
+  try {
+    const [backup, comp] = await Promise.all([
+      api('/api/backup/export'),
+      api('/api/completed?track=all').catch(() => ({ items: [] })),
+    ]);
+    const attempts = backup?.tables?.attempts || backup?.attempts || [];
+    const notesMap = new Map();
+    for (const n of (backup?.tables?.question_notes || backup?.question_notes || [])) {
+      if (n?.question_id) notesMap.set(n.question_id, n.key_idea || '');
+    }
+    const qMeta = new Map();
+    for (const r of (comp?.items || [])) {
+      if (r?.question?.id) qMeta.set(r.question.id, r.question);
+    }
+    const csvEsc = (v) => {
+      const s = String(v ?? '');
+      return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const header = ['Date', 'Question ID', 'Title', 'Track', 'Board', 'Topic', 'Outcome', 'Marks', 'Max Marks', 'Score %', 'Time (min)', 'Confidence', 'Notes'];
+    const rows = [header.join(',')];
+    for (const a of attempts) {
+      const q = qMeta.get(a.question_id) || {};
+      const maxM = Number(a.max_marks || 0);
+      const pct = maxM > 0 ? Math.round((Number(a.marks_awarded || 0) / maxM) * 1000) / 10 : '';
+      const mins = Math.round((Number(a.time_taken_sec || 0) / 60) * 10) / 10;
+      rows.push([
+        (a.attempted_at || '').slice(0, 10),
+        a.question_id || '',
+        q.title || a.question_id || '',
+        trackLabel(a.track || q.track || ''),
+        q.board || '',
+        q.topic_info?.name || a.topic || '',
+        a.outcome || '',
+        a.marks_awarded ?? '',
+        a.max_marks ?? '',
+        pct,
+        mins,
+        a.confidence || '',
+        a.key_idea || notesMap.get(a.question_id) || '',
+      ].map(csvEsc).join(','));
+    }
+    const blob = new Blob([rows.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    downloadBlobFile(blob, `kmaths_progress_${new Date().toISOString().slice(0, 10)}.csv`);
+    toast(`Exported ${attempts.length} attempts to CSV.`, 'ok');
+  } catch (err) {
+    toast(err?.message || 'Could not export CSV.', 'warn');
+  }
 }
 
 export function openModal(title, htmlContent) {
@@ -201,6 +402,14 @@ export const ICONS = {
   book: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
   play: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>',
   flag: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>',
+  star: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+  starFilled: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+  formula: '<span class="fx-glyph" style="font-size:12.5px;">fx</span>',
+  download: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+  shuffle: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>',
+  chevronLeft: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>',
+  chevronRight: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>',
+  matrix: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>',
 };
 
 export function safeMathSnippet(src, maxLen = 185) {
@@ -492,21 +701,34 @@ export function downloadBlobFile(blob, filename) {
   }, 60000);
 }
 
+const KATEX_OPTS = {
+  delimiters: [
+    { left: '$$', right: '$$', display: true },
+    { left: '\\[', right: '\\]', display: true },
+    { left: '$', right: '$', display: false },
+    { left: '\\(', right: '\\)', display: false },
+  ],
+  throwOnError: false,
+};
+
 export function renderMathIn(el) {
-  if (!el) return;
-  if (window.renderMathInElement) {
-    try {
-      window.renderMathInElement(el, {
-        delimiters: [
-          { left: '$$', right: '$$', display: true },
-          { left: '\\[', right: '\\]', display: true },
-          { left: '$', right: '$', display: false },
-          { left: '\\(', right: '\\)', display: false },
-        ],
-        throwOnError: false,
-      });
-    } catch (_) {}
-  }
+  if (!el || !window.renderMathInElement) return;
+  try {
+    const mathNodes = (el.matches && el.matches('.math-prose, .q-card-math, .ref-formula-body'))
+      ? [el]
+      : Array.from(el.querySelectorAll('.math-prose, .q-card-math, .ref-formula-body'));
+    if (mathNodes.length > 0) {
+      for (const node of mathNodes) {
+        if (node.dataset.katexDone === '1') continue;
+        node.dataset.katexDone = '1';
+        window.renderMathInElement(node, KATEX_OPTS);
+      }
+      return;
+    }
+    if (el.dataset?.katexDone === '1') return;
+    if (el.dataset) el.dataset.katexDone = '1';
+    window.renderMathInElement(el, KATEX_OPTS);
+  } catch (_) {}
 }
 
 export function formatMarkdownMath(text) {
@@ -868,6 +1090,7 @@ export function navigateBack(opts = {}) {
 }
 
 export async function refreshBootstrap() {
+  invalidateApiCache();
   state.bootstrap = await api('/api/bootstrap');
   const s = state.bootstrap.analytics_summary;
   document.getElementById('sidebar-streak').textContent = `${s.streak_days} day${s.streak_days === 1 ? '' : 's'}`;
@@ -910,7 +1133,7 @@ const VIEW_TITLES = {
   interviews: 'Oxbridge Interviews',
   papers: 'Paper Builder & Past Papers',
   timed_exam: 'Online Papers & Mocks',
-  analytics: 'Topic Heatmap',
+  analytics: 'Progress & Paper Matrix',
   tools: 'Studio & Backup',
 };
 
@@ -1112,10 +1335,15 @@ export async function renderCurrentView() {
   document.body.classList.remove('q-fullscreen-mode');
   const root = document.getElementById('app-content');
   const container = document.createElement('div');
-  container.innerHTML = '<div class="muted" style="padding:24px 0;">Loading...</div>';
-  if (root) root.replaceChildren(container);
+  container.className = 'view-stage';
   const titleEl = document.getElementById('topbar-title');
   titleEl.textContent = VIEW_TITLES[state.currentView] || 'kmaths';
+
+  // Delay skeleton slightly so fast cached/local transitions never flash
+  let skelTimer = setTimeout(() => {
+    if (mySeq !== _viewRenderSeq || !root) return;
+    root.innerHTML = '<div class="skeleton-grid"><div class="skeleton-card"></div><div class="skeleton-card"></div><div class="skeleton-card"></div><div class="skeleton-card"></div></div>';
+  }, 90);
 
   try {
     switch (state.currentView) {
@@ -1153,7 +1381,7 @@ export async function renderCurrentView() {
         await renderTimedExamView(container, state.viewParams);
         break;
       case 'analytics':
-        await renderAnalyticsView(container);
+        await renderAnalyticsView(container, state.viewParams);
         break;
       case 'tools':
         await renderToolsView(container, state.viewParams);
@@ -1161,11 +1389,15 @@ export async function renderCurrentView() {
       default:
         await renderTodayView(container);
     }
+    clearTimeout(skelTimer);
     if (mySeq !== _viewRenderSeq) return;
+    if (root) root.replaceChildren(container);
     renderMathIn(container);
   } catch (err) {
+    clearTimeout(skelTimer);
     if (mySeq !== _viewRenderSeq) return;
     container.innerHTML = `<div class="card"><div class="badge danger">Error</div><p class="mt-2">${escHtml(err.message)}</p></div>`;
+    if (root) root.replaceChildren(container);
   }
 }
 
@@ -1175,24 +1407,93 @@ export function notifyActiveBoardQuestion(questionId) {
 }
 
 export function openQuickFindModal() {
+  const QUICK_ACTIONS = [
+    {
+      id: 'act_rand_step',
+      title: 'Random Unseen STEP Question',
+      hint: 'Jump straight into a fresh STEP problem',
+      badge: 'Action',
+      run: async () => {
+        const r = await api('/api/questions?track=step&status=unseen&sort=random&limit=1&seed=' + Date.now());
+        if (r.items?.[0]) openQuestionInSolve(r.items[0].id, { sourceMode: 'explore' });
+      },
+    },
+    {
+      id: 'act_rand_fm',
+      title: 'Random Further Maths Question',
+      hint: 'Jump into an unseen FM question',
+      badge: 'Action',
+      run: async () => {
+        const r = await api('/api/questions?track=alevel_fm&status=unseen&sort=random&limit=1&seed=' + Date.now());
+        if (r.items?.[0]) openQuestionInSolve(r.items[0].id, { sourceMode: 'explore' });
+      },
+    },
+    {
+      id: 'act_formulas',
+      title: 'Open Formula Sheet (AQA Maths & FM)',
+      hint: 'Searchable KaTeX reference drawer (M)',
+      badge: 'fx',
+      run: () => openReferenceDrawer('formulas'),
+    },
+    {
+      id: 'act_step_grades',
+      title: 'STEP Grade Boundaries & Best-6 Calculator',
+      hint: 'Official 2022–2025 STEP 2 & 3 raw marks',
+      badge: 'STEP',
+      run: () => openReferenceDrawer('boundaries'),
+    },
+    {
+      id: 'act_matrix',
+      title: 'Open Past Paper Matrix',
+      hint: 'Visual year × question tracker across STEP & AQA',
+      badge: 'Matrix',
+      run: () => navigate('analytics', { subTab: 'matrix' }),
+    },
+    {
+      id: 'act_bookmarks',
+      title: 'View Bookmarked Questions',
+      hint: 'All questions you starred for review',
+      badge: '★',
+      run: () => navigate('completed', { track: 'bookmarked' }),
+    },
+    {
+      id: 'act_theme',
+      title: document.body.dataset.theme === 'dark' ? 'Switch to Light Mode (Warm Paper)' : 'Switch to Dark Mode (Night Studio)',
+      hint: 'Toggle studio appearance',
+      badge: 'Theme',
+      run: async () => { document.getElementById('theme-toggle-btn')?.click(); },
+    },
+    {
+      id: 'act_csv',
+      title: 'Export Progress as CSV',
+      hint: 'Download attempts & notes spreadsheet',
+      badge: 'CSV',
+      run: () => exportProgressCsv(),
+    },
+  ];
+
   const QUICK_VIEWS = [
     { view: 'today', title: 'Today — Daily Study Plan', hint: 'STEP, Further Maths & Maths daily queue' },
-    { view: 'explore', title: 'Explore & Worksheet PDFs', hint: 'Filter 8,000+ questions & generate worksheets' },
+    { view: 'explore', title: 'Explore & Worksheet PDFs', hint: 'Filter 9,000+ questions & generate worksheets' },
     { view: 'siklos', title: 'Siklos Books & STEP Modules', hint: 'Core, APM, Foundation Assignments, STEP 2/3' },
     { view: 'textbooks', title: 'Textbooks (Further Maths & Maths)', hint: 'Green, Blue, Red & Purple exercises + solutions' },
     { view: 'papers', title: 'Paper Builder & Past Papers Index', hint: 'Generate custom AQA / STEP / Mixed papers' },
     { view: 'timed_exam', title: 'Online Papers & 3-Hour Mocks', hint: 'Sit timed mocks inline with grading' },
     { view: 'sunday', title: 'Wrong Bank & Sunday Queue', hint: 'Retry missed STEP & A-Level problems' },
-    { view: 'completed', title: 'Done & Notes', hint: 'Review logged attempts & personal method notes' },
+    { view: 'completed', title: 'Done, Notes & Bookmarks', hint: 'Review logged attempts & starred questions' },
     { view: 'flashcards', title: 'Flashcards (FSRS-4.5)', hint: 'Spaced repetition key ideas' },
-    { view: 'analytics', title: 'Topic Heatmap & Drill', hint: '14-day STEP coverage & progressive topic drills' },
+    { view: 'analytics', title: 'Progress, Activity Heatmap & Matrix', hint: 'Streaks, topic mastery & past paper tracker' },
     { view: 'interviews', title: 'Oxbridge Interviews', hint: 'Oxford & Cambridge college interviews' },
-    { view: 'tools', title: 'Studio & Backup', hint: 'JSON backups, theme & spoiler settings' },
+    { view: 'tools', title: 'Studio & Backup', hint: 'JSON backups, reported issues & settings' },
   ];
 
-  openModal('Quick Find', `
-    <input type="search" id="qf-input" placeholder="Search questions (e.g. STEP 2 2016 Q7, 7367, Exercise 7C) or jump to a section..." style="width:100%;" autocomplete="off" />
+  openModal('Command Palette & Quick Find', `
+    <input type="search" id="qf-input" placeholder="Search questions (e.g. STEP 2 2016 Q7, 7367) or type an action..." style="width:100%;" autocomplete="off" />
     <div id="qf-results" class="quick-find-list mt-3"></div>
+    <div class="muted mt-2" style="font-size:11.5px;display:flex;justify-content:space-between;">
+      <span>↑ / ↓ to navigate · Enter to open · Esc to close</span>
+      <span>Shortcuts: M formulas · [ sidebar</span>
+    </div>
   `);
 
   const inp = document.getElementById('qf-input');
@@ -1200,12 +1501,27 @@ export function openQuickFindModal() {
   if (!inp || !resBox) return;
 
   let seq = 0;
+  let activeIdx = 0;
+  let currentEntries = [];
+
+  const syncActiveHighlight = () => {
+    const els = resBox.querySelectorAll('.quick-find-item');
+    els.forEach((el, i) => {
+      const on = i === activeIdx;
+      el.classList.toggle('qf-active', on);
+      if (on) el.scrollIntoView({ block: 'nearest' });
+    });
+  };
+
   const renderList = async (query = '') => {
     const mySeq = ++seq;
     const ql = query.trim().toLowerCase();
+    const matchedActions = QUICK_ACTIONS.filter(
+      (a) => !ql || a.title.toLowerCase().includes(ql) || a.hint.toLowerCase().includes(ql),
+    ).slice(0, ql ? 4 : 5);
     const matchedViews = QUICK_VIEWS.filter(
       (v) => !ql || v.title.toLowerCase().includes(ql) || v.hint.toLowerCase().includes(ql),
-    ).slice(0, ql ? 3 : 6);
+    ).slice(0, ql ? 3 : 5);
 
     let qs = [];
     if (ql.length >= 2) {
@@ -1216,37 +1532,65 @@ export function openQuickFindModal() {
       } catch (_) {}
     }
 
-    const qRows = qs.map((q) => `
-      <button type="button" class="quick-find-item" data-qf-qid="${escHtml(q.id)}">
-        <div style="min-width:0;">
-          <div style="font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escHtml(q.title)}</div>
-          <div class="muted" style="font-size:12px;">${escHtml(q.topic_info?.name || q.topic || '')}</div>
-        </div>
-        <span class="badge blue" style="flex-shrink:0;">${escHtml(trackLabel(q.track))}</span>
-      </button>
-    `).join('');
+    const bm = getBookmarkedSet();
+    currentEntries = [];
 
-    const vRows = matchedViews.map((v) => `
-      <button type="button" class="quick-find-item" data-qf-view="${escHtml(v.view)}">
-        <div>
-          <div style="font-weight:600;font-size:13.5px;">${escHtml(v.title)}</div>
-          <div class="muted" style="font-size:12px;">${escHtml(v.hint)}</div>
-        </div>
-        <span class="badge">Go →</span>
-      </button>
-    `).join('');
+    const qRows = qs.map((q) => {
+      const idx = currentEntries.length;
+      currentEntries.push(() => { closeModal(); openQuestionInSolve(q.id, { sourceMode: 'explore', queueIds: qs.map((x) => x.id) }); });
+      return `
+        <button type="button" class="quick-find-item" data-qf-idx="${idx}">
+          <div style="min-width:0;">
+            <div style="font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${bm.has(q.id) ? '<span style="color:var(--gold);margin-right:4px;">★</span>' : ''}${escHtml(q.title)}</div>
+            <div class="muted" style="font-size:12px;">${escHtml(q.topic_info?.name || q.topic || '')}</div>
+          </div>
+          <div class="flex items-center gap-1" style="flex-shrink:0;">
+            ${renderStatusBadgeHtml(q.id)}
+            <span class="badge blue">${escHtml(trackLabel(q.track))}</span>
+          </div>
+        </button>
+      `;
+    }).join('');
 
-    resBox.innerHTML = (qRows + vRows) || '<div class="muted" style="padding:12px 4px;">No matching questions or sections.</div>';
-    resBox.querySelectorAll('[data-qf-qid]').forEach((b) => {
+    const aRows = matchedActions.map((a) => {
+      const idx = currentEntries.length;
+      currentEntries.push(() => { closeModal(); a.run(); });
+      return `
+        <button type="button" class="quick-find-item" data-qf-idx="${idx}">
+          <div>
+            <div style="font-weight:600;font-size:13.5px;">${escHtml(a.title)}</div>
+            <div class="muted" style="font-size:12px;">${escHtml(a.hint)}</div>
+          </div>
+          <span class="badge ok">${escHtml(a.badge)}</span>
+        </button>
+      `;
+    }).join('');
+
+    const vRows = matchedViews.map((v) => {
+      const idx = currentEntries.length;
+      currentEntries.push(() => { closeModal(); navigate(v.view); });
+      return `
+        <button type="button" class="quick-find-item" data-qf-idx="${idx}">
+          <div>
+            <div style="font-weight:600;font-size:13.5px;">${escHtml(v.title)}</div>
+            <div class="muted" style="font-size:12px;">${escHtml(v.hint)}</div>
+          </div>
+          <span class="badge">Go →</span>
+        </button>
+      `;
+    }).join('');
+
+    resBox.innerHTML = (qRows + aRows + vRows) || '<div class="muted" style="padding:12px 4px;">No matching questions, actions, or sections.</div>';
+    activeIdx = 0;
+    syncActiveHighlight();
+    resBox.querySelectorAll('[data-qf-idx]').forEach((b) => {
       b.addEventListener('click', () => {
-        closeModal();
-        navigate('solve', { qid: b.dataset.qfQid, sourceMode: 'explore' });
+        const fn = currentEntries[Number(b.dataset.qfIdx)];
+        if (fn) fn();
       });
-    });
-    resBox.querySelectorAll('[data-qf-view]').forEach((b) => {
-      b.addEventListener('click', () => {
-        closeModal();
-        navigate(b.dataset.qfView);
+      b.addEventListener('mouseenter', () => {
+        activeIdx = Number(b.dataset.qfIdx);
+        syncActiveHighlight();
       });
     });
   };
@@ -1254,14 +1598,26 @@ export function openQuickFindModal() {
   let qTimer = null;
   inp.addEventListener('input', () => {
     clearTimeout(qTimer);
-    qTimer = setTimeout(() => renderList(inp.value), 160);
+    qTimer = setTimeout(() => renderList(inp.value), 140);
   });
   inp.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-      const first = resBox.querySelector('.quick-find-item');
-      if (first) {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (currentEntries.length) {
+        activeIdx = (activeIdx + 1) % currentEntries.length;
+        syncActiveHighlight();
+      }
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (currentEntries.length) {
+        activeIdx = (activeIdx - 1 + currentEntries.length) % currentEntries.length;
+        syncActiveHighlight();
+      }
+    } else if (e.key === 'Enter') {
+      const fn = currentEntries[activeIdx];
+      if (fn) {
         e.preventDefault();
-        first.click();
+        fn();
       }
     } else if (e.key === 'Escape') {
       closeModal();
@@ -1958,7 +2314,30 @@ async function init() {
   document.getElementById('account-btn')?.addEventListener('click', () => showAccountModal());
   document.getElementById('ipad-connect-btn')?.addEventListener('click', showIpadConnectModal);
   document.getElementById('global-search-btn')?.addEventListener('click', openQuickFindModal);
+  document.getElementById('formula-drawer-btn')?.addEventListener('click', () => toggleReferenceDrawer('formulas'));
+  initReferenceDrawer();
+  const applySidebarCollapsed = (on) => {
+    document.body.classList.toggle('sidebar-collapsed', Boolean(on));
+    try { localStorage.setItem('kmaths_sidebar_collapsed', on ? '1' : '0'); } catch (_) {}
+  };
+  try {
+    if (localStorage.getItem('kmaths_sidebar_collapsed') === '1') {
+      document.body.classList.add('sidebar-collapsed');
+    }
+  } catch (_) {}
+  document.getElementById('sidebar-collapse-btn')?.addEventListener('click', () => {
+    applySidebarCollapsed(!document.body.classList.contains('sidebar-collapsed'));
+  });
   document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      const dr = document.getElementById('ref-drawer');
+      if (dr && dr.classList.contains('open')) {
+        dr.classList.remove('open');
+        document.getElementById('ref-drawer-backdrop')?.classList.add('hidden');
+        setTimeout(() => { if (!dr.classList.contains('open')) dr.classList.add('hidden'); }, 210);
+        return;
+      }
+    }
     const modalOpen = !document.getElementById('modal-backdrop')?.classList.contains('hidden');
     if (modalOpen) {
       if (e.key === 'Escape') closeModal();
@@ -1966,10 +2345,20 @@ async function init() {
     }
     const ae = document.activeElement;
     const isTyping = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT' || ae.isContentEditable);
-    if (isTyping || document.body.classList.contains('q-fullscreen-mode')) return;
+    if (isTyping || e.ctrlKey && e.key.toLowerCase() !== 'k' || e.metaKey && e.key.toLowerCase() !== 'k') return;
     if (e.key === '/' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) {
+      if (document.body.classList.contains('q-fullscreen-mode') && e.key === '/') return;
       e.preventDefault();
       openQuickFindModal();
+    } else if (e.key.toLowerCase() === 'm') {
+      e.preventDefault();
+      toggleReferenceDrawer('formulas');
+    } else if (e.key === '[' && !document.body.classList.contains('q-fullscreen-mode')) {
+      e.preventDefault();
+      applySidebarCollapsed(!document.body.classList.contains('sidebar-collapsed'));
+    } else if (e.key === '?') {
+      e.preventDefault();
+      openReferenceDrawer('shortcuts');
     }
   });
   document.getElementById('theme-toggle-btn').addEventListener('click', async () => {
