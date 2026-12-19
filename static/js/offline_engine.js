@@ -750,7 +750,28 @@ async function ensureCatalogLoaded() {
     }
 
     mem.qMap = new Map();
-    for (const q of mem.catalog) mem.qMap.set(q.id, q);
+    mem.searchIndex = new Map();
+    mem.stepLvlIndex = new Map();
+    mem.topicCounts = new Map();
+    mem.facetsCache = null;
+    for (const q of mem.catalog) {
+      mem.qMap.set(q.id, q);
+      mem.searchIndex.set(
+        q.id,
+        `${q.title || ''} ${q.plain_text || ''} ${q.paper || ''} ${q.year || ''} ${q.college || ''} ${q.board || ''}`.toLowerCase(),
+      );
+      let qLvl = '';
+      if (q.track === 'step') {
+        const pRaw = String(q.paper_level || q.paper || q.cited_step_paper || '').toUpperCase();
+        const qlId = (q.id || '').toLowerCase();
+        if (/\bSTEP\s*(?:1|I)\b/.test(pRaw) || qlId.startsWith('step_1_')) qLvl = 'STEP 1';
+        else if (/\bSTEP\s*(?:2|II)\b/.test(pRaw) || qlId.startsWith('step_2_')) qLvl = 'STEP 2';
+        else if (/\bSTEP\s*(?:3|III)\b/.test(pRaw) || qlId.startsWith('step_3_')) qLvl = 'STEP 3';
+      }
+      mem.stepLvlIndex.set(q.id, qLvl);
+      const tk = `${q.track || ''}|${q.topic || ''}`;
+      mem.topicCounts.set(tk, (mem.topicCounts.get(tk) || 0) + 1);
+    }
     return mem.catalog;
   })();
   try {
@@ -767,6 +788,8 @@ function getSettingsDict() {
     step_include_applied: 'true',
     target_retention: '0.90',
     spoiler_safe: 'false',
+    bookmarked_qids: '[]',
+    exam_dates_json: '',
     ai_provider: 'none',
     ai_api_key: '',
   };
@@ -1226,20 +1249,65 @@ function computeAnalyticsLocal() {
   const cutoff7 = new Date(nowDt.getTime() - 6 * 86400000).toISOString().slice(0, 10);
   const atts = mem.tables.attempts || [];
   const topicAgg = {};
+  const dailyActivity = {};
+  const questionStatus = {};
   const weekRows = [];
   const attDays = new Set();
+  let totalSec = 0;
+  let totalRatioSum = 0;
 
   for (const r of atts) {
-    const dstr = (r.attempted_at || '').slice(0, 10);
-    if (dstr) attDays.add(dstr);
+    const attAt = r.attempted_at || '';
+    const dstr = attAt.slice(0, 10);
+    const tSec = Number(r.time_taken_sec || 0);
+    totalSec += tSec;
+    const ratio = r.max_marks > 0 ? (r.marks_awarded / r.max_marks) : 0;
+    totalRatioSum += ratio;
+    if (dstr) {
+      attDays.add(dstr);
+      if (!dailyActivity[dstr]) dailyActivity[dstr] = { count: 0, solved: 0, minutes: 0 };
+      dailyActivity[dstr].count += 1;
+      if (r.outcome === 'solved') dailyActivity[dstr].solved += 1;
+      dailyActivity[dstr].minutes += tSec / 60;
+    }
     if (dstr >= cutoff7) weekRows.push(r);
+    const qid = r.question_id;
+    const prevQs = questionStatus[qid];
+    if (!prevQs) {
+      questionStatus[qid] = { outcome: r.outcome, marks: r.marks_awarded, max_marks: r.max_marks, attempts: 1, last_at: attAt };
+    } else {
+      prevQs.attempts += 1;
+      if (attAt >= prevQs.last_at) {
+        prevQs.outcome = r.outcome;
+        prevQs.marks = r.marks_awarded;
+        prevQs.max_marks = r.max_marks;
+        prevQs.last_at = attAt;
+      }
+    }
     const t = r.topic;
     if (!topicAgg[t]) topicAgg[t] = { attempts: 0, sumRatio: 0, lastSeen: null, covered14: false, times: [] };
     topicAgg[t].attempts += 1;
-    topicAgg[t].sumRatio += r.max_marks > 0 ? (r.marks_awarded / r.max_marks) : 0;
-    topicAgg[t].times.push(Number(r.time_taken_sec || 0));
+    topicAgg[t].sumRatio += ratio;
+    topicAgg[t].times.push(tSec);
     if (!topicAgg[t].lastSeen || dstr > topicAgg[t].lastSeen) topicAgg[t].lastSeen = dstr;
     if (dstr >= cutoff14) topicAgg[t].covered14 = true;
+  }
+
+  for (const da of Object.values(dailyActivity)) da.minutes = Math.round(da.minutes);
+
+  let longestStreak = 0;
+  const sortedDays = Array.from(attDays).sort();
+  if (sortedDays.length) {
+    let run = 0;
+    let prevMs = null;
+    for (const dIso of sortedDays) {
+      const curMs = Date.parse(`${dIso}T00:00:00Z`);
+      if (Number.isNaN(curMs)) continue;
+      if (prevMs !== null && Math.round((curMs - prevMs) / 86400000) === 1) run += 1;
+      else run = 1;
+      if (run > longestStreak) longestStreak = run;
+      prevMs = curMs;
+    }
   }
 
   let streak = 0;
@@ -1252,7 +1320,7 @@ function computeAnalyticsLocal() {
   }
 
   const buildGrid = (topicList, trackName) => topicList.map((t) => {
-    const qCnt = mem.catalog ? mem.catalog.filter((q) => q.track === trackName && q.topic === t.id).length : 0;
+    const qCnt = mem.topicCounts ? (mem.topicCounts.get(`${trackName}|${t.id}`) || 0) : 0;
     const agg = topicAgg[t.id];
     const cnt = agg ? agg.attempts : 0;
     return {
@@ -1287,11 +1355,16 @@ function computeAnalyticsLocal() {
 
   return {
     streak_days: streak,
+    longest_streak: longestStreak,
     total_attempts: atts.length,
+    total_study_minutes: Math.round(totalSec / 60),
+    avg_accuracy_pct: atts.length ? Math.round((totalRatioSum / atts.length) * 1000) / 10 : null,
     sunday_wrong_size: activeWrong.filter((w) => w.track === 'step').length,
     alevel_wrong_size: activeWrong.filter((w) => w.track !== 'step').length,
     flashcards_due: fcs.filter((f) => f.due_date <= nowI).length,
     flashcards_total: fcs.length,
+    daily_activity: dailyActivity,
+    question_status: questionStatus,
     weekly_summary: { questions_done: weekRows.length, by_track: byTrackFormatted },
     heatmaps: {
       step: buildGrid(STEP_TOPICS, 'step'),
@@ -2165,51 +2238,70 @@ async function handleApiLocally(urlStr, opts = {}) {
   }
 
   if (path === '/api/bootstrap') {
-    const countsByTrack = {};
-    const comboMap = new Map();
-    const colMap = new Map();
-    const byTrack = {};
-    for (const q of mem.catalog) {
-      if (q.source_kind === 'textbook' || q.source_kind === 'siklos_or_module') continue;
-      const t = q.track;
-      const b = q.board || '';
-      const m = q.module || '';
-      const tp = q.topic || '';
-      const it = q.interview_type || '';
-      const col = q.college || '';
-      countsByTrack[t] = (countsByTrack[t] || 0) + 1;
-      const ck = `${t}|${b}|${m}|${tp}|${it}`;
-      comboMap.set(ck, (comboMap.get(ck) || 0) + 1);
-      if (col) {
-        const colk = `${t}|${b}|${it}|${col}`;
-        colMap.set(colk, (colMap.get(colk) || 0) + 1);
+    if (!mem.facetsCache) {
+      const countsByTrack = {};
+      const comboMap = new Map();
+      const colMap = new Map();
+      const byTrack = {};
+      for (const q of mem.catalog) {
+        if (q.source_kind === 'textbook' || q.source_kind === 'siklos_or_module') continue;
+        const t = q.track;
+        const b = q.board || '';
+        const m = q.module || '';
+        const tp = q.topic || '';
+        const it = q.interview_type || '';
+        const col = q.college || '';
+        countsByTrack[t] = (countsByTrack[t] || 0) + 1;
+        const ck = `${t}|${b}|${m}|${tp}|${it}`;
+        comboMap.set(ck, (comboMap.get(ck) || 0) + 1);
+        if (col) {
+          const colk = `${t}|${b}|${it}|${col}`;
+          colMap.set(colk, (colMap.get(colk) || 0) + 1);
+        }
+        if (!byTrack[t]) byTrack[t] = { count: 0, year_min: 9999, year_max: 0, has_short: false, has_alevel_suitable: false };
+        byTrack[t].count += 1;
+        const yr = Number(q.year || 0);
+        if (yr) {
+          byTrack[t].year_min = Math.min(byTrack[t].year_min, yr);
+          byTrack[t].year_max = Math.max(byTrack[t].year_max, yr);
+        }
+        if (q.short_10_15_min) byTrack[t].has_short = true;
+        if (q.alevel_paper_suitable) byTrack[t].has_alevel_suitable = true;
       }
-      if (!byTrack[t]) byTrack[t] = { count: 0, year_min: 9999, year_max: 0, has_short: false, has_alevel_suitable: false };
-      byTrack[t].count += 1;
-      const yr = Number(q.year || 0);
-      if (yr) {
-        byTrack[t].year_min = Math.min(byTrack[t].year_min, yr);
-        byTrack[t].year_max = Math.max(byTrack[t].year_max, yr);
-      }
-      if (q.short_10_15_min) byTrack[t].has_short = true;
-      if (q.alevel_paper_suitable) byTrack[t].has_alevel_suitable = true;
+      const combinations = Array.from(comboMap.entries()).map(([k, count]) => {
+        const [track, board, module, topic, interview_type] = k.split('|');
+        return { track, board, module, topic, interview_type, count };
+      });
+      const colleges = Array.from(colMap.entries()).map(([k, count]) => {
+        const [track, board, interview_type, college] = k.split('|');
+        return { track, board, interview_type, college, count };
+      });
+      mem.facetsCache = {
+        counts_by_track: countsByTrack,
+        facets: { combinations, colleges, by_track: byTrack },
+        total_questions: mem.catalog.length,
+      };
     }
-    const combinations = Array.from(comboMap.entries()).map(([k, count]) => {
-      const [track, board, module, topic, interview_type] = k.split('|');
-      return { track, board, module, topic, interview_type, count };
-    });
-    const colleges = Array.from(colMap.entries()).map(([k, count]) => {
-      const [track, board, interview_type, college] = k.split('|');
-      return { track, board, interview_type, college, count };
-    });
+    const an = computeAnalyticsLocal();
     return jsonResp({
       tracks: mem.tracks,
-      counts_by_track: countsByTrack,
-      facets: { combinations, colleges, by_track: byTrack },
-      total_questions: mem.catalog.length,
+      counts_by_track: mem.facetsCache.counts_by_track,
+      facets: mem.facetsCache.facets,
+      total_questions: mem.facetsCache.total_questions,
       account: toPublicAccount(mem.activeAccount),
       accounts_count: mem.accounts.length,
-      analytics_summary: computeAnalyticsLocal(),
+      question_status: an.question_status || {},
+      analytics_summary: {
+        streak_days: an.streak_days,
+        longest_streak: an.longest_streak || 0,
+        total_attempts: an.total_attempts,
+        total_study_minutes: an.total_study_minutes || 0,
+        avg_accuracy_pct: an.avg_accuracy_pct,
+        sunday_wrong_size: an.sunday_wrong_size,
+        alevel_wrong_size: an.alevel_wrong_size,
+        flashcards_due: an.flashcards_due,
+        flashcards_total: an.flashcards_total,
+      },
       settings: getSettingsDict(),
       today: todayStr(),
     });
@@ -2301,6 +2393,8 @@ async function handleApiLocally(urlStr, opts = {}) {
     const college = p.get('college') || '';
     const aqaCross = (p.get('aqa_spec_cross') || 'false').toLowerCase() === 'true';
     const qText = (p.get('q') || '').trim().toLowerCase();
+    const sortBy = (p.get('sort') || 'default').trim().toLowerCase();
+    const seedStr = (p.get('seed') || '').trim();
     const page = Math.max(1, Number(p.get('page') || 1));
     const limit = Math.min(200, Math.max(1, Number(p.get('limit') || 36)));
 
@@ -2309,8 +2403,29 @@ async function handleApiLocally(urlStr, opts = {}) {
       itype = 'actual_past';
     }
     const useAqaCross = Boolean(aqaCross && (track === 'alevel_fm' || track === 'alevel_maths') && board.toLowerCase() === 'aqa');
-    const attIds = new Set((mem.tables.attempts || []).map((a) => a.question_id));
+    const attIds = new Set();
+    const latestOutcome = new Map();
+    const latestAt = new Map();
+    for (const a of (mem.tables.attempts || [])) {
+      attIds.add(a.question_id);
+      const t = a.attempted_at || '';
+      if (!latestAt.has(a.question_id) || t >= latestAt.get(a.question_id)) {
+        latestAt.set(a.question_id, t);
+        latestOutcome.set(a.question_id, a.outcome);
+      }
+    }
+    const solvedIds = new Set();
+    for (const [qid, out] of latestOutcome.entries()) {
+      if (out === 'solved') solvedIds.add(qid);
+    }
     const wrongIds = new Set((mem.tables.wrong_queue || []).filter((w) => w.status === 'active').map((w) => w.question_id));
+    let bookmarkedIds = new Set();
+    if (statusFilter === 'bookmarked') {
+      try {
+        const parsed = JSON.parse(getSettingsDict().bookmarked_qids || '[]');
+        if (Array.isArray(parsed)) bookmarkedIds = new Set(parsed.map(String).filter(Boolean));
+      } catch (_) {}
+    }
 
     const filtered = mem.catalog.filter((q) => {
       if (q.source_kind === 'textbook' || q.source_kind === 'siklos_or_module') return false;
@@ -2343,12 +2458,7 @@ async function handleApiLocally(urlStr, opts = {}) {
       if (paper && (q.paper || '').toLowerCase() !== paper.toLowerCase()) return false;
       if (stepLevels.size > 0) {
         if (qt !== 'step') return false;
-        const pRaw = String(q.paper_level || q.paper || q.cited_step_paper || '').toUpperCase();
-        const qlId = (q.id || '').toLowerCase();
-        let qLvl = '';
-        if (/\bSTEP\s*(?:1|I)\b/.test(pRaw) || qlId.startsWith('step_1_')) qLvl = 'STEP 1';
-        else if (/\bSTEP\s*(?:2|II)\b/.test(pRaw) || qlId.startsWith('step_2_')) qLvl = 'STEP 2';
-        else if (/\bSTEP\s*(?:3|III)\b/.test(pRaw) || qlId.startsWith('step_3_')) qLvl = 'STEP 3';
+        const qLvl = mem.stepLvlIndex ? (mem.stepLvlIndex.get(q.id) || '') : '';
         if (!stepLevels.has(qLvl)) return false;
       }
       const yr = Number(q.year || 0);
@@ -2362,15 +2472,51 @@ async function handleApiLocally(urlStr, opts = {}) {
       if (needsRev && !q.needs_crop_review) return false;
       if (statusFilter === 'unseen' && attIds.has(q.id)) return false;
       if (statusFilter === 'attempted' && !attIds.has(q.id)) return false;
+      if (statusFilter === 'solved' && !solvedIds.has(q.id)) return false;
       if (statusFilter === 'wrong' && !wrongIds.has(q.id)) return false;
+      if (statusFilter === 'bookmarked' && !bookmarkedIds.has(q.id)) return false;
       if (itype && (q.interview_type || '') !== itype) return false;
       if (college && (q.college || '') !== college) return false;
       if (qText) {
-        const hay = `${q.title || ''} ${q.plain_text || ''} ${q.paper || ''} ${q.year || ''} ${q.college || ''} ${q.board || ''}`.toLowerCase();
+        const hay = mem.searchIndex ? (mem.searchIndex.get(q.id) || '') : `${q.title || ''} ${q.plain_text || ''} ${q.paper || ''} ${q.year || ''} ${q.college || ''} ${q.board || ''}`.toLowerCase();
         if (!hay.includes(qText)) return false;
       }
       return true;
     });
+
+    if (sortBy === 'newest') {
+      filtered.sort((a, b) => (Number(b.year || 0) - Number(a.year || 0)) || String(a.title || '').localeCompare(String(b.title || '')));
+    } else if (sortBy === 'oldest') {
+      filtered.sort((a, b) => (Number(a.year || 9999) - Number(b.year || 9999)) || String(a.title || '').localeCompare(String(b.title || '')));
+    } else if (sortBy === 'easiest') {
+      filtered.sort((a, b) => (Number(a.difficulty || 2) - Number(b.difficulty || 2)) || (Number(a.est_minutes || 20) - Number(b.est_minutes || 20)));
+    } else if (sortBy === 'hardest') {
+      filtered.sort((a, b) => (Number(b.difficulty || 2) - Number(a.difficulty || 2)) || (Number(b.est_minutes || 20) - Number(a.est_minutes || 20)));
+    } else if (sortBy === 'shortest') {
+      filtered.sort((a, b) => (Number(a.est_minutes || 20) - Number(b.est_minutes || 20)) || (Number(a.difficulty || 2) - Number(b.difficulty || 2)));
+    } else if (sortBy === 'marks_desc') {
+      filtered.sort((a, b) => (Number(b.marks || 0) - Number(a.marks || 0)) || (Number(b.year || 0) - Number(a.year || 0)));
+    } else if (sortBy === 'random') {
+      const seedKey = seedStr || todayStr();
+      let h = 2166136261;
+      for (let i = 0; i < seedKey.length; i += 1) {
+        h ^= seedKey.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      const nextRand = () => {
+        h += 0x6D2B79F5;
+        let t = h;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+      for (let i = filtered.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(nextRand() * (i + 1));
+        const tmp = filtered[i];
+        filtered[i] = filtered[j];
+        filtered[j] = tmp;
+      }
+    }
 
     const start = (page - 1) * limit;
     return jsonResp({
