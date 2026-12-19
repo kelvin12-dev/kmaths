@@ -2428,7 +2428,7 @@ async function handleApiLocally(urlStr, opts = {}) {
     }
 
     const filtered = mem.catalog.filter((q) => {
-      if (q.source_kind === 'textbook' || q.source_kind === 'siklos_or_module') return false;
+      if (statusFilter !== 'bookmarked' && (q.source_kind === 'textbook' || q.source_kind === 'siklos_or_module')) return false;
       const qt = q.track;
       if (useAqaCross) {
         if (qt === track) {

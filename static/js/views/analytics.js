@@ -1,5 +1,30 @@
 import { api, diffLabel, escHtml, getBookmarkedSet, navigate, openQuestionInSolve, saveViewStates, state, trackLabel } from '../app.js';
-import { gradeForStepScore, STEP_BOUNDARIES } from '../reference_drawer.js';
+
+const STEP_BOUNDARIES = {
+  'STEP 2': [
+    { year: 2025, S: 92, '1': 75, '2': 61, '3': 35 },
+    { year: 2024, S: 93, '1': 69, '2': 51, '3': 26 },
+    { year: 2023, S: 90, '1': 65, '2': 50, '3': 28 },
+    { year: 2022, S: 81, '1': 62, '2': 52, '3': 30 },
+  ],
+  'STEP 3': [
+    { year: 2025, S: 86, '1': 61, '2': 49, '3': 27 },
+    { year: 2024, S: 93, '1': 70, '2': 57, '3': 34 },
+    { year: 2023, S: 85, '1': 63, '2': 54, '3': 32 },
+    { year: 2022, S: 82, '1': 63, '2': 51, '3': 29 },
+  ],
+};
+
+function gradeForStepScore(score, paper = 'STEP 2', year = 2025) {
+  const rows = STEP_BOUNDARIES[paper] || STEP_BOUNDARIES['STEP 2'];
+  const row = rows.find((r) => r.year === Number(year)) || rows[0];
+  const s = Number(score || 0);
+  if (s >= row.S) return 'S';
+  if (s >= row['1']) return '1';
+  if (s >= row['2']) return '2';
+  if (s >= row['3']) return '3';
+  return 'U';
+}
 
 function buildActivityHeatmapHtml(dailyActivity = {}) {
   const weeks = 26;
@@ -322,6 +347,9 @@ export async function renderAnalyticsView(container, params = {}) {
                   <span>${t.avg_pct !== null ? `Avg: <strong>${t.avg_pct}%</strong>` : '<span class="muted">Not yet attempted</span>'}</span>
                   <span class="muted">${t.last_seen ? `Seen ${t.last_seen}` : 'Never'}</span>
                 </div>
+                ${t.prereqs?.length ? `
+                  <div class="mt-1 muted" style="font-size:11px;">Prereqs: ${t.prereqs.map((p) => escHtml(p.name)).join(', ')}</div>
+                ` : ''}
               </div>
             `;
           }).join('')}

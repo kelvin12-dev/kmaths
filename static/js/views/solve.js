@@ -22,7 +22,6 @@ import {
 } from '../app.js';
 import { isStaticOrigin } from '../offline_engine.js';
 import { copyImageUrlScreenshot, copyQuestionScreenshot } from '../screenshot_copy.js';
-import { toggleReferenceDrawer } from '../reference_drawer.js';
 
 let timerInterval = null;
 let timerVisHandler = null;
@@ -87,7 +86,6 @@ export async function renderSolveView(container, params = {}) {
       </div>
       <div class="flex items-center gap-2 wrap">
         <button type="button" class="star-btn ${starred ? 'starred' : ''}" id="solve-star-btn" title="${starred ? 'Remove bookmark' : 'Bookmark question'}">${starred ? ICONS.starFilled : ICONS.star}</button>
-        <button type="button" class="btn btn-sm" id="solve-formulas-btn" title="Formula Sheet &amp; Grade Boundaries (M)">${ICONS.formula}</button>
         ${hasBothModes ? `<button class="btn btn-sm" id="toggle-render-btn">${viewMode === 'image' ? 'Typeset Font' : 'Original Scan'}</button>` : ''}
         <button class="btn btn-sm" id="copy-q-btn" title="Copy PNG screenshot to clipboard">${ICONS.copy} Copy PNG</button>
         ${hasBothModes ? `<button class="btn btn-sm" id="copy-alt-btn">${ICONS.scan} ${viewMode === 'image' ? 'Copy Modern' : 'Copy Scan'}</button>` : ''}
@@ -106,7 +104,6 @@ export async function renderSolveView(container, params = {}) {
       </div>
       <div class="flex items-center gap-2">
         <button type="button" class="star-btn ${starred ? 'starred' : ''}" id="fs-star-btn" title="Bookmark question">${starred ? ICONS.starFilled : ICONS.star}</button>
-        <button type="button" class="btn btn-sm" id="fs-formulas-btn" title="Formulas (M)">${ICONS.formula}</button>
         <div class="meta-chip" id="fs-stopwatch" style="font-variant-numeric:tabular-nums;font-weight:600;">00:00</div>
         <button class="btn btn-sm" id="fs-pause-btn">Pause</button>
         <button class="btn-ghost btn-sm" id="fs-reset-btn" title="Reset Timer">↺</button>
@@ -426,7 +423,7 @@ export async function renderSolveView(container, params = {}) {
       timerVisHandler = null;
     }
     clearInterval(timerInterval);
-    navigate('solve', { qid: targetQid, sourceMode });
+    navigate('solve', { qid: targetQid, sourceMode, keepQueue: true }, false);
   };
 
   container.querySelector('#solve-prev-btn')?.addEventListener('click', () => cleanupAndGo(prevQid));
@@ -447,8 +444,6 @@ export async function renderSolveView(container, params = {}) {
   };
   container.querySelector('#solve-star-btn')?.addEventListener('click', onStarClick);
   container.querySelector('#fs-star-btn')?.addEventListener('click', onStarClick);
-  container.querySelector('#solve-formulas-btn')?.addEventListener('click', () => toggleReferenceDrawer('formulas'));
-  container.querySelector('#fs-formulas-btn')?.addEventListener('click', () => toggleReferenceDrawer('formulas'));
   timerInterval = setInterval(() => {
     if (!document.body.contains(swDisplay)) {
       clearInterval(timerInterval);

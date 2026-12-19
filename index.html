@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <script>window.KMATHS_STATIC_HOST = true;window.KMATHS_BUILD_ID = "20261219120105";</script>
+  <script>window.KMATHS_STATIC_HOST = true;window.KMATHS_BUILD_ID = "20261219121820";</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -12,7 +12,7 @@
   <link rel="icon" type="image/svg+xml" href="./static/icons/kmaths-icon.svg" />
   <title>kmaths — STEP, A-Level Maths &amp; Further Maths</title>
   <link rel="stylesheet" href="./static/vendor/katex/katex.min.css" />
-  <link rel="stylesheet" href="./static/css/styles.css?v=20261219studio" />
+  <link rel="stylesheet" href="./static/css/styles.css?v=20261219clean" />
 </head>
 <body data-theme="light">
   <div class="app-shell">
@@ -111,10 +111,6 @@
             <span class="qs-label">Quick Find...</span>
             <kbd>/</kbd>
           </button>
-          <button class="btn btn-sm formula-trigger-btn" id="formula-drawer-btn" type="button" title="Formula Sheet, STEP Grade Boundaries &amp; Shortcuts (M)">
-            <span class="fx-glyph">fx</span>
-            <span class="fx-label">Formulas</span>
-          </button>
           <button class="btn btn-sm account-pill-btn" id="account-btn" type="button" title="Account, Sign In &amp; Safe Sharing">
             <span class="acct-avatar" id="account-btn-avatar">G</span>
             <span id="account-btn-label">Sign In</span>
@@ -143,23 +139,6 @@
       <div class="modal-body" id="modal-body"></div>
     </div>
   </div>
-
-  <div class="ref-drawer-backdrop hidden" id="ref-drawer-backdrop"></div>
-  <aside class="ref-drawer hidden" id="ref-drawer" aria-label="Reference Drawer">
-    <div class="ref-drawer-head">
-      <div>
-        <div class="ref-drawer-title">Math Reference Studio</div>
-        <div class="muted" style="font-size:11.5px;">Formulas · STEP Boundaries · Shortcuts</div>
-      </div>
-      <button class="btn-icon" id="ref-drawer-close" aria-label="Close reference drawer">✕</button>
-    </div>
-    <div class="ref-drawer-tabs" id="ref-drawer-tabs">
-      <button type="button" class="tab-btn active" data-reftab="formulas">Formulas</button>
-      <button type="button" class="tab-btn" data-reftab="boundaries">STEP Grades</button>
-      <button type="button" class="tab-btn" data-reftab="shortcuts">Shortcuts</button>
-    </div>
-    <div class="ref-drawer-body" id="ref-drawer-body"></div>
-  </aside>
 
   <div class="toast-container" id="toast-container"></div>
 

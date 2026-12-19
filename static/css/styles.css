@@ -533,7 +533,7 @@ body[data-theme="dark"] .question-canvas.latex-mode .math-prose {
   align-items: center;
   justify-content: center;
   padding: 20px;
-  z-index: 100;
+  z-index: 160;
 }
 .modal-backdrop.hidden { display: none; }
 .hidden { display: none !important; }
@@ -565,7 +565,7 @@ body[data-theme="dark"] .question-canvas.latex-mode .math-prose {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  z-index: 120;
+  z-index: 170;
 }
 .toast {
   background: #111827;
@@ -1189,7 +1189,6 @@ body[data-theme="dark"] .resource-hub-paywall-overlay {
 }
 @media (max-width: 640px) {
   .quick-search-trigger span.qs-label { display: none; }
-  .formula-trigger-btn .fx-label { display: none; }
   .preset-grid { grid-template-columns: 1fr; }
 }
 
@@ -1293,136 +1292,6 @@ body[data-theme="dark"] .resource-hub-paywall-overlay {
   animation: kmShimmer 1.1s infinite linear;
 }
 @media (max-width: 640px) { .skeleton-grid { grid-template-columns: 1fr; } }
-
-/* Topbar Formula Button */
-.formula-trigger-btn {
-  gap: 6px;
-}
-.fx-glyph {
-  font-family: var(--font-math);
-  font-style: italic;
-  font-weight: 700;
-  font-size: 14px;
-  color: var(--accent);
-}
-
-/* Slide-Over Reference Drawer */
-.ref-drawer-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.34);
-  z-index: 138;
-}
-.ref-drawer {
-  position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: min(500px, 100vw);
-  background: var(--surface);
-  border-left: 1px solid var(--border-strong);
-  box-shadow: -12px 0 36px rgba(15, 23, 42, 0.18);
-  z-index: 140;
-  display: flex;
-  flex-direction: column;
-  transform: translateX(100%);
-  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.ref-drawer.open { transform: translateX(0); }
-.ref-drawer-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 18px;
-  border-bottom: 1px solid var(--border);
-}
-.ref-drawer-title { font-size: 15.5px; font-weight: 700; letter-spacing: -0.01em; }
-.ref-drawer-tabs {
-  display: flex;
-  gap: 4px;
-  padding: 8px 18px;
-  border-bottom: 1px solid var(--border);
-  background: var(--surface-subtle);
-}
-.ref-drawer-body {
-  flex: 1;
-  overflow-y: auto;
-  padding: 14px 18px 28px;
-}
-.ref-cat-row { display: flex; flex-wrap: wrap; gap: 5px; }
-.ref-cat-chip {
-  font: inherit;
-  font-size: 11.5px;
-  font-weight: 500;
-  padding: 3px 9px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--ink-secondary);
-  cursor: pointer;
-}
-.ref-cat-chip.active {
-  background: var(--accent);
-  color: #FFFFFF;
-  border-color: var(--accent);
-}
-.ref-formula-card {
-  border: 1px solid var(--border);
-  background: var(--surface-subtle);
-  border-radius: 10px;
-  padding: 11px 13px;
-  margin-bottom: 9px;
-}
-.ref-formula-body {
-  font-size: 13px;
-  overflow-x: auto;
-  line-height: 1.5;
-}
-.ref-formula-body .katex-display { margin: 6px 0; }
-.ref-calc-grid {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 6px;
-}
-.ref-grade-row {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
-}
-.ref-grade-chip {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  padding: 6px;
-  border-radius: 8px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  font-size: 11.5px;
-  font-weight: 600;
-}
-.ref-btable th, .ref-btable td { padding: 6px 8px; text-align: center; font-size: 12.5px; }
-.ref-shortcut-list { display: flex; flex-direction: column; gap: 7px; }
-.ref-shortcut-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 5px 2px;
-  border-bottom: 1px dashed var(--border);
-}
-.ref-shortcut-row:last-child { border-bottom: none; }
-.ref-shortcut-row kbd {
-  font-family: inherit;
-  font-size: 11.5px;
-  font-weight: 600;
-  padding: 2px 7px;
-  border-radius: 6px;
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  color: var(--ink);
-  white-space: nowrap;
-}
 
 /* Bookmark Star Button */
 .star-btn {

@@ -17,7 +17,6 @@ import {
   toggleBookmark,
 } from '../app.js';
 import { copyQuestionScreenshot } from '../screenshot_copy.js';
-import { toggleReferenceDrawer } from '../reference_drawer.js';
 
 function renderQuestionCard(slot, track, isSide = false) {
   const q = slot.question;
@@ -143,7 +142,6 @@ export async function renderTodayView(container) {
           </div>
         </div>
         <div class="flex items-center gap-2 wrap">
-          <button class="btn btn-sm" id="today-formulas-btn">${ICONS.formula} Formulas</button>
           <button class="btn btn-sm" id="go-matrix-btn">${ICONS.matrix} Paper Matrix</button>
           ${nextSlot?.question ? `<button class="btn-primary" id="continue-next-btn" data-qid="${escHtml(nextSlot.question.id)}">${ICONS.play} ${doneDaily === 0 ? 'Start First Question' : (doneDaily < totalDaily ? 'Continue Next' : 'Review First')}</button>` : ''}
         </div>
@@ -202,7 +200,6 @@ export async function renderTodayView(container) {
   container.querySelector('#today-create-acct-btn')?.addEventListener('click', () => showAccountModal('register'));
   container.querySelector('#today-signin-btn')?.addEventListener('click', () => showAccountModal('login'));
   container.querySelector('#go-sunday-btn')?.addEventListener('click', () => navigate('sunday'));
-  container.querySelector('#today-formulas-btn')?.addEventListener('click', () => toggleReferenceDrawer('formulas'));
   container.querySelector('#go-matrix-btn')?.addEventListener('click', () => navigate('analytics', { subTab: 'matrix' }));
   container.querySelector('#today-edit-dates-btn')?.addEventListener('click', () => openExamDatesModal(() => renderTodayView(container)));
   container.querySelector('#continue-next-btn')?.addEventListener('click', (e) => {

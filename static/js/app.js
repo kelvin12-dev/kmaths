@@ -13,7 +13,6 @@ import { renderPapersView } from './views/papers.js';
 import { renderTimedExamView } from './views/timed_exam.js';
 import { renderAnalyticsView } from './views/analytics.js';
 import { renderToolsView } from './views/tools.js';
-import { initReferenceDrawer, openReferenceDrawer, toggleReferenceDrawer } from './reference_drawer.js';
 import {
   broadcastLocalSync,
   cacheOfflineSchoolPack,
@@ -111,13 +110,21 @@ export function invalidateApiCache() {
   _apiCache.clear();
 }
 
+function _cloneJson(val) {
+  if (val == null || typeof val !== 'object') return val;
+  if (typeof structuredClone === 'function') {
+    try { return structuredClone(val); } catch (_) {}
+  }
+  return JSON.parse(JSON.stringify(val));
+}
+
 export async function api(url, options = {}) {
   const method = String(options.method || 'GET').toUpperCase();
   const isCacheableGet = method === 'GET' && _CACHEABLE_API_PREFIXES.some((p) => url === p || url.startsWith(`${p}?`));
   if (isCacheableGet) {
     const hit = _apiCache.get(url);
     if (hit && (Date.now() - hit.ts) < _API_CACHE_TTL_MS) {
-      return hit.data;
+      return _cloneJson(hit.data);
     }
   }
   const res = await fetch(url, options);
@@ -133,7 +140,7 @@ export async function api(url, options = {}) {
   const ctype = res.headers.get('content-type') || '';
   if (ctype.includes('application/json')) {
     const json = await res.json();
-    if (isCacheableGet) _apiCache.set(url, { ts: Date.now(), data: json });
+    if (isCacheableGet) _apiCache.set(url, { ts: Date.now(), data: _cloneJson(json) });
     return json;
   }
   return res;
@@ -199,7 +206,7 @@ export function renderStatusBadgeHtml(qid) {
 
 export function openQuestionInSolve(qid, { sourceMode = 'explore', queueIds = null } = {}) {
   state.solveQueue = Array.isArray(queueIds) && queueIds.length > 1 ? queueIds.slice() : null;
-  return navigate('solve', { qid, sourceMode });
+  return navigate('solve', { qid, sourceMode, keepQueue: Boolean(state.solveQueue) });
 }
 
 function defaultExamDates() {
@@ -318,9 +325,30 @@ export async function exportProgressCsv() {
         a.key_idea || notesMap.get(a.question_id) || '',
       ].map(csvEsc).join(','));
     }
-    const blob = new Blob([rows.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const attemptedQids = new Set(attempts.map((a) => a.question_id).filter(Boolean));
+    for (const r of (comp?.items || [])) {
+      const q = r?.question || {};
+      const note = r?.user_note || notesMap.get(q.id) || '';
+      if (!q.id || attemptedQids.has(q.id) || !note) continue;
+      rows.push([
+        (r.latest_at || '').slice(0, 10),
+        q.id,
+        q.title || q.id,
+        trackLabel(q.track || ''),
+        q.board || '',
+        q.topic_info?.name || q.topic || '',
+        'noted',
+        '',
+        q.marks ?? '',
+        '',
+        '',
+        '',
+        note,
+      ].map(csvEsc).join(','));
+    }
+    const blob = new Blob([`\uFEFF${rows.join('\r\n')}`], { type: 'text/csv;charset=utf-8' });
     downloadBlobFile(blob, `kmaths_progress_${new Date().toISOString().slice(0, 10)}.csv`);
-    toast(`Exported ${attempts.length} attempts to CSV.`, 'ok');
+    toast(`Exported ${rows.length - 1} rows to CSV.`, 'ok');
   } catch (err) {
     toast(err?.message || 'Could not export CSV.', 'warn');
   }
@@ -404,7 +432,6 @@ export const ICONS = {
   flag: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>',
   star: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
   starFilled: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
-  formula: '<span class="fx-glyph" style="font-size:12.5px;">fx</span>',
   download: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
   shuffle: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>',
   chevronLeft: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>',
@@ -714,20 +741,22 @@ const KATEX_OPTS = {
 export function renderMathIn(el) {
   if (!el || !window.renderMathInElement) return;
   try {
-    const mathNodes = (el.matches && el.matches('.math-prose, .q-card-math, .ref-formula-body'))
+    const mathNodes = (el.matches && el.matches('.math-prose, .q-card-math'))
       ? [el]
-      : Array.from(el.querySelectorAll('.math-prose, .q-card-math, .ref-formula-body'));
+      : Array.from(el.querySelectorAll('.math-prose, .q-card-math'));
     if (mathNodes.length > 0) {
       for (const node of mathNodes) {
-        if (node.dataset.katexDone === '1') continue;
-        node.dataset.katexDone = '1';
+        const htmlNow = node.innerHTML;
+        if (node._katexHtml === htmlNow) continue;
         window.renderMathInElement(node, KATEX_OPTS);
+        node._katexHtml = node.innerHTML;
       }
       return;
     }
-    if (el.dataset?.katexDone === '1') return;
-    if (el.dataset) el.dataset.katexDone = '1';
+    const htmlNow = el.innerHTML;
+    if (el._katexHtml === htmlNow) return;
     window.renderMathInElement(el, KATEX_OPTS);
+    el._katexHtml = el.innerHTML;
   } catch (_) {}
 }
 
@@ -1056,6 +1085,9 @@ export async function navigate(view, params = {}, pushHistory = true, opts = {})
     });
   }
   saveViewStates();
+  if (view === 'solve' && !params?.keepQueue) {
+    state.solveQueue = null;
+  }
   state.currentView = view;
   state.viewParams = params;
   if (pushHistory && !fromPopState && window.history && window.history.pushState) {
@@ -1429,20 +1461,6 @@ export function openQuickFindModal() {
       },
     },
     {
-      id: 'act_formulas',
-      title: 'Open Formula Sheet (AQA Maths & FM)',
-      hint: 'Searchable KaTeX reference drawer (M)',
-      badge: 'fx',
-      run: () => openReferenceDrawer('formulas'),
-    },
-    {
-      id: 'act_step_grades',
-      title: 'STEP Grade Boundaries & Best-6 Calculator',
-      hint: 'Official 2022–2025 STEP 2 & 3 raw marks',
-      badge: 'STEP',
-      run: () => openReferenceDrawer('boundaries'),
-    },
-    {
       id: 'act_matrix',
       title: 'Open Past Paper Matrix',
       hint: 'Visual year × question tracker across STEP & AQA',
@@ -1492,7 +1510,7 @@ export function openQuickFindModal() {
     <div id="qf-results" class="quick-find-list mt-3"></div>
     <div class="muted mt-2" style="font-size:11.5px;display:flex;justify-content:space-between;">
       <span>↑ / ↓ to navigate · Enter to open · Esc to close</span>
-      <span>Shortcuts: M formulas · [ sidebar</span>
+      <span>Shortcut: [ toggle sidebar</span>
     </div>
   `);
 
@@ -2314,8 +2332,6 @@ async function init() {
   document.getElementById('account-btn')?.addEventListener('click', () => showAccountModal());
   document.getElementById('ipad-connect-btn')?.addEventListener('click', showIpadConnectModal);
   document.getElementById('global-search-btn')?.addEventListener('click', openQuickFindModal);
-  document.getElementById('formula-drawer-btn')?.addEventListener('click', () => toggleReferenceDrawer('formulas'));
-  initReferenceDrawer();
   const applySidebarCollapsed = (on) => {
     document.body.classList.toggle('sidebar-collapsed', Boolean(on));
     try { localStorage.setItem('kmaths_sidebar_collapsed', on ? '1' : '0'); } catch (_) {}
@@ -2329,15 +2345,6 @@ async function init() {
     applySidebarCollapsed(!document.body.classList.contains('sidebar-collapsed'));
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      const dr = document.getElementById('ref-drawer');
-      if (dr && dr.classList.contains('open')) {
-        dr.classList.remove('open');
-        document.getElementById('ref-drawer-backdrop')?.classList.add('hidden');
-        setTimeout(() => { if (!dr.classList.contains('open')) dr.classList.add('hidden'); }, 210);
-        return;
-      }
-    }
     const modalOpen = !document.getElementById('modal-backdrop')?.classList.contains('hidden');
     if (modalOpen) {
       if (e.key === 'Escape') closeModal();
@@ -2345,20 +2352,20 @@ async function init() {
     }
     const ae = document.activeElement;
     const isTyping = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT' || ae.isContentEditable);
-    if (isTyping || e.ctrlKey && e.key.toLowerCase() !== 'k' || e.metaKey && e.key.toLowerCase() !== 'k') return;
-    if (e.key === '/' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) {
-      if (document.body.classList.contains('q-fullscreen-mode') && e.key === '/') return;
+    if (isTyping) return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
       openQuickFindModal();
-    } else if (e.key.toLowerCase() === 'm') {
+      return;
+    }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === '/') {
+      if (document.body.classList.contains('q-fullscreen-mode')) return;
       e.preventDefault();
-      toggleReferenceDrawer('formulas');
+      openQuickFindModal();
     } else if (e.key === '[' && !document.body.classList.contains('q-fullscreen-mode')) {
       e.preventDefault();
       applySidebarCollapsed(!document.body.classList.contains('sidebar-collapsed'));
-    } else if (e.key === '?') {
-      e.preventDefault();
-      openReferenceDrawer('shortcuts');
     }
   });
   document.getElementById('theme-toggle-btn').addEventListener('click', async () => {
