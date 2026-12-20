@@ -99,7 +99,7 @@ const ALEVEL_FM_TOPICS = [
   { id: 'fm_stat_poisson', name: 'Poisson & Exponential Distributions', module: 'Statistics' },
   { id: 'fm_stat_cont', name: 'Continuous Random Variables', module: 'Statistics' },
   { id: 'fm_stat_chi_hyp', name: 'Chi-Squared & Goodness of Fit', module: 'Statistics' },
-  { id: 'fm_stat_pgf_errors', name: 'Type I/II Errors & PGFs', module: 'Statistics' },
+  { id: 'fm_stat_pgf_errors', name: 'Type I/II Errors, Power & Confidence Intervals', module: 'Statistics' },
   { id: 'fm_disc_graphs', name: 'Graph Theory & Planarity', module: 'Discrete' },
   { id: 'fm_disc_networks', name: 'Networks, Shortest Path & TSP', module: 'Discrete' },
   { id: 'fm_disc_cpa', name: 'Critical Path Analysis & Scheduling', module: 'Discrete' },
@@ -149,11 +149,25 @@ function upcomingSundayStr(refDate = new Date()) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
+function isNonAqaDiscrete(q) {
+  return (
+    (q?.module === 'Discrete' || String(q?.topic || '').startsWith('fm_disc_'))
+    && q?.aqa_spec_compatible === false
+  );
+}
+
 function nextSundayAfterStr(refDate = new Date()) {
   const d = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate());
   const wd = (d.getDay() + 6) % 7;
   let delta = (6 - wd + 7) % 7;
   if (delta === 0) delta = 7;
+  d.setDate(d.getDate() + delta);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function sundayIn4WeeksStr(refDate = new Date()) {
+  const d = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate() + 28);
+  const delta = (7 - d.getDay()) % 7;
   d.setDate(d.getDate() + delta);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
@@ -769,8 +783,10 @@ async function ensureCatalogLoaded() {
         else if (/\bSTEP\s*(?:3|III)\b/.test(pRaw) || qlId.startsWith('step_3_')) qLvl = 'STEP 3';
       }
       mem.stepLvlIndex.set(q.id, qLvl);
-      const tk = `${q.track || ''}|${q.topic || ''}`;
-      mem.topicCounts.set(tk, (mem.topicCounts.get(tk) || 0) + 1);
+      if (!isNonAqaDiscrete(q)) {
+        const tk = `${q.track || ''}|${q.topic || ''}`;
+        mem.topicCounts.set(tk, (mem.topicCounts.get(tk) || 0) + 1);
+      }
     }
     return mem.catalog;
   })();
@@ -970,7 +986,7 @@ function pickQuestionForTopicLocal(track, tid, targetDiff, excludeIds) {
     && !excludeIds.has(q.id)
     && q.source_kind !== 'textbook'
     && q.source_kind !== 'siklos_or_module'
-    && !(track === 'alevel_fm' && q.module === 'Discrete' && q.aqa_spec_compatible === false)
+    && !( (track === 'alevel_fm' || track === 'alevel_maths') && q.aqa_spec_compatible === false )
     && (track !== 'step' || (['STEP 1', 'STEP 2', 'STEP 3'].includes(q.paper) && !q.id.startsWith('step_found_')))
   ));
   if (!pool.length) return null;
@@ -1039,7 +1055,7 @@ function expectedDailyModuleLocal(track, slotIndex) {
 function pickFmTopicsLocal(dstr) {
   const avail = new Set(
     mem.catalog
-      .filter((q) => q.track === 'alevel_fm' && q.source_kind !== 'textbook' && q.source_kind !== 'siklos_or_module' && !(q.module === 'Discrete' && q.aqa_spec_compatible === false))
+      .filter((q) => q.track === 'alevel_fm' && q.source_kind !== 'textbook' && q.source_kind !== 'siklos_or_module' && q.aqa_spec_compatible !== false)
       .map((q) => q.topic),
   );
   const stats = computeTopicStatsLocal('alevel_fm');
@@ -1059,7 +1075,11 @@ function pickFmTopicsLocal(dstr) {
 }
 
 function pickMathsTopicsLocal(dstr) {
-  const availSet = new Set(mem.catalog.filter((q) => q.track === 'alevel_maths' && q.source_kind !== 'textbook' && q.source_kind !== 'siklos_or_module').map((q) => q.topic));
+  const availSet = new Set(
+    mem.catalog
+      .filter((q) => q.track === 'alevel_maths' && q.source_kind !== 'textbook' && q.source_kind !== 'siklos_or_module' && q.aqa_spec_compatible !== false)
+      .map((q) => q.topic),
+  );
   const avail = ALEVEL_MATHS_TOPICS.filter((t) => availSet.has(t.id));
   const stats = computeTopicStatsLocal('alevel_maths');
   const sortFn = (a, b) => {
@@ -1119,7 +1139,7 @@ async function getTodayLocal(dstr = todayStr()) {
           || q.source_kind === 'textbook'
           || q.source_kind === 'siklos_or_module'
           || (expMod && q.module !== expMod)
-          || (track === 'alevel_fm' && expMod === 'Discrete' && q.aqa_spec_compatible === false)
+          || ((track === 'alevel_fm' || track === 'alevel_maths') && q.aqa_spec_compatible === false)
         ) {
           badSlotIdxs.add(r.slot_index);
         }
@@ -1183,13 +1203,14 @@ async function getTodayLocal(dstr = todayStr()) {
             && q.source_kind !== 'siklos_or_module'
             && (!expMod || q.module === expMod)
             && !(expMod !== 'Mechanics' && q.module === 'Mechanics')
-            && !(track === 'alevel_fm' && expMod === 'Discrete' && q.aqa_spec_compatible === false)
+            && !((track === 'alevel_fm' || track === 'alevel_maths') && q.aqa_spec_compatible === false)
           )) || mem.catalog.find((q) => (
             q.track === track
             && !used.has(q.id)
             && q.source_kind !== 'textbook'
             && q.source_kind !== 'siklos_or_module'
             && !(expMod !== 'Mechanics' && q.module === 'Mechanics')
+            && !((track === 'alevel_fm' || track === 'alevel_maths') && q.aqa_spec_compatible === false)
           ));
         }
         if (picked) {
@@ -1227,17 +1248,28 @@ async function getTodayLocal(dstr = todayStr()) {
   const availStepTopics = STEP_TOPICS.filter((t) => mem.catalog.some((q) => q.track === 'step' && q.topic === t.id));
   const coveredCount = availStepTopics.filter((t) => coveredIds.has(t.id)).length;
 
-  const wrongItems = (mem.tables.wrong_queue || []).filter((w) => w.status === 'active');
+  const dueCutoff = upcomingSundayStr(new Date(`${dstr}T12:00:00`));
+  const wrongItems = (mem.tables.wrong_queue || [])
+    .filter((w) => w.status === 'active')
+    .map((w) => {
+      const q = mem.qMap.get(w.question_id);
+      const isDue = !w.scheduled_sunday || w.scheduled_sunday <= dueCutoff;
+      return q ? { ...w, is_sunday_step: w.track === 'step', is_due: isDue, question: enrichQuestion(q) } : null;
+    })
+    .filter(Boolean);
+  const dueWrongItems = wrongItems.filter((w) => w.is_due);
   return {
     date: dstr,
     is_sunday: new Date(`${dstr}T12:00:00`).getDay() === 0,
-    upcoming_sunday: upcomingSundayStr(new Date(`${dstr}T12:00:00`)),
+    upcoming_sunday: dueCutoff,
     tracks: tracksOut,
     step_14day_coverage: {
       covered_count: coveredCount,
       total_topics: availStepTopics.length,
       covered_topic_ids: Array.from(coveredIds).sort(),
     },
+    due_wrong_items: dueWrongItems,
+    scheduled_wrong_count: wrongItems.length - dueWrongItems.length,
     sunday_wrong_queue: wrongItems.filter((w) => w.track === 'step'),
     alevel_wrong_count: wrongItems.filter((w) => w.track !== 'step').length,
   };
@@ -1375,12 +1407,16 @@ function computeAnalyticsLocal() {
 }
 
 function selectQuestionsForPaperLocal(opts = {}) {
-  const bank = mem.catalog.filter((q) => q.source_kind !== 'textbook' && q.source_kind !== 'siklos_or_module');
+  const bank = mem.catalog.filter((q) => (
+    q.source_kind !== 'textbook'
+    && q.source_kind !== 'siklos_or_module'
+    && !isNonAqaDiscrete(q)
+  ));
   const paperType = opts.paper_type || 'alevel_maths';
   const board = opts.board || 'AQA';
   const module = opts.module || 'All';
   const rawTopics = Array.isArray(opts.topics) ? opts.topics : (opts.topic ? [opts.topic] : []);
-  const selectedTopics = rawTopics.filter(Boolean);
+  const selectedTopics = Array.from(new Set(rawTopics.filter(Boolean)));
   const topicSet = new Set(selectedTopics);
   const targetMarks = Number(opts.target_marks || 100);
   const numQuestions = Number(opts.num_questions || 0);
@@ -1403,6 +1439,7 @@ function selectQuestionsForPaperLocal(opts = {}) {
     : (stepLevelsSet.size > 1 ? Array.from(stepLevelsSet).sort().join(' + ') : stepLevel);
   const aqaCross = opts.aqa_spec_cross !== false;
 
+  const stepLvlOf = (q) => (mem.stepLvlIndex ? (mem.stepLvlIndex.get(q.id) || '') : '');
   const effTopic = (q) => (paperType === 'alevel_fm' && q.track === 'aea' ? (q.aqa_fm_topic || q.topic) : q.topic);
   const matchModule = (q) => !module || module === 'All'
     || (module === 'Statistics' && (q.module || '').includes('Stat'))
@@ -1428,15 +1465,46 @@ function selectQuestionsForPaperLocal(opts = {}) {
     return a;
   };
 
-  const pickByMarks = (pool, goal, maxQ = 14) => {
-    let s = shuffle(pool);
+  const pickRoundRobinByTopics = (subpool, count, incSec = false) => {
+    if (selectedTopics.length <= 1) return subpool.slice(0, count);
+    const prim = new Map(selectedTopics.map((tid) => [tid, []]));
+    const sec = new Map(selectedTopics.map((tid) => [tid, []]));
+    for (const q of subpool) {
+      if (prim.has(q.topic)) prim.get(q.topic).push(q);
+      else if (incSec) {
+        const ms = (q.secondary_topics || []).find((st) => sec.has(st));
+        if (ms) sec.get(ms).push(q);
+      }
+    }
+    const out = [];
+    const seen = new Set();
+    for (const buckets of [prim, sec]) {
+      let moved = true;
+      while (out.length < count && moved) {
+        moved = false;
+        for (const tid of selectedTopics) {
+          if (out.length >= count) break;
+          const b = buckets.get(tid);
+          while (b.length && seen.has(b[0].id)) b.shift();
+          if (b.length) {
+            const it = b.shift();
+            out.push(it);
+            seen.add(it.id);
+            moved = true;
+          }
+        }
+      }
+    }
+    return out;
+  };
+
+  const pickByMarks = (subpool, goal, maxQ = 14) => {
+    let s = shuffle(subpool);
     if (selectedTopics.length > 1) {
       const buckets = new Map(selectedTopics.map((tid) => [tid, []]));
-      const extra = [];
       for (const q of s) {
         const et = effTopic(q);
         if (buckets.has(et)) buckets.get(et).push(q);
-        else extra.push(q);
       }
       const rr = [];
       let moved = true;
@@ -1447,14 +1515,15 @@ function selectQuestionsForPaperLocal(opts = {}) {
           if (b.length) { rr.push(b.shift()); moved = true; }
         }
       }
-      s = [...rr, ...extra];
+      s = rr;
     }
+    const minQ = Math.min(4, s.length);
     const chosen = [];
     let tot = 0;
     for (const q of s) {
       if (chosen.length >= maxQ || tot >= goal - 3) break;
       const m = Number(q.marks || 8);
-      if (tot + m <= goal + 6 || chosen.length < 4) {
+      if (tot + m <= goal + 6 || chosen.length < minQ) {
         chosen.push(q);
         tot += m;
       }
@@ -1474,11 +1543,9 @@ function selectQuestionsForPaperLocal(opts = {}) {
     const base = bank.filter((q) => q.track === paperType);
     if (board.toLowerCase() === 'aqa' && aqaCross) {
       pool = base.filter((q) => q.aqa_spec_compatible !== false && matchModule(q) && matchTopics(q));
-      if (paperType === 'alevel_fm' && (!module || module === 'All' || module === 'Pure')) {
-        const aea = shuffle(bank.filter((q) => q.track === 'aea' && q.aqa_spec_compatible && (!topicSet.size || topicSet.has(q.aqa_fm_topic))));
-        pool = pool.concat(aea.slice(0, Math.max(2, selectedTopics.length)));
-      }
-      note = 'AQA + AQA-spec compatible questions across boards.';
+      note = paperType === 'alevel_fm'
+        ? 'AQA + AQA-spec compatible Further Maths questions across boards.'
+        : 'AQA + AQA-spec compatible questions across boards.';
     } else {
       pool = base.filter((q) => matchBoard(q) && matchModule(q) && matchTopics(q));
     }
@@ -1492,15 +1559,15 @@ function selectQuestionsForPaperLocal(opts = {}) {
       return (hasTex && !needsDiag && !q.needs_crop_review) ? 0 : (hasTex ? 1 : 2);
     };
     const pickDistinctStep = (subpool, wantN, progressive = false) => {
-      const sub = shuffle(subpool).sort((a, b) => stepTier(a) - stepTier(b));
+      const subL = shuffle(subpool).sort((a, b) => stepTier(a) - stepTier(b));
       const picked = [];
       const usedIds = new Set();
       const seenT = new Set();
-      for (const q of sub) {
+      for (const q of subL) {
         if (picked.length >= wantN) break;
         if (!seenT.has(q.topic)) { picked.push(q); usedIds.add(q.id); seenT.add(q.topic); }
       }
-      for (const q of sub) {
+      for (const q of subL) {
         if (picked.length >= wantN) break;
         if (!usedIds.has(q.id)) { picked.push(q); usedIds.add(q.id); }
       }
@@ -1508,14 +1575,19 @@ function selectQuestionsForPaperLocal(opts = {}) {
       return picked;
     };
 
-    pool = bank.filter((q) => q.track === 'step' && !q.id.startsWith('step_found_') && matchModule(q) && matchTopics(q, true));
+    const count = numQuestions || 12;
+    pool = bank.filter((q) => q.track === 'step' && !q.id.startsWith('step_found_') && matchModule(q));
     if (stepLevelsSet.size > 0) {
-      pool = pool.filter((q) => stepLevelsSet.has(q.paper) || stepLevelsSet.has(q.paper_level));
+      pool = pool.filter((q) => stepLevelsSet.has(stepLvlOf(q)));
     } else if (stepLevel === 'Accessible') {
       const acc = pool.filter((q) => q.alevel_paper_suitable || (q.difficulty || 3) <= 2);
       if (acc.length) pool = acc;
     }
-    const count = numQuestions || 12;
+    if (topicSet.size > 0) {
+      const prim = pool.filter((q) => topicSet.has(q.topic));
+      const sec = pool.filter((q) => !topicSet.has(q.topic) && matchTopics(q, true));
+      pool = prim.length < count ? [...prim, ...sec] : prim;
+    }
     if (!topicSet.size && (!module || module === 'All')) {
       const pure = pool.filter((q) => q.module === 'Pure');
       const mech = pool.filter((q) => q.module === 'Mechanics');
@@ -1532,26 +1604,85 @@ function selectQuestionsForPaperLocal(opts = {}) {
         chosen = pickDistinctStep(pool, count, true);
       }
     } else {
-      chosen = pickDistinctStep(pool, count, false);
+      const ord = shuffle(pool).sort((a, b) => stepTier(a) - stepTier(b));
+      chosen = pickRoundRobinByTopics(ord, count, true);
     }
     title = `${resolvedStepLevel && resolvedStepLevel !== 'Any' ? resolvedStepLevel : 'STEP'} Custom Paper`;
     dur = chosen.length >= 8 ? '3 hours' : `${Math.max(45, chosen.length * 25)} mins`;
-  } else if (paperType === 'aea' || paperType === 'interview') {
-    pool = bank.filter((q) => q.track === paperType && matchBoard(q) && matchModule(q) && matchTopics(q, true));
-    chosen = shuffle(pool).slice(0, numQuestions || (paperType === 'aea' ? 7 : 5));
-    title = paperType === 'aea' ? 'Advanced Extension Award (AEA)' : 'Oxbridge Interview Sheet';
+  } else if (paperType === 'aea') {
+    pool = bank.filter((q) => q.track === 'aea' && matchTopics(q));
+    chosen = pickRoundRobinByTopics(shuffle(pool), numQuestions || 7, false);
+    title = 'Advanced Extension Award (AEA)';
+    dur = '3 hours';
+  } else if (paperType === 'interview') {
+    const itype = opts.interview_type || '';
+    const count = numQuestions || 5;
+    pool = bank.filter((q) => q.track === 'interview' && matchBoard(q) && matchModule(q) && (!itype || q.interview_type === itype));
+    if (topicSet.size > 0) {
+      const prim = pool.filter((q) => topicSet.has(q.topic));
+      const sec = pool.filter((q) => !topicSet.has(q.topic) && matchTopics(q, true));
+      pool = prim.length < count ? [...prim, ...sec] : prim;
+    }
+    const ord = shuffle(pool).sort((a, b) => ((a.latex_solution || a.solution_crops?.length) ? 0 : 1) - ((b.latex_solution || b.solution_crops?.length) ? 0 : 1));
+    chosen = pickRoundRobinByTopics(ord, count, true);
+    title = 'Oxbridge Interview Sheet';
+    dur = `${Math.max(25, chosen.length * 10)} mins`;
   } else {
-    const srcs = Array.isArray(opts.mix_sources) && opts.mix_sources.length ? opts.mix_sources : ['alevel_maths', 'alevel_fm', 'step'];
-    pool = bank.filter((q) => {
-      if (!srcs.includes(q.track)) return false;
-      if (q.track === 'step') {
-        if (q.id.startsWith('step_found_')) return false;
-        if (stepLevelsSet.size > 0 && !stepLevelsSet.has(q.paper) && !stepLevelsSet.has(q.paper_level)) return false;
+    const validSrcs = ['alevel_maths', 'alevel_fm', 'step', 'aea', 'interview', 'cambridge_ia'];
+    const rawSrcs = Array.isArray(opts.mix_sources) ? opts.mix_sources : (typeof opts.mix_sources === 'string' && opts.mix_sources ? [opts.mix_sources] : []);
+    const mixSrcs = rawSrcs.filter((s) => validSrcs.includes(s));
+    const srcs = mixSrcs.length ? mixSrcs : ['alevel_maths', 'alevel_fm', 'step'];
+    const poolsBySrc = new Map();
+    for (const src of srcs) {
+      let p = [];
+      if (src === 'alevel_maths' || src === 'alevel_fm') {
+        const base = bank.filter((q) => q.track === src);
+        p = (board.toLowerCase() === 'aqa' && aqaCross)
+          ? base.filter((q) => q.aqa_spec_compatible !== false && matchModule(q) && matchTopics(q))
+          : base.filter((q) => matchBoard(q) && matchModule(q) && matchTopics(q));
+      } else if (src === 'step') {
+        let baseS = bank.filter((q) => q.track === 'step' && !q.id.startsWith('step_found_') && matchModule(q));
+        if (stepLevelsSet.size > 0) baseS = baseS.filter((q) => stepLevelsSet.has(stepLvlOf(q)));
+        else if (stepLevel === 'Accessible') baseS = baseS.filter((q) => q.alevel_paper_suitable || (q.difficulty || 3) <= 2);
+        if (topicSet.size > 0) {
+          const prim = baseS.filter((q) => topicSet.has(q.topic));
+          const sec = baseS.filter((q) => !topicSet.has(q.topic) && matchTopics(q, true));
+          p = prim.length ? prim : sec;
+        } else p = baseS;
+      } else if (src === 'aea') {
+        p = bank.filter((q) => q.track === 'aea' && matchModule(q) && matchTopics(q));
+        if (board.toLowerCase() === 'aqa' && aqaCross) p = p.filter((q) => q.aqa_spec_compatible);
+      } else {
+        const baseO = bank.filter((q) => q.track === src && matchModule(q));
+        if (topicSet.size > 0) {
+          const prim = baseO.filter((q) => topicSet.has(q.topic));
+          const sec = baseO.filter((q) => !topicSet.has(q.topic) && matchTopics(q, true));
+          p = prim.length ? prim : sec;
+        } else p = baseO;
       }
-      return matchModule(q) && matchTopics(q, true);
-    });
-    chosen = pickByMarks(pool, targetMarks, numQuestions || 14);
+      if (p.length) poolsBySrc.set(src, p);
+    }
+    const activeSrcs = Array.from(poolsBySrc.keys());
+    const seenIds = new Set();
+    if (activeSrcs.length) {
+      const perGoal = Math.max(12, Math.floor(targetMarks / activeSrcs.length));
+      for (const src of activeSrcs) {
+        const sp = poolsBySrc.get(src).filter((q) => !seenIds.has(q.id));
+        const maxForSrc = (src === 'alevel_maths' || src === 'alevel_fm') ? 4 : 3;
+        for (const it of pickByMarks(sp, perGoal, maxForSrc)) {
+          if (!seenIds.has(it.id)) { chosen.push(it); seenIds.add(it.id); }
+        }
+      }
+      const curM = chosen.reduce((a, q) => a + Number(q.marks || 12), 0);
+      const rem = activeSrcs.flatMap((src) => poolsBySrc.get(src)).filter((q) => !seenIds.has(q.id));
+      if (curM < targetMarks - 6 && rem.length) {
+        for (const it of pickByMarks(rem, targetMarks - curM, Math.max(1, 14 - chosen.length))) {
+          if (!seenIds.has(it.id)) { chosen.push(it); seenIds.add(it.id); }
+        }
+      }
+    }
     title = `Custom Mixed Paper (${srcs.join(' + ')})`;
+    dur = targetMarks >= 80 ? '2 hours' : '1 hour 15 mins';
   }
 
   return {
@@ -2047,14 +2178,17 @@ function recordAttemptLocal(body) {
     if (d.date_str === tstr && d.question_id === qid) d.status = 'done';
   }
   let wqAction = 'none';
+  let targetSun = null;
   if (outcome === 'wrong' || (outcome === 'partial' && (maxMarks ? marksAwarded / maxMarks : 0) < 0.5)) {
-    const targetSun = q.track === 'step' ? (sourceMode === 'sunday' ? nextSundayAfterStr() : upcomingSundayStr()) : null;
+    targetSun = sundayIn4WeeksStr();
     const ex = mem.tables.wrong_queue.find((w) => w.question_id === qid);
     if (ex) {
+      const wasActive = ex.status === 'active';
       ex.status = 'active';
       ex.scheduled_sunday = targetSun;
-      if (sourceMode === 'sunday') ex.retry_count = Number(ex.retry_count || 0) + 1;
-      wqAction = (q.track === 'step' && sourceMode === 'sunday') ? 'pushed_next_sunday' : 'added';
+      if (wasActive || sourceMode === 'sunday' || sourceMode === 'wrong_bank') ex.retry_count = Number(ex.retry_count || 0) + 1;
+      ex.last_attempt_id = rec.id;
+      wqAction = wasActive ? 'pushed_4w_sunday' : 'added';
     } else {
       mem.tables.wrong_queue.push({
         question_id: qid, track: q.track, topic: q.topic, added_at: ts,
@@ -2071,6 +2205,7 @@ function recordAttemptLocal(body) {
     attempt_id: rec.id,
     outcome,
     wrong_queue_action: wqAction,
+    scheduled_sunday: (wqAction === 'added' || wqAction === 'pushed_4w_sunday') ? targetSun : null,
     suggest_flashcard: outcome !== 'solved' || confidence !== 'solid' || Boolean(keyIdea),
     flashcard_prefill: {
       question_id: qid,
@@ -2244,7 +2379,7 @@ async function handleApiLocally(urlStr, opts = {}) {
       const colMap = new Map();
       const byTrack = {};
       for (const q of mem.catalog) {
-        if (q.source_kind === 'textbook' || q.source_kind === 'siklos_or_module') continue;
+        if (q.source_kind === 'textbook' || q.source_kind === 'siklos_or_module' || isNonAqaDiscrete(q)) continue;
         const t = q.track;
         const b = q.board || '';
         const m = q.module || '';
@@ -2349,7 +2484,7 @@ async function handleApiLocally(urlStr, opts = {}) {
         && q.source_kind !== 'siklos_or_module'
         && (!expMod || q.module === expMod)
         && !(expMod !== 'Mechanics' && q.module === 'Mechanics')
-        && !(track === 'alevel_fm' && expMod === 'Discrete' && q.aqa_spec_compatible === false)
+        && !((track === 'alevel_fm' || track === 'alevel_maths') && q.aqa_spec_compatible === false)
       ));
       picked = alt[Math.floor(Math.random() * Math.min(20, alt.length))];
     }
@@ -2428,7 +2563,7 @@ async function handleApiLocally(urlStr, opts = {}) {
     }
 
     const filtered = mem.catalog.filter((q) => {
-      if (statusFilter !== 'bookmarked' && (q.source_kind === 'textbook' || q.source_kind === 'siklos_or_module')) return false;
+      if (statusFilter !== 'bookmarked' && (q.source_kind === 'textbook' || q.source_kind === 'siklos_or_module' || isNonAqaDiscrete(q))) return false;
       const qt = q.track;
       if (useAqaCross) {
         if (qt === track) {
@@ -2636,6 +2771,7 @@ async function handleApiLocally(urlStr, opts = {}) {
       if (counts[w.track] !== undefined) counts[w.track] += 1;
       if (['aea', 'cambridge_ia', 'interview'].includes(w.track)) counts.other += 1;
     }
+    const dueCutoff = upcomingSundayStr();
     const items = allWq
       .filter((w) => {
         if (statusFilter === 'graduated') return w.status === 'graduated';
@@ -2648,9 +2784,11 @@ async function handleApiLocally(urlStr, opts = {}) {
         if (track === 'other') return ['aea', 'cambridge_ia', 'interview'].includes(w.track);
         return w.track === track;
       })
+      .sort((a, b) => (a.scheduled_sunday || '9999-99-99').localeCompare(b.scheduled_sunday || '9999-99-99') || (b.added_at || '').localeCompare(a.added_at || ''))
       .map((w) => {
         const q = mem.qMap.get(w.question_id);
-        return q ? { ...w, is_sunday_step: w.track === 'step', question: enrichQuestion(q) } : null;
+        const isDue = !w.scheduled_sunday || w.scheduled_sunday <= dueCutoff;
+        return q ? { ...w, is_sunday_step: w.track === 'step', is_due: isDue, question: enrichQuestion(q) } : null;
       })
       .filter(Boolean);
     return jsonResp({ items, counts });
@@ -2667,7 +2805,9 @@ async function handleApiLocally(urlStr, opts = {}) {
 
   if (path.startsWith('/api/drill/')) {
     const tid = decodeURIComponent(path.slice('/api/drill/'.length));
-    const matches = mem.catalog.filter((q) => q.topic === tid || (q.secondary_topics || []).includes(tid));
+    const matches = mem.catalog
+      .filter((q) => !isNonAqaDiscrete(q) && (q.topic === tid || (q.secondary_topics || []).includes(tid)))
+      .sort((a, b) => (Number(a.difficulty || 2) - Number(b.difficulty || 2)) || (Number(a.est_minutes || 20) - Number(b.est_minutes || 20)) || (Number(a.year || 2020) - Number(b.year || 2020)));
     return jsonResp({ topic: getTopicInfo(tid), items: matches.slice(0, 40).map(enrichQuestion) });
   }
 
@@ -2761,7 +2901,26 @@ async function handleApiLocally(urlStr, opts = {}) {
     }
   }
 
-  if (path === '/api/papers') return jsonResp({ items: mem.papers || [] });
+  if (path === '/api/papers') {
+    const enrichedPapers = (mem.papers || []).map((p) => {
+      if (p.track !== 'step') return p;
+      const briefs = (p.question_ids || []).map((qid, idx) => {
+        const q = mem.qMap.get(qid);
+        if (!q) return null;
+        const tid = q.topic || '';
+        return {
+          id: qid,
+          qnum: q.question_number || (idx + 1),
+          module: q.module || 'Pure',
+          topic: tid,
+          topic_name: getTopicInfo(tid).name || tid,
+          marks: Number(q.marks || 20),
+        };
+      }).filter(Boolean);
+      return { ...p, question_briefs: briefs };
+    });
+    return jsonResp({ items: enrichedPapers });
+  }
   if (path === '/api/resources-hub') return jsonResp(sanitizeResourcesHub(mem.resourcesHub));
 
   if (path === '/api/siklos-modules') {
@@ -2844,6 +3003,7 @@ async function handleApiLocally(urlStr, opts = {}) {
       pdf_format: body.pdf_format || 'auto',
       subject_heading: body.subject_heading || '',
       level_heading: body.level_heading || '',
+      preserve_order: Boolean(body.question_ids?.length),
     });
     return new Response(new Blob([pdfBytes], { type: 'application/pdf' }), {
       status: 200,
@@ -2858,7 +3018,7 @@ async function handleApiLocally(urlStr, opts = {}) {
       return jsonResp({ error: 'No questions found for worksheet PDF.' }, 404);
     }
     const { generateOnlinePdfBytes } = await import('./online_pdf_builder.js');
-    const pdfBytes = await generateOnlinePdfBytes(qs, { title: body.title || 'kmaths Worksheet', ...body });
+    const pdfBytes = await generateOnlinePdfBytes(qs, { title: body.title || 'kmaths Worksheet', ...body, preserve_order: true });
     return new Response(new Blob([pdfBytes], { type: 'application/pdf' }), {
       status: 200,
       headers: { 'Content-Type': 'application/pdf' },

@@ -1297,10 +1297,15 @@ export async function generateOnlinePdfBytes(questions, meta = {}) {
     return [0, 'Section A:', 'Pure Mathematics'];
   };
   const stepModulesPresent = new Set(questions.map((q) => stepSecInfo(q)[0]));
-  const showStepSections = isStepStyle && (stepModulesPresent.size > 1 || (paperType === 'step' && questions.length >= 6));
-  const orderedQuestions = showStepSections
-    ? questions.slice().sort((a, b) => stepSecInfo(a)[0] - stepSecInfo(b)[0] || Number(a.year || 2015) - Number(b.year || 2015) || Number(a.question_number || 1) - Number(b.question_number || 1))
-    : questions;
+  const preserveOrder = Boolean(meta.preserve_order);
+  const showStepSections = preserveOrder
+    ? (isStepStyle && paperType === 'step' && questions.length >= 6 && stepModulesPresent.size > 1)
+    : (isStepStyle && (stepModulesPresent.size > 1 || (paperType === 'step' && questions.length >= 6)));
+  const orderedQuestions = preserveOrder
+    ? questions.slice()
+    : (showStepSections
+      ? questions.map((q, i) => ({ q, i })).sort((a, b) => stepSecInfo(a.q)[0] - stepSecInfo(b.q)[0] || a.i - b.i).map((x) => x.q)
+      : questions.slice());
 
   for (let qi = 0; qi < orderedQuestions.length; qi++) {
     const q = orderedQuestions[qi];
@@ -1445,8 +1450,8 @@ export async function generateOnlinePdfBytes(questions, meta = {}) {
       sy = A4_H - 20 * MM;
     };
 
-    for (let qi = 0; qi < questions.length; qi++) {
-      const q = questions[qi];
+    for (let qi = 0; qi < orderedQuestions.length; qi++) {
+      const q = orderedQuestions[qi];
       if (sy < 38 * MM) newSolPage();
       spage.drawText(`Solution ${qi + 1}: ${safeAscii(q.title || q.id).slice(0, 72)}`, {
         x: 20 * MM, y: sy, size: 10.5, font: helvBold, color: rgb(0.08, 0.25, 0.55),

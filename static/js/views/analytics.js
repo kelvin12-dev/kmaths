@@ -189,6 +189,167 @@ function buildPaperMatrixHtml(papers, qStatus, bmSet, boardFilter, recentOnly) {
   `;
 }
 
+function buildStepPaperTrackerHtml(papers, qStatus, bmSet, levelFilter, selectedPaperId, spoilerSafe) {
+  const allStepPapers = papers
+    .filter((p) => p.track === 'step' && (p.question_ids || []).length > 0)
+    .sort((a, b) => (Number(b.year || 0) - Number(a.year || 0)) || String(a.paper || '').localeCompare(String(b.paper || '')));
+
+  const filteredPapers = levelFilter && levelFilter !== 'ALL'
+    ? allStepPapers.filter((p) => String(p.paper || '').toUpperCase().trim() === levelFilter)
+    : allStepPapers;
+
+  if (!filteredPapers.length) {
+    return `
+      <div class="card mb-3">
+        <div style="font-weight:600;font-size:14.5px;">STEP Past Paper Completion &amp; Score</div>
+        <div class="muted mt-1" style="font-size:12.5px;">No STEP papers match this filter.</div>
+      </div>
+    `;
+  }
+
+  let selectedPaper = filteredPapers.find((p) => p.id === selectedPaperId);
+  if (!selectedPaper) {
+    // Prefer a paper the user has already started, otherwise newest STEP 2 or first available
+    selectedPaper = filteredPapers.find((p) => (p.question_ids || []).some((qid) => qStatus[qid]))
+      || filteredPapers.find((p) => String(p.paper || '').toUpperCase().trim() === 'STEP 2')
+      || filteredPapers[0];
+  }
+
+  const summarisePaper = (p) => {
+    const qids = p.question_ids || [];
+    let done = 0;
+    let solved = 0;
+    let partial = 0;
+    let wrong = 0;
+    let totalMarks = 0;
+    const scores = [];
+    for (const qid of qids) {
+      const qs = qStatus[qid];
+      if (!qs) continue;
+      done += 1;
+      const m = Number(qs.marks || 0);
+      totalMarks += m;
+      scores.push(m);
+      if (qs.outcome === 'solved') solved += 1;
+      else if (qs.outcome === 'wrong') wrong += 1;
+      else partial += 1;
+    }
+    const best6 = scores.slice().sort((a, b) => b - a).slice(0, 6).reduce((a, b) => a + b, 0);
+    return { total: qids.length, done, solved, partial, wrong, totalMarks, best6 };
+  };
+
+  const optionsHtml = filteredPapers.map((p) => {
+    const sm = summarisePaper(p);
+    const extra = sm.done > 0 ? ` · Best-6: ${Math.round(sm.best6 * 10) / 10}/120` : '';
+    return `<option value="${escHtml(p.id)}" ${p.id === selectedPaper.id ? 'selected' : ''}>${escHtml(p.title)} — ${sm.done}/${sm.total} completed${extra}</option>`;
+  }).join('');
+
+  const cur = summarisePaper(selectedPaper);
+  const donePct = cur.total ? Math.round((cur.done / cur.total) * 100) : 0;
+  const pKey = String(selectedPaper.paper || '').toUpperCase().trim() === 'STEP 3' ? 'STEP 3' : 'STEP 2';
+  const showGrade = (pKey === 'STEP 2' || pKey === 'STEP 3') && String(selectedPaper.paper || '').toUpperCase().trim() !== 'STEP 1' && cur.done > 0;
+  const yr = Number(selectedPaper.year || 2025);
+  const bYr = STEP_BOUNDARIES[pKey].some((r) => r.year === yr) ? yr : 2024;
+  const grade = showGrade ? gradeForStepScore(cur.best6, pKey, bYr) : null;
+
+  const briefs = (Array.isArray(selectedPaper.question_briefs) && selectedPaper.question_briefs.length)
+    ? selectedPaper.question_briefs
+    : (selectedPaper.question_ids || []).map((qid, idx) => ({ id: qid, qnum: idx + 1, module: 'Pure', topic_name: '', marks: 20 }));
+
+  const modShort = (m) => {
+    const ml = String(m || 'Pure').toLowerCase();
+    if (ml.includes('mech')) return 'Mech';
+    if (ml.includes('stat') || ml.includes('prob')) return 'Stats';
+    return 'Pure';
+  };
+
+  const tilesHtml = briefs.map((b, idx) => {
+    const qs = qStatus[b.id];
+    const maxM = qs?.max_marks || b.marks || 20;
+    const starred = bmSet.has(b.id);
+    let badgeHtml = '<span class="badge">Not Done</span>';
+    let scoreHtml = `<span class="muted" style="font-variant-numeric:tabular-nums;">— / ${maxM}</span>`;
+    let borderCol = 'var(--border)';
+    if (qs) {
+      if (qs.outcome === 'solved') {
+        badgeHtml = '<span class="badge ok">Completed ✓</span>';
+        borderCol = 'var(--ok)';
+      } else if (qs.outcome === 'wrong') {
+        badgeHtml = '<span class="badge danger">Wrong</span>';
+        borderCol = 'var(--danger)';
+      } else {
+        badgeHtml = '<span class="badge warn">Partial</span>';
+        borderCol = 'var(--warn)';
+      }
+      scoreHtml = `<strong style="font-variant-numeric:tabular-nums;">${qs.marks ?? 0} / ${maxM}</strong>`;
+    }
+    const topicTxt = spoilerSafe ? 'Topic hidden (Spoiler-Safe)' : (b.topic_name || b.topic || '');
+    return `
+      <div class="card card-hover" data-sp-open-qid="${escHtml(b.id)}" style="padding:10px 12px;border-left:3px solid ${borderCol};cursor:pointer;">
+        <div class="flex items-center justify-between gap-1">
+          <div class="flex items-center gap-1">
+            <strong style="font-size:13.5px;">Q${escHtml(b.qnum || (idx + 1))}</strong>
+            <span class="badge" style="font-size:10.5px;padding:1px 6px;">${escHtml(modShort(b.module))}</span>
+            ${starred ? '<span style="color:#d97706;font-size:12px;" title="Bookmarked">★</span>' : ''}
+          </div>
+          ${badgeHtml}
+        </div>
+        <div class="flex items-center justify-between gap-2 mt-2" style="font-size:12.5px;">
+          <span class="muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:68%;" title="${escHtml(topicTxt)}">${escHtml(topicTxt)}</span>
+          <span style="flex-shrink:0;">${scoreHtml}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <div class="card mb-3" id="an-step-paper-card" data-selected-paper-id="${escHtml(selectedPaper.id)}">
+      <div class="flex items-center justify-between wrap gap-2 mb-2">
+        <div>
+          <div style="font-weight:600;font-size:14.5px;">STEP Past Paper Completion &amp; Score</div>
+          <div class="section-sub">Pick any STEP paper (1987–2026) to see completed questions and your recorded marks.</div>
+        </div>
+        <div class="flex items-center gap-1 wrap">
+          ${['ALL', 'STEP 1', 'STEP 2', 'STEP 3'].map((lv) => `
+            <button type="button" class="btn-ghost btn-sm" data-sp-lvl="${lv}" style="${levelFilter === lv ? 'background:var(--accent-soft);color:var(--accent-ink);font-weight:600;' : ''}">${lv === 'ALL' ? 'All STEP' : lv}</button>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 wrap mb-2">
+        <select id="an-step-paper-select" style="flex:1;min-width:250px;">
+          ${optionsHtml}
+        </select>
+        <button type="button" class="btn btn-sm" data-sp-sit="${escHtml(selectedPaper.id)}">Sit Paper Online</button>
+        ${selectedPaper.pdf_rel ? `<a class="btn-ghost btn-sm" href="/api/source-pdf?rel=${encodeURIComponent(selectedPaper.pdf_rel)}" target="_blank">Official PDF ↗</a>` : ''}
+      </div>
+
+      <div class="flex items-center justify-between wrap gap-2 mb-2" style="font-size:12.5px;">
+        <div class="flex items-center gap-2 wrap">
+          <span class="badge blue">${cur.done} / ${cur.total} completed (${donePct}%)</span>
+          <span class="badge ok">Solved: ${cur.solved}</span>
+          ${cur.partial ? `<span class="badge warn">Partial: ${cur.partial}</span>` : ''}
+          ${cur.wrong ? `<span class="badge danger">Wrong: ${cur.wrong}</span>` : ''}
+        </div>
+        <div class="flex items-center gap-2 wrap">
+          <span class="muted">Total Attempted: <strong style="color:var(--text);font-variant-numeric:tabular-nums;">${Math.round(cur.totalMarks * 10) / 10}</strong></span>
+          ${cur.done > 0 ? `
+            <span class="muted">Best-6: <strong style="color:var(--text);font-variant-numeric:tabular-nums;">${Math.round(cur.best6 * 10) / 10} / 120</strong></span>
+            ${grade ? `<span class="pm-grade-pill" style="${gradePillStyle(grade)}" title="Estimated grade (${bYr} boundary)">${grade}</span>` : ''}
+          ` : ''}
+        </div>
+      </div>
+      <div class="progress-track mb-3" style="height:5px;">
+        <div class="progress-fill" style="width:${donePct}%;background:var(--accent);"></div>
+      </div>
+
+      <div class="grid-3" style="gap:8px;">
+        ${tilesHtml}
+      </div>
+    </div>
+  `;
+}
+
 export async function renderAnalyticsView(container, params = {}) {
   if (!state.analyticsState) {
     state.analyticsState = {
@@ -197,9 +358,13 @@ export async function renderAnalyticsView(container, params = {}) {
       drillTopic: '',
       matrixBoard: 'STEP 2',
       matrixRecentOnly: true,
+      stepPaperLevelFilter: 'ALL',
+      selectedStepPaperId: '',
     };
   }
   const st = state.analyticsState;
+  if (!st.stepPaperLevelFilter) st.stepPaperLevelFilter = 'ALL';
+  if (st.selectedStepPaperId === undefined) st.selectedStepPaperId = '';
   if (params.subTab) st.activeSubTab = params.subTab;
   if (params.track) st.activeTrack = params.track;
   if (params.drillTopic) {
@@ -282,6 +447,7 @@ export async function renderAnalyticsView(container, params = {}) {
         ${buildPaperMatrixHtml(papers, data.question_status || {}, bmSet, st.matrixBoard, st.matrixRecentOnly)}
       ` : `
         ${buildActivityHeatmapHtml(data.daily_activity || {})}
+        ${buildStepPaperTrackerHtml(papers, data.question_status || {}, bmSet, st.stepPaperLevelFilter || 'ALL', st.selectedStepPaperId || '', state.bootstrap?.settings?.spoiler_safe === 'true')}
 
         ${drillResult ? `
           <div class="card mb-3" style="border-left:4px solid var(--accent);">
@@ -389,6 +555,35 @@ export async function renderAnalyticsView(container, params = {}) {
     container.querySelectorAll('[data-pm-mock]').forEach((btn) => {
       btn.addEventListener('click', () => {
         navigate('timed_exam', { paperId: btn.dataset.pmMock, paperType: btn.dataset.pmTrack || '' });
+      });
+    });
+
+    container.querySelectorAll('[data-sp-lvl]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        st.stepPaperLevelFilter = btn.dataset.spLvl;
+        st.selectedStepPaperId = '';
+        saveViewStates();
+        render();
+      });
+    });
+
+    container.querySelector('#an-step-paper-select')?.addEventListener('change', (e) => {
+      st.selectedStepPaperId = e.target.value;
+      saveViewStates();
+      render();
+    });
+
+    container.querySelectorAll('[data-sp-sit]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        navigate('timed_exam', { paperId: btn.dataset.spSit, paperType: 'step' });
+      });
+    });
+
+    container.querySelectorAll('[data-sp-open-qid]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const curPid = container.querySelector('#an-step-paper-card')?.dataset.selectedPaperId;
+        const pObj = curPid ? paperMap.get(curPid) : null;
+        openQuestionInSolve(el.dataset.spOpenQid, { sourceMode: 'explore', queueIds: pObj?.question_ids || null });
       });
     });
 

@@ -79,7 +79,11 @@ export async function renderTodayView(container) {
   const data = await api('/api/today');
   const cov = data.step_14day_coverage;
   const covPct = cov.total_topics ? Math.round((cov.covered_count / cov.total_topics) * 100) : 0;
-  const sunCount = (data.sunday_wrong_queue || []).length;
+  const dueItems = Array.isArray(data.due_wrong_items)
+    ? data.due_wrong_items
+    : (data.sunday_wrong_queue || []).filter((w) => !w.scheduled_sunday || w.scheduled_sunday <= data.upcoming_sunday);
+  const dueCount = dueItems.length;
+  const scheduledUpcoming = Number(data.scheduled_wrong_count || 0);
   const allSlots = [...(data.tracks.step || []), ...(data.tracks.alevel_fm || []), ...(data.tracks.alevel_maths || [])];
   const allQueueIds = allSlots.map((s) => s.question?.id).filter(Boolean);
   const totalDaily = allSlots.length;
@@ -111,14 +115,14 @@ export async function renderTodayView(container) {
     `;
   }
 
-  if (sunCount > 0) {
+  if (dueCount > 0) {
     html += `
       <div class="banner-warn">
         <div>
-          <div style="font-weight:600;">${data.is_sunday ? 'Sunday STEP Review Session Ready' : `Wrong Queue: ${sunCount} STEP question${sunCount > 1 ? 's' : ''} queued for Sunday (${data.upcoming_sunday})`}</div>
-          <div class="section-sub">Any missed STEP problem lands here for Sunday retry until mastered.</div>
+          <div style="font-weight:600;">${data.is_sunday ? `Sunday Review Ready: ${dueCount} question${dueCount > 1 ? 's' : ''} due` : `Wrong Queue: ${dueCount} question${dueCount > 1 ? 's' : ''} due for Sunday (${data.upcoming_sunday})`}</div>
+          <div class="section-sub">Wrong questions are scheduled 4 weeks out on a Sunday so you retry fresh.${scheduledUpcoming > 0 ? ` (${scheduledUpcoming} more scheduled for future Sundays.)` : ''}</div>
         </div>
-        <button class="btn-primary btn-sm" id="go-sunday-btn">Open Wrong Bank (${sunCount})</button>
+        <button class="btn-primary btn-sm" id="go-sunday-btn">Open Due Wrong Bank (${dueCount})</button>
       </div>
     `;
   }
@@ -175,8 +179,8 @@ export async function renderTodayView(container) {
   `;
 
   const sections = [
-    { key: 'alevel_fm', title: 'Further Mathematics', sub: '2 Pure · 2 Statistics · 2 Discrete (AQA spec).' },
-    { key: 'alevel_maths', title: 'A-Level Mathematics', sub: '2 Pure · 1 Statistics · 1 Mechanics.' },
+    { key: 'alevel_fm', title: 'Further Mathematics', sub: '2 Pure · 2 Statistics · 2 Discrete (AQA spec only).' },
+    { key: 'alevel_maths', title: 'A-Level Mathematics', sub: '2 Pure · 1 Statistics · 1 Mechanics (AQA spec only).' },
   ];
 
   for (const sec of sections) {
@@ -199,7 +203,7 @@ export async function renderTodayView(container) {
 
   container.querySelector('#today-create-acct-btn')?.addEventListener('click', () => showAccountModal('register'));
   container.querySelector('#today-signin-btn')?.addEventListener('click', () => showAccountModal('login'));
-  container.querySelector('#go-sunday-btn')?.addEventListener('click', () => navigate('sunday'));
+  container.querySelector('#go-sunday-btn')?.addEventListener('click', () => navigate('sunday', { dueFilter: 'due' }));
   container.querySelector('#go-matrix-btn')?.addEventListener('click', () => navigate('analytics', { subTab: 'matrix' }));
   container.querySelector('#today-edit-dates-btn')?.addEventListener('click', () => openExamDatesModal(() => renderTodayView(container)));
   container.querySelector('#continue-next-btn')?.addEventListener('click', (e) => {

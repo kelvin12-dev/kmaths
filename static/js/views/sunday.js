@@ -3,12 +3,13 @@ import { copyQuestionScreenshot } from '../screenshot_copy.js';
 
 export async function renderSundayView(container, params = {}) {
   if (!state.sundayState) {
-    state.sundayState = { activeTab: 'all' };
+    state.sundayState = { activeTab: 'all', dueFilter: 'all' };
   }
   const st = state.sundayState;
   if (params.tab) st.activeTab = params.tab;
+  if (params.dueFilter) st.dueFilter = params.dueFilter;
   let activeTab = st.activeTab || 'all';
-  if (activeTab === 'other') activeTab = 'other';
+  let dueFilter = st.dueFilter || 'all';
 
   const loadData = async () => {
     const res = await api(`/api/wrong-queue?track=${encodeURIComponent(activeTab)}&active_only=true`);
@@ -21,23 +22,28 @@ export async function renderSundayView(container, params = {}) {
   let data = await loadData();
 
   const render = () => {
-    const list = data.items;
+    const allList = data.items;
+    const dueCount = allList.filter((it) => it.is_due !== false).length;
+    const upcomingCount = allList.length - dueCount;
+    const list = dueFilter === 'due'
+      ? allList.filter((it) => it.is_due !== false)
+      : (dueFilter === 'upcoming' ? allList.filter((it) => it.is_due === false) : allList);
     const c = data.counts;
     const spoilerSafe = state.bootstrap?.settings?.spoiler_safe === 'true';
     const tabSubtitle = {
-      all: 'Every question you missed across STEP, A-Level Maths, Further Maths, and AEA.',
-      step: 'Sit down on Sunday to clear these. Missed STEP retries automatically roll to next Sunday.',
-      alevel_maths: 'Wrong A-Level Maths questions saved for targeted revision.',
-      alevel_fm: 'Wrong A-Level Further Maths questions saved for targeted revision.',
-      interview: 'Wrong Oxbridge interview questions saved for targeted revision.',
-      other: 'Wrong AEA & Cambridge IA questions.',
+      all: 'Missed questions across all tracks are automatically scheduled 4 weeks later on a Sunday so you retry fresh, not from short-term memory.',
+      step: 'Missed STEP problems are scheduled 4 weeks later on a Sunday. Missed retries roll forward another 4 weeks to a Sunday.',
+      alevel_maths: 'Wrong A-Level Maths questions scheduled 4 weeks later on a Sunday.',
+      alevel_fm: 'Wrong A-Level Further Maths questions scheduled 4 weeks later on a Sunday.',
+      interview: 'Wrong Oxbridge interview questions scheduled 4 weeks later on a Sunday.',
+      other: 'Wrong AEA & Cambridge IA questions scheduled 4 weeks later on a Sunday.',
     }[activeTab] || '';
 
     container.innerHTML = `
       <div class="flex items-center justify-between wrap gap-2 mb-2">
         <div class="tabs">
           <button class="tab-btn ${activeTab === 'all' ? 'active' : ''}" data-tab="all">All Wrong (${c.all || 0})</button>
-          <button class="tab-btn ${activeTab === 'step' ? 'active' : ''}" data-tab="step">STEP Sunday Queue (${c.step || 0})</button>
+          <button class="tab-btn ${activeTab === 'step' ? 'active' : ''}" data-tab="step">STEP (${c.step || 0})</button>
           <button class="tab-btn ${activeTab === 'alevel_maths' ? 'active' : ''}" data-tab="alevel_maths">A-Level Maths (${c.alevel_maths || 0})</button>
           <button class="tab-btn ${activeTab === 'alevel_fm' ? 'active' : ''}" data-tab="alevel_fm">Further Maths (${c.alevel_fm || 0})</button>
           ${(c.interview || 0) > 0 ? `<button class="tab-btn ${activeTab === 'interview' ? 'active' : ''}" data-tab="interview">Oxbridge Interviews (${c.interview})</button>` : ''}
@@ -45,24 +51,34 @@ export async function renderSundayView(container, params = {}) {
         </div>
         ${list.length > 0 ? `<button class="btn btn-sm" id="wb-export-pdf-btn">Generate Wrong Bank PDF</button>` : ''}
       </div>
-      <div class="muted mb-2" style="font-size:12.5px;">${escHtml(tabSubtitle)}</div>
+      <div class="flex items-center justify-between wrap gap-2 mb-2">
+        <div class="muted" style="font-size:12.5px;flex:1;min-width:220px;">${escHtml(tabSubtitle)}</div>
+        <div class="flex items-center gap-1" style="font-size:12px;">
+          <button type="button" class="btn-ghost btn-sm ${dueFilter === 'all' ? 'active' : ''}" data-due-filter="all" style="${dueFilter === 'all' ? 'background:var(--accent-soft);color:var(--accent-ink);font-weight:600;' : ''}">All Active (${allList.length})</button>
+          <button type="button" class="btn-ghost btn-sm ${dueFilter === 'due' ? 'active' : ''}" data-due-filter="due" style="${dueFilter === 'due' ? 'background:var(--warn-soft);color:var(--warn);font-weight:600;' : ''}">Due Now (${dueCount})</button>
+          <button type="button" class="btn-ghost btn-sm ${dueFilter === 'upcoming' ? 'active' : ''}" data-due-filter="upcoming" style="${dueFilter === 'upcoming' ? 'background:var(--accent-soft);color:var(--accent-ink);font-weight:600;' : ''}">Scheduled Upcoming (${upcomingCount})</button>
+        </div>
+      </div>
 
       ${list.length === 0 ? `
         <div class="card">
-          <div style="font-weight:600;">Wrong Bank is clear</div>
-          <div class="muted mt-1">No active wrong questions in this filter right now.</div>
+          <div style="font-weight:600;">${dueFilter === 'due' ? 'Nothing due right now' : (dueFilter === 'upcoming' ? 'No future scheduled retries' : 'Wrong Bank is clear')}</div>
+          <div class="muted mt-1">${dueFilter === 'due' && upcomingCount > 0 ? `${upcomingCount} question${upcomingCount === 1 ? ' is' : 's are'} scheduled for upcoming Sundays.` : 'No active wrong questions in this filter right now.'}</div>
         </div>
       ` : `
         <div class="grid-2 mt-2">
           ${list.map((item) => {
             const q = item.question;
+            const dueBadge = item.is_due !== false
+              ? `<span class="badge warn">Due Now${item.scheduled_sunday ? ` · Sun ${escHtml(item.scheduled_sunday)}` : ''}</span>`
+              : `<span class="badge">Due Sun: ${escHtml(item.scheduled_sunday)}</span>`;
             return `
               <div class="card">
                 <div class="flex items-center justify-between gap-2">
                   <div class="badge-row">
                     <span class="badge blue">${escHtml(trackLabel(q.track))}</span>
                     ${spoilerSafe ? '' : `<span class="badge">${escHtml(diffLabel(q.difficulty))}</span>`}
-                    ${item.scheduled_sunday ? `<span class="badge warn">Sunday: ${escHtml(item.scheduled_sunday)}</span>` : ''}
+                    ${dueBadge}
                     ${item.retry_count > 0 ? `<span class="badge danger">Retries: ${item.retry_count}</span>` : ''}
                   </div>
                   <button class="btn-ghost btn-sm" data-grad-qid="${escHtml(q.id)}">Mark Cleared</button>
@@ -95,6 +111,15 @@ export async function renderSundayView(container, params = {}) {
         st.activeTab = activeTab;
         saveViewStates();
         data = await loadData();
+        render();
+      });
+    });
+
+    container.querySelectorAll('[data-due-filter]').forEach((b) => {
+      b.addEventListener('click', () => {
+        dueFilter = b.dataset.dueFilter;
+        st.dueFilter = dueFilter;
+        saveViewStates();
         render();
       });
     });

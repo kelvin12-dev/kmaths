@@ -820,9 +820,11 @@ container.querySelector('#toggle-sol-btn').addEventListener('click', async (e) =
     });
     await refreshBootstrap();
 
+    const schedTxt = res.scheduled_sunday ? ` — due Sunday ${res.scheduled_sunday} (4 weeks)` : '';
     const wqMsg = {
-      added: q.track === 'step' ? 'Added to Sunday STEP wrong queue.' : 'Added to your Wrong Bank.',
-      pushed_next_sunday: 'Pushed to next Sunday for another retry.',
+      added: `Added to Wrong Bank${schedTxt}.`,
+      pushed_4w_sunday: `Rescheduled in Wrong Bank${schedTxt}.`,
+      pushed_next_sunday: `Rescheduled in Wrong Bank${schedTxt}.`,
       graduated: 'Graduated out of the wrong queue!',
       none: 'Attempt logged.',
     }[res.wrong_queue_action] || 'Attempt logged.';

@@ -333,6 +333,7 @@ export async function renderPapersView(container) {
                 ${previewPaper.note ? `<div class="badge warn mt-1">${escHtml(previewPaper.note)}</div>` : ''}
               </div>
               <div class="flex gap-2 wrap">
+                <button type="button" class="btn btn-sm" id="prev-reroll-btn" title="Pick a fresh random set matching your filters">↻ Re-roll Selection</button>
                 <button type="button" class="btn btn-sm" id="prev-sel-all-btn">Select All</button>
                 <button type="button" class="btn-ghost btn-sm" id="prev-clear-sel-btn">Deselect All</button>
                 <button class="btn-primary" id="run-preview-timed-btn">Do This Paper Online</button>
@@ -448,7 +449,7 @@ export async function renderPapersView(container) {
       });
       container.querySelector('#gen-set-name').addEventListener('input', (e) => {
         genOpts.set_name = e.target.value;
-        resetPreview();
+        if (previewPaper) previewPaper.set_name = e.target.value;
       });
       container.querySelector('#gen-pdf-format')?.addEventListener('change', (e) => {
         genOpts.pdf_format = e.target.value;
@@ -462,7 +463,7 @@ export async function renderPapersView(container) {
       });
       container.querySelector('#gen-date').addEventListener('change', (e) => {
         genOpts.paper_date = e.target.value;
-        resetPreview();
+        if (previewPaper) previewPaper.paper_date = e.target.value;
       });
       container.querySelector('#gen-board').addEventListener('change', (e) => {
         genOpts.board = e.target.value;
@@ -499,13 +500,21 @@ export async function renderPapersView(container) {
           render();
         });
       });
+      container.querySelector('#gen-marks')?.addEventListener('input', (e) => {
+        genOpts.target_marks = Number(e.target.value);
+      });
       container.querySelector('#gen-marks')?.addEventListener('change', (e) => {
         genOpts.target_marks = Number(e.target.value);
         resetPreview();
+        render();
+      });
+      container.querySelector('#gen-numq')?.addEventListener('input', (e) => {
+        genOpts.num_questions = Number(e.target.value);
       });
       container.querySelector('#gen-numq')?.addEventListener('change', (e) => {
         genOpts.num_questions = Number(e.target.value);
         resetPreview();
+        render();
       });
       container.querySelector('#mix-src-all-btn')?.addEventListener('click', () => {
         genOpts.mix_sources = ['alevel_maths', 'alevel_fm', 'step', 'aea', 'interview', 'cambridge_ia'];
@@ -544,6 +553,7 @@ export async function renderPapersView(container) {
       container.querySelector('#gen-aqa-spec')?.addEventListener('change', (e) => {
         genOpts.aqa_spec_cross = e.target.checked;
         resetPreview();
+        render();
       });
 
       const fetchPreview = async () => {
@@ -579,6 +589,13 @@ export async function renderPapersView(container) {
       });
 
       container.querySelector('#gen-sit-online-btn').addEventListener('click', async () => {
+        if (previewPaper) {
+          const ids = getCheckedPreviewIds();
+          if (!ids.length) { toast('Select at least one question in the preview.'); return; }
+          const checkedSet = new Set(ids);
+          launchOnlinePaper({ ...previewPaper, questions: (previewPaper.questions || []).filter((q) => checkedSet.has(q.id)) });
+          return;
+        }
         const p = await fetchPreview();
         launchOnlinePaper(p);
       });
@@ -592,7 +609,16 @@ export async function renderPapersView(container) {
         if (prevBtn) { prevBtn.disabled = true; prevBtn.textContent = 'Generating PDF...'; }
         try {
           const body = customIds && previewPaper
-            ? { ...genOpts, question_ids: customIds, title: previewPaper.title, subtitle: previewPaper.subtitle, duration_label: previewPaper.duration_label }
+            ? {
+                ...genOpts,
+                question_ids: customIds,
+                preserve_order: true,
+                title: previewPaper.title,
+                subtitle: previewPaper.subtitle,
+                duration_label: previewPaper.duration_label,
+                set_name: previewPaper.set_name || genOpts.set_name,
+                paper_date: previewPaper.paper_date || genOpts.paper_date,
+              }
             : genOpts;
           const res = await fetch('/api/pdf/generate-paper', {
             method: 'POST',
@@ -651,7 +677,19 @@ export async function renderPapersView(container) {
         });
       });
 
-      container.querySelector('#gen-direct-pdf-btn').addEventListener('click', () => triggerDownload(null));
+      container.querySelector('#prev-reroll-btn')?.addEventListener('click', async () => {
+        await fetchPreview();
+        render();
+      });
+      container.querySelector('#gen-direct-pdf-btn').addEventListener('click', () => {
+        if (previewPaper) {
+          const ids = getCheckedPreviewIds();
+          if (!ids.length) { toast('Select at least one question in the preview, or click Re-roll Selection.'); return; }
+          triggerDownload(ids);
+          return;
+        }
+        triggerDownload(null);
+      });
       container.querySelector('#dl-preview-pdf-btn')?.addEventListener('click', () => {
         const ids = getCheckedPreviewIds();
         if (!ids.length) { toast('Select at least one question.'); return; }

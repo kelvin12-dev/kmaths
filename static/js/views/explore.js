@@ -114,6 +114,7 @@ export async function renderExploreView(container) {
   let reqSeq = 0;
   const renderResultsOnly = async () => {
     const seq = ++reqSeq;
+    lastRes = { total: 0, items: [], all_matching_ids: [] };
     const showAqaSpecOpt = (filters.track === 'alevel_fm' || filters.track === 'alevel_maths') && filters.board === 'AQA';
     const stepLvls = Array.isArray(filters.step_levels) ? filters.step_levels : [];
     const qs = new URLSearchParams({
@@ -500,6 +501,8 @@ export async function renderExploreView(container) {
     bindFilter('#exp-aqa-spec', 'aqa_spec_cross', true);
     container.querySelector('#exp-reset-btn')?.addEventListener('click', () => {
       Object.assign(filters, { track: '', board: '', module: '', topic: '', short_only: false, alevel_suitable: false, aqa_spec_cross: true, status: '', diff: '', sort: 'default', year_min: '', year_max: '', step_levels: [], q: '', page: 1 });
+      selectedIds.clear();
+      syncSelected();
       exState.wasSingleBoard = false;
       exState.wasSingleModule = false;
       renderPage();
@@ -543,6 +546,7 @@ export async function renderExploreView(container) {
     container.querySelector('#exp-sel-all-btn')?.addEventListener('click', () => {
       const ids = lastRes.all_matching_ids || [];
       if (!ids.length) { toast('No matching questions.'); return; }
+      selectedIds.clear();
       ids.forEach((id) => selectedIds.add(id));
       syncSelected();
       renderResultsOnly();
