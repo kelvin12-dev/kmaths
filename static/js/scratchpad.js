@@ -78,7 +78,7 @@ function isLightPaper(bgMode) {
 
 export function mountScratchpad(hostEl, qid, { onClose = null } = {}) {
   if (!hostEl || !qid) return null;
-  const appIsDark = document.body.dataset.theme === 'dark';
+  const appIsDark = document.body.dataset.theme !== 'light';
   const defaultBg = appIsDark ? 'dark_grid' : 'white_grid';
   const data = loadBoard(qid, defaultBg);
 
@@ -259,7 +259,8 @@ export function mountScratchpad(hostEl, qid, { onClose = null } = {}) {
   canvas.addEventListener('pointermove', (ev) => {
     if (!drawing || ev.pointerId !== activePointerId || !activeStroke) return;
     ev.preventDefault();
-    const events = typeof ev.getCoalescedEvents === 'function' ? ev.getCoalescedEvents() : [ev];
+    const coalesced = typeof ev.getCoalescedEvents === 'function' ? ev.getCoalescedEvents() : null;
+    const events = (coalesced && coalesced.length > 0) ? coalesced : [ev];
     const light = isLightPaper(bgMode);
     ctx.save();
     ctx.lineCap = 'round';

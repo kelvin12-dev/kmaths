@@ -1152,7 +1152,9 @@ export async function refreshBootstrap() {
       }
     }
   } catch (_) {}
-  applyThemeUi(theme);
+  if (Date.now() >= _localThemeLockUntil) {
+    applyThemeUi(theme);
+  }
   applyDarkScansClass();
 
   const acct = state.bootstrap.account || { id: 'guest', username: 'guest', display_name: 'Guest', is_guest: true, avatar_color: '#64748b' };
@@ -2319,6 +2321,9 @@ async function showIpadConnectModal() {
   }
 }
 
+let _localThemeLockUntil = 0;
+let _themeSaveTimer = null;
+
 export function applyThemeUi(theme) {
   const t = theme === 'light' ? 'light' : 'dark';
   document.body.dataset.theme = t;
@@ -2462,15 +2467,19 @@ async function init() {
       applySidebarCollapsed(!document.body.classList.contains('sidebar-collapsed'));
     }
   });
-  const toggleThemeGlobal = async () => {
+  const toggleThemeGlobal = () => {
     const next = document.body.dataset.theme === 'dark' ? 'light' : 'dark';
+    _localThemeLockUntil = Date.now() + 3000;
     applyThemeUi(next);
     if (state.bootstrap?.settings) state.bootstrap.settings.theme = next;
-    await api('/api/settings', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ theme: next }),
-    }).catch(() => {});
+    clearTimeout(_themeSaveTimer);
+    _themeSaveTimer = setTimeout(() => {
+      api('/api/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ theme: next }),
+      }).catch(() => {});
+    }, 120);
   };
   document.getElementById('theme-toggle-btn')?.addEventListener('click', toggleThemeGlobal);
   document.getElementById('topbar-theme-btn')?.addEventListener('click', toggleThemeGlobal);
