@@ -799,7 +799,7 @@ async function ensureCatalogLoaded() {
 
 function getSettingsDict() {
   const out = {
-    theme: 'light',
+    theme: 'dark',
     maths_daily_mode: 'stats_mech_first',
     step_include_applied: 'true',
     target_retention: '0.90',

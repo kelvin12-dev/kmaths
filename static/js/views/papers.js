@@ -1,6 +1,6 @@
 import { api, bindPrivateResourceHubEvents, diffLabel, downloadBlobFile, escHtml, getCascadingOptions, mountMultiTopicCombobox, navigate, openPdfExportModal, renderPrivateResourceHubHtml, state, toast, trackLabel } from '../app.js';
 
-export async function renderPapersView(container) {
+export async function renderPapersView(container, params = {}) {
   const papersRes = await api('/api/papers');
   const papers = papersRes.items || [];
   const todayISO = new Date().toISOString().slice(0, 10);
@@ -11,6 +11,7 @@ export async function renderPapersView(container) {
       previewPaper: null,
       paperTrackFilter: '',
       paperYearFilter: '',
+      paperViewMode: 'cards',
       hubSearch: '',
       genOpts: {
         paper_type: 'alevel_maths',
@@ -34,11 +35,19 @@ export async function renderPapersView(container) {
     };
   }
   const saved = state.papersState;
+  if (params && params.tab) {
+    saved.tab = params.tab === 'archive' ? 'index' : params.tab;
+  }
+  if (params && params.track !== undefined) {
+    saved.paperTrackFilter = params.track;
+  }
+  if (!saved.paperViewMode) saved.paperViewMode = 'cards';
   let tab = saved.tab || 'generator';
   let previewPaper = saved.previewPaper || null;
   let paperTrackFilter = saved.paperTrackFilter || '';
   let paperYearFilter = saved.paperYearFilter || '';
   let paperSearch = saved.paperSearch || '';
+  let paperViewMode = saved.paperViewMode || 'cards';
   let hubData = null;
   if (tab === 'resources') {
     hubData = await api('/api/resources-hub').catch(() => ({ locked: true, sections: [] }));
@@ -376,10 +385,15 @@ export async function renderPapersView(container) {
                 <option value="">All Papers</option>
                 ${idxTracksPresent.map(([tid, label]) => `<option value="${escHtml(tid)}" ${paperTrackFilter === tid ? 'selected' : ''}>${escHtml(label)}</option>`).join('')}
               </select>
+              <div class="tabs" style="padding:3px;">
+                <button type="button" class="tab-btn ${paperViewMode === 'cards' ? 'active' : ''}" data-pview="cards" style="padding:4px 10px;font-size:12px;">Cards</button>
+                <button type="button" class="tab-btn ${paperViewMode === 'table' ? 'active' : ''}" data-pview="table" style="padding:4px 10px;font-size:12px;">Table</button>
+              </div>
               <button type="button" class="btn btn-sm" id="idx-open-matrix-btn">Paper Matrix →</button>
             </div>
           </div>
-          <div class="table-wrap">
+          <div id="idx-cards-wrap" class="${paperViewMode === 'cards' ? '' : 'hidden'}"></div>
+          <div class="table-wrap ${paperViewMode === 'table' ? '' : 'hidden'}" id="idx-table-wrap">
             <table>
               <thead>
                 <tr>
@@ -719,13 +733,80 @@ export async function renderPapersView(container) {
     } else if (tab === 'index') {
       const renderIndexRows = () => {
         const tbody = container.querySelector('#idx-papers-tbody');
-        if (!tbody) return;
+        const cardsWrap = container.querySelector('#idx-cards-wrap');
+        const tableWrap = container.querySelector('#idx-table-wrap');
+        if (cardsWrap) cardsWrap.classList.toggle('hidden', paperViewMode !== 'cards');
+        if (tableWrap) tableWrap.classList.toggle('hidden', paperViewMode !== 'table');
         const ql = paperSearch.trim().toLowerCase();
         const list = papers.filter((p) => (!paperTrackFilter || p.track === paperTrackFilter)
           && (!paperYearFilter || String(p.year || '') === String(paperYearFilter))
           && (!ql || `${p.title} ${p.paper || ''} ${p.year} ${p.board || ''} ${p.track}`.toLowerCase().includes(ql)));
         const paperById = new Map(list.map((p) => [p.id, p]));
         const qStatus = state.bootstrap?.question_status || {};
+
+        if (cardsWrap) {
+          cardsWrap.innerHTML = list.length ? `
+            <div class="paper-cards-grid">
+              ${list.map((p) => {
+                const qids = p.question_ids || [];
+                const totalQ = qids.length;
+                const doneCnt = qids.filter((id) => qStatus[id]).length;
+                const solvedCnt = qids.filter((id) => qStatus[id]?.outcome === 'solved').length;
+                const pct = totalQ ? doneCnt / totalQ : 0;
+                const r = 18;
+                const c = 2 * Math.PI * r;
+                const off = c * (1 - pct);
+                const ringCol = solvedCnt === totalQ && totalQ > 0 ? 'var(--ok)' : (doneCnt > 0 ? 'var(--accent)' : 'var(--border-strong)');
+                const dotsHtml = totalQ ? qids.slice(0, 18).map((id) => {
+                  const o = qStatus[id]?.outcome || '';
+                  return `<span class="ppc-dot ${o ? escHtml(o) : ''}" title="${escHtml(id)}${o ? ` (${o})` : ''}"></span>`;
+                }).join('') : '';
+                return `
+                  <div class="paper-progress-card">
+                    <div class="flex items-start justify-between gap-2">
+                      <div style="min-width:0;">
+                        <div class="badge-row mb-1">
+                          <span class="badge blue">${escHtml(p.board || trackLabel(p.track))}</span>
+                          <span class="badge">${p.year || ''}</span>
+                          ${p.scanned ? '<span class="badge">Scan</span>' : ''}
+                        </div>
+                        <div style="font-weight:700;font-size:14.2px;line-height:1.3;">${escHtml(p.title)}</div>
+                      </div>
+                      <div class="ring-svg-wrap" style="width:44px;height:44px;" title="${doneCnt}/${totalQ} attempted">
+                        <svg width="44" height="44" viewBox="0 0 44 44">
+                          <circle cx="22" cy="22" r="${r}" fill="none" stroke="var(--border)" stroke-width="4" />
+                          <circle cx="22" cy="22" r="${r}" fill="none" stroke="${ringCol}" stroke-width="4" stroke-linecap="round"
+                            stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}" transform="rotate(-90 22 22)" />
+                        </svg>
+                        <span class="ring-svg-text" style="font-size:10px;">${Math.round(pct * 100)}%</span>
+                      </div>
+                    </div>
+                    <div>
+                      <div class="flex items-center justify-between muted" style="font-size:11.5px;margin-bottom:5px;">
+                        <span>${totalQ ? `${doneCnt} / ${totalQ} attempted` : 'PDF Booklet'}</span>
+                        ${solvedCnt > 0 ? `<span style="color:var(--ok);font-weight:600;">${solvedCnt} solved</span>` : ''}
+                      </div>
+                      ${dotsHtml ? `<div class="ppc-dots">${dotsHtml}</div>` : ''}
+                    </div>
+                    <div class="flex items-center justify-between wrap gap-2" style="padding-top:8px;border-top:1px solid var(--border);">
+                      <div class="flex gap-1 wrap">
+                        ${p.pdf_rel ? `<a class="btn btn-sm" href="/api/source-pdf?rel=${encodeURIComponent(p.pdf_rel)}" target="_blank">PDF ↗</a>` : ''}
+                        ${(p.aux_pdfs || []).slice(0, 1).map((a) => {
+                          const href = a.pdf_rel ? `/api/source-pdf?rel=${encodeURIComponent(a.pdf_rel)}` : escHtml(a.url || '#');
+                          return `<a class="btn-ghost btn-sm" href="${href}" target="_blank" rel="noopener">${escHtml(a.label)} ↗</a>`;
+                        }).join('')}
+                        ${(!p.pdf_rel && qids.length >= 1) ? `<button type="button" class="btn btn-sm" data-idx-gen-pdf="${escHtml(p.id)}">Gen PDF</button>` : ''}
+                      </div>
+                      ${qids.length >= 1 ? `<button class="btn-primary btn-sm" data-launch-paper="${escHtml(p.id)}" data-launch-track="${escHtml(p.track)}">${p.track === 'step' && qids.length >= 6 ? '3h Mock' : 'Sit Online'}</button>` : ''}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : '<div class="muted" style="padding:18px 12px;">No matching papers found.</div>';
+        }
+
+        if (tbody) {
         tbody.innerHTML = list.map((p) => {
           const qids = p.question_ids || [];
           const doneCnt = qids.filter((id) => qStatus[id]).length;
@@ -754,13 +835,16 @@ export async function renderPapersView(container) {
           </tr>
         `;
         }).join('') || '<tr><td colspan="5" class="muted" style="padding:18px 12px;">No matching papers found.</td></tr>';
-        tbody.querySelectorAll('[data-launch-paper]').forEach((b) => {
+        }
+        const bindCardOrRow = (rootEl) => {
+        if (!rootEl) return;
+        rootEl.querySelectorAll('[data-launch-paper]').forEach((b) => {
           b.addEventListener('click', () => navigate('timed_exam', {
             paperId: b.dataset.launchPaper,
             paperType: b.dataset.launchTrack || '',
           }));
         });
-        tbody.querySelectorAll('[data-idx-gen-pdf]').forEach((b) => {
+        rootEl.querySelectorAll('[data-idx-gen-pdf]').forEach((b) => {
           b.addEventListener('click', () => {
             const p = paperById.get(b.dataset.idxGenPdf);
             if (!p || !(p.question_ids || []).length) return;
@@ -798,8 +882,19 @@ export async function renderPapersView(container) {
             });
           });
         });
+        };
+        bindCardOrRow(tbody);
+        bindCardOrRow(cardsWrap);
       };
       renderIndexRows();
+      container.querySelectorAll('[data-pview]').forEach((b) => {
+        b.addEventListener('click', () => {
+          paperViewMode = b.dataset.pview;
+          saved.paperViewMode = paperViewMode;
+          container.querySelectorAll('[data-pview]').forEach((x) => x.classList.toggle('active', x.dataset.pview === paperViewMode));
+          renderIndexRows();
+        });
+      });
       container.querySelector('#idx-open-matrix-btn')?.addEventListener('click', () => navigate('analytics', { subTab: 'matrix' }));
       container.querySelector('#idx-paper-search')?.addEventListener('input', (e) => {
         paperSearch = e.target.value;

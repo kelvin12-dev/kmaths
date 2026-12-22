@@ -1136,10 +1136,24 @@ export async function refreshBootstrap() {
   setPill('nav-fc-badge', s.flashcards_due);
   setPill('nav-interview-badge', (state.bootstrap.counts_by_track?.interview || 0) + (state.bootstrap.counts_by_track?.cambridge_ia || 0));
   document.getElementById('topbar-bank-count').textContent = `${Number(state.bootstrap.total_questions || 0).toLocaleString()} Qs`;
-  const theme = state.bootstrap.settings.theme || 'light';
-  document.body.dataset.theme = theme;
-  const themeBtn = document.getElementById('theme-toggle-btn');
-  if (themeBtn) themeBtn.textContent = theme === 'dark' ? 'Light Mode' : 'Dark Mode';
+  const rawTheme = state.bootstrap.settings.theme || 'dark';
+  let theme = rawTheme;
+  try {
+    if (!localStorage.getItem('kmaths_obsidian_theme_v1')) {
+      localStorage.setItem('kmaths_obsidian_theme_v1', '1');
+      theme = 'dark';
+      if (rawTheme !== 'dark') {
+        state.bootstrap.settings.theme = 'dark';
+        api('/api/settings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ theme: 'dark' }),
+        }).catch(() => {});
+      }
+    }
+  } catch (_) {}
+  applyThemeUi(theme);
+  applyDarkScansClass();
 
   const acct = state.bootstrap.account || { id: 'guest', username: 'guest', display_name: 'Guest', is_guest: true, avatar_color: '#64748b' };
   const acctBtn = document.getElementById('account-btn');
@@ -1395,7 +1409,7 @@ export async function renderCurrentView() {
         await renderFlashcardsView(container);
         break;
       case 'explore':
-        await renderExploreView(container);
+        await renderExploreView(container, state.viewParams);
         break;
       case 'siklos':
         await renderSiklosView(container, state.viewParams);
@@ -1407,7 +1421,7 @@ export async function renderCurrentView() {
         await renderInterviewsView(container, state.viewParams);
         break;
       case 'papers':
-        await renderPapersView(container);
+        await renderPapersView(container, state.viewParams);
         break;
       case 'timed_exam':
         await renderTimedExamView(container, state.viewParams);
@@ -2305,9 +2319,89 @@ async function showIpadConnectModal() {
   }
 }
 
+export function applyThemeUi(theme) {
+  const t = theme === 'light' ? 'light' : 'dark';
+  document.body.dataset.theme = t;
+  const themeBtn = document.getElementById('theme-toggle-btn');
+  if (themeBtn) themeBtn.textContent = t === 'dark' ? 'Light Mode' : 'Dark Mode';
+  const topBtn = document.getElementById('topbar-theme-btn');
+  if (topBtn) {
+    topBtn.title = t === 'dark' ? 'Switch to Light Studio Theme' : 'Switch to Obsidian Dark Theme';
+    topBtn.innerHTML = t === 'dark'
+      ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>'
+      : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  }
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) metaTheme.setAttribute('content', t === 'dark' ? '#080A0F' : '#F6F8FC');
+}
+
+export function isDarkScansEnabled() {
+  try {
+    return localStorage.getItem('kmaths_dark_scans_v1') !== '0';
+  } catch (_) {
+    return true;
+  }
+}
+
+export function applyDarkScansClass() {
+  document.body.classList.toggle('paper-scans-mode', !isDarkScansEnabled());
+}
+
+export function toggleDarkScansMode() {
+  const next = !isDarkScansEnabled();
+  try {
+    localStorage.setItem('kmaths_dark_scans_v1', next ? '1' : '0');
+  } catch (_) {}
+  applyDarkScansClass();
+  return next;
+}
+
+const LAST_ACT_KEY = 'kmaths_last_activity_v1';
+
+export function getLastActivities() {
+  try {
+    const raw = localStorage.getItem(LAST_ACT_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch (_) {
+    return {};
+  }
+}
+
+export function recordLastActivity(bucket, entry) {
+  if (!bucket || !entry) return;
+  try {
+    const map = getLastActivities();
+    map[bucket] = { ...entry, ts: Date.now() };
+    localStorage.setItem(LAST_ACT_KEY, JSON.stringify(map));
+  } catch (_) {}
+}
+
+export function showShortcutsModal() {
+  openModal('Keyboard Shortcuts', `
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;">
+      ${[
+        ['/', 'Quick Find & Command Palette'],
+        ['Ctrl / Cmd + K', 'Open Command Palette'],
+        ['[', 'Collapse / Expand Sidebar Rail'],
+        ['F', 'Toggle Full-Screen Focus Mode (Solve)'],
+        ['W', 'Toggle Inline Write Scratchpad (Solve)'],
+        ['Alt + ← / →', 'Previous / Next Question in Queue'],
+        ['Esc', 'Close Modal or Exit Full Screen'],
+      ].map(([k, d]) => `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface-subtle);">
+          <span style="font-size:12.5px;color:var(--ink-secondary);">${escHtml(d)}</span>
+          <kbd style="font-family:inherit;font-size:11.5px;font-weight:700;padding:3px 7px;border-radius:6px;background:var(--surface);border:1px solid var(--border-strong);color:var(--ink);white-space:nowrap;">${escHtml(k)}</kbd>
+        </div>
+      `).join('')}
+    </div>
+  `);
+}
+
 async function init() {
   if (window.__kmathsAppBooted) return;
   window.__kmathsAppBooted = true;
+  applyDarkScansClass();
   await initOfflineEngine();
   document.addEventListener('load', (ev) => {
     const t = ev.target;
@@ -2368,17 +2462,18 @@ async function init() {
       applySidebarCollapsed(!document.body.classList.contains('sidebar-collapsed'));
     }
   });
-  document.getElementById('theme-toggle-btn').addEventListener('click', async () => {
+  const toggleThemeGlobal = async () => {
     const next = document.body.dataset.theme === 'dark' ? 'light' : 'dark';
-    document.body.dataset.theme = next;
-    const themeBtn = document.getElementById('theme-toggle-btn');
-    if (themeBtn) themeBtn.textContent = next === 'dark' ? 'Light Mode' : 'Dark Mode';
+    applyThemeUi(next);
+    if (state.bootstrap?.settings) state.bootstrap.settings.theme = next;
     await api('/api/settings', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ theme: next }),
-    });
-  });
+    }).catch(() => {});
+  };
+  document.getElementById('theme-toggle-btn')?.addEventListener('click', toggleThemeGlobal);
+  document.getElementById('topbar-theme-btn')?.addEventListener('click', toggleThemeGlobal);
 
   if (window.location.hash.startsWith('#solve/')) {
     const qid = decodeURIComponent(window.location.hash.slice(7));

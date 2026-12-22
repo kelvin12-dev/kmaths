@@ -1,5 +1,5 @@
 // kmaths Service Worker: offline app-shell + static data + diagram caching
-const CACHE_NAME = 'kmaths-pwa-20261222160237';
+const CACHE_NAME = 'kmaths-pwa-20261222160648';
 
 const APP_SHELL_REL = [
   '',
@@ -9,6 +9,7 @@ const APP_SHELL_REL = [
   'static/js/app.js',
   'static/js/offline_engine.js',
   'static/js/screenshot_copy.js',
+  'static/js/scratchpad.js',
   'static/js/online_pdf_builder.js',
   'static/js/views/today.js',
   'static/js/views/solve.js',

@@ -23,7 +23,7 @@ import {
 } from '../app.js';
 import { copyQuestionScreenshot } from '../screenshot_copy.js';
 
-export async function renderExploreView(container) {
+export async function renderExploreView(container, params = {}) {
   if (!state.exploreState) {
     state.exploreState = {
       filters: {
@@ -50,6 +50,14 @@ export async function renderExploreView(container) {
   }
   const exState = state.exploreState;
   const filters = exState.filters;
+  if (params && (params.track !== undefined || params.board !== undefined || params.module !== undefined || params.topic !== undefined || params.diff !== undefined)) {
+    if (params.track !== undefined) filters.track = params.track;
+    if (params.board !== undefined) filters.board = params.board;
+    if (params.module !== undefined) filters.module = params.module;
+    if (params.topic !== undefined) filters.topic = params.topic;
+    if (params.diff !== undefined) filters.diff = String(params.diff || '');
+    filters.page = 1;
+  }
   let wasSingleBoard = exState.wasSingleBoard;
   let wasSingleModule = exState.wasSingleModule;
   let spoilerSafe = state.bootstrap?.settings?.spoiler_safe === 'true';
@@ -378,6 +386,18 @@ export async function renderExploreView(container) {
             </div>
           </div>
         </div>
+        <div class="star-filter-strip" id="exp-star-strip">
+          <span class="muted" style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;">Difficulty:</span>
+          <button type="button" class="star-pill ${!filters.diff ? 'active' : ''}" data-star-diff="">All</button>
+          ${[1, 2, 3, 4, 5].map((lv) => `
+            <button type="button" class="star-pill ${String(filters.diff) === String(lv) ? 'active' : ''}" data-star-diff="${lv}" title="${diffLabel(lv)}">
+              <span class="st-g">${'★'.repeat(lv)}</span>
+            </button>
+          `).join('')}
+          ${filters.topic && (filters.track === 'alevel_fm' || filters.track === 'alevel_maths' || filters.topic.startsWith('al_') || filters.topic.startsWith('fm_')) ? `
+            <button type="button" class="btn-ghost btn-sm" id="exp-same-topic-tb-btn" style="margin-left:auto;color:var(--accent-ink);font-size:12px;">Same Topic in Textbooks →</button>
+          ` : ''}
+        </div>
         ${showStepLevelBar ? `
           <div class="flex items-center gap-2 wrap mt-2 pt-2" style="border-top:1px solid var(--border);font-size:12.5px;">
             <span class="muted" style="font-weight:600;">STEP Paper:</span>
@@ -439,6 +459,27 @@ export async function renderExploreView(container) {
     });
     bindFilter('#exp-status', 'status');
     bindFilter('#exp-diff', 'diff');
+    const syncStarPills = () => {
+      const cur = String(filters.diff || '');
+      container.querySelectorAll('[data-star-diff]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.starDiff === cur);
+      });
+    };
+    container.querySelector('#exp-diff')?.addEventListener('change', syncStarPills);
+    container.querySelectorAll('[data-star-diff]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = btn.dataset.starDiff;
+        filters.diff = (filters.diff && String(filters.diff) === next) ? '' : next;
+        const sel = container.querySelector('#exp-diff');
+        if (sel) sel.value = filters.diff;
+        syncStarPills();
+        filters.page = 1;
+        renderResultsOnly();
+      });
+    });
+    container.querySelector('#exp-same-topic-tb-btn')?.addEventListener('click', () => {
+      navigate('textbooks', { bookId: '', topic: filters.topic, exerciseName: '' });
+    });
     bindFilter('#exp-sort', 'sort');
     const yearExactEl = container.querySelector('#exp-year');
     const yearMinEl = container.querySelector('#exp-ymin');

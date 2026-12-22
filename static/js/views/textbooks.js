@@ -71,6 +71,7 @@ export async function renderTextbooksView(container, params = {}) {
   }
   if (params.bookId !== undefined) st.bookId = params.bookId;
   if (params.topic !== undefined) st.topicFilter = params.topic;
+  if (params.exerciseName !== undefined) st.exerciseName = params.exerciseName;
 
   let bookId = st.bookId || '';
   let topicFilter = st.topicFilter || '';

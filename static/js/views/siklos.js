@@ -61,6 +61,10 @@ export async function renderSiklosView(container, params = {}) {
   if (params.moduleId) {
     st.activeModuleId = params.moduleId;
   }
+  if (params.topic !== undefined) {
+    st.topicFilter = params.topic;
+    st.activeModuleId = '';
+  }
 
   let activeTab = st.activeTab || 'siklos_core';
   let activeModuleId = st.activeModuleId || '';
