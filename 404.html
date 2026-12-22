@@ -1,21 +1,21 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <script>window.KMATHS_STATIC_HOST = true;window.KMATHS_BUILD_ID = "20261222161112";</script>
+  <script>window.KMATHS_STATIC_HOST = true;window.KMATHS_BUILD_ID = "20261222170843";</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#080A0F" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#F7F6F2" />
   <meta name="apple-mobile-web-app-title" content="kmaths" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" href="./static/icons/kmaths-icon.svg" />
   <link rel="icon" type="image/svg+xml" href="./static/icons/kmaths-icon.svg" />
   <title>kmaths — STEP, A-Level Maths &amp; Further Maths</title>
   <link rel="stylesheet" href="./static/vendor/katex/katex.min.css" />
-  <link rel="stylesheet" href="./static/css/styles.css?v=20261222obsidian" />
+  <link rel="stylesheet" href="./static/css/styles.css?v=20261222light" />
 </head>
-<body data-theme="dark">
+<body data-theme="light">
   <div class="app-shell">
     <!-- Left Navigation Rail -->
     <aside class="sidebar" id="sidebar">
@@ -33,61 +33,61 @@
 
       <nav class="nav-list" id="nav-list">
         <div class="nav-group-label">Practice</div>
-        <button class="nav-item active" data-view="today" data-accent="blue" title="Today — Daily Study Queue">
-          <span class="nav-icon-box"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg></span>
-          <span class="nav-label">Today</span>
+        <button class="nav-item active" data-view="today" title="Today — Daily Study Queue">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          <span>Today</span>
           <span class="nav-pill" id="nav-today-badge">9</span>
         </button>
-        <button class="nav-item" data-view="sunday" data-accent="coral" title="Wrong Bank &amp; Sunday Queue">
-          <span class="nav-icon-box"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span>
-          <span class="nav-label">Wrong Bank</span>
+        <button class="nav-item" data-view="sunday" title="Wrong Bank &amp; Sunday Queue">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+          <span>Wrong Bank</span>
           <span class="nav-pill warn" id="nav-wrong-badge">0</span>
         </button>
-        <button class="nav-item" data-view="completed" data-accent="emerald" title="Done, Notes &amp; Bookmarks">
-          <span class="nav-icon-box"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
-          <span class="nav-label">Done &amp; Notes</span>
+        <button class="nav-item" data-view="completed" title="Done, Notes &amp; Bookmarks">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>Done &amp; Notes</span>
         </button>
-        <button class="nav-item" data-view="flashcards" data-accent="violet" title="Flashcards (FSRS-4.5)">
-          <span class="nav-icon-box"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M7 9h6"/><path d="M17 7h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9v-2"/></svg></span>
-          <span class="nav-label">Flashcards</span>
+        <button class="nav-item" data-view="flashcards" title="Flashcards (FSRS-4.5)">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="14" height="14" rx="2"/><path d="M7 9h6"/><path d="M17 7h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9v-2"/></svg>
+          <span>Flashcards</span>
           <span class="nav-pill" id="nav-fc-badge">0</span>
         </button>
 
         <div class="nav-group-label">Library</div>
-        <button class="nav-item" data-view="explore" data-accent="cyan" title="Explore &amp; Worksheet PDFs">
-          <span class="nav-icon-box"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg></span>
-          <span class="nav-label">Explore &amp; PDFs</span>
+        <button class="nav-item" data-view="explore" title="Explore &amp; Worksheet PDFs">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+          <span>Explore &amp; PDFs</span>
         </button>
-        <button class="nav-item" data-view="siklos" data-accent="purple" title="Siklos Books &amp; STEP Modules">
-          <span class="nav-icon-box"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
-          <span class="nav-label">Siklos &amp; Modules</span>
+        <button class="nav-item" data-view="siklos" title="Siklos Books &amp; STEP Modules">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Siklos &amp; Modules</span>
         </button>
-        <button class="nav-item" data-view="textbooks" data-accent="sky" title="Textbooks (FM &amp; Maths)">
-          <span class="nav-icon-box"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span>
-          <span class="nav-label">Textbooks</span>
+        <button class="nav-item" data-view="textbooks" title="Textbooks (FM &amp; Maths)">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          <span>Textbooks</span>
         </button>
-        <button class="nav-item" data-view="interviews" data-accent="amber" title="Oxbridge Interviews">
-          <span class="nav-icon-box"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
-          <span class="nav-label">Interviews</span>
+        <button class="nav-item" data-view="interviews" title="Oxbridge Interviews">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>Interviews</span>
           <span class="nav-pill" id="nav-interview-badge">0</span>
         </button>
 
         <div class="nav-group-label">Exams &amp; Studio</div>
-        <button class="nav-item" data-view="papers" data-accent="orange" title="Paper Builder &amp; Past Papers">
-          <span class="nav-icon-box"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span>
-          <span class="nav-label">Paper Builder</span>
+        <button class="nav-item" data-view="papers" title="Paper Builder &amp; Past Papers">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>Paper Builder</span>
         </button>
-        <button class="nav-item" data-view="timed_exam" data-accent="rose" title="Online Mocks &amp; 3h Timed Papers">
-          <span class="nav-icon-box"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg></span>
-          <span class="nav-label">Online Mocks</span>
+        <button class="nav-item" data-view="timed_exam" title="Online Mocks &amp; 3h Timed Papers">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <span>Online Mocks</span>
         </button>
-        <button class="nav-item" data-view="analytics" data-accent="indigo" title="Progress, Activity Heatmap &amp; Past Paper Matrix">
-          <span class="nav-icon-box"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
-          <span class="nav-label">Progress &amp; Matrix</span>
+        <button class="nav-item" data-view="analytics" title="Progress, Activity Heatmap &amp; Past Paper Matrix">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Progress &amp; Matrix</span>
         </button>
-        <button class="nav-item" data-view="tools" data-accent="slate" title="Studio, Reported Issues &amp; Backup">
-          <span class="nav-icon-box"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
-          <span class="nav-label">Studio &amp; Backup</span>
+        <button class="nav-item" data-view="tools" title="Studio, Reported Issues &amp; Backup">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Studio &amp; Backup</span>
         </button>
       </nav>
 
@@ -96,7 +96,7 @@
           <span class="streak-label">Study Streak</span>
           <span class="streak-val" id="sidebar-streak">0 days</span>
         </div>
-        <button class="btn-ghost btn-sm full-width" id="theme-toggle-btn">Light Mode</button>
+        <button class="btn-ghost btn-sm full-width" id="theme-toggle-btn">Dark Mode</button>
       </div>
     </aside>
     <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
@@ -112,8 +112,8 @@
             <span class="qs-label">Quick Find...</span>
             <kbd>/</kbd>
           </button>
-          <button class="btn-icon topbar-theme-btn" id="topbar-theme-btn" type="button" title="Toggle Dark / Light Studio Theme" aria-label="Toggle Dark or Light theme">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <button class="topbar-theme-btn" id="topbar-theme-btn" type="button" title="Switch to Dark Mode" aria-label="Toggle Light or Dark Mode">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
           </button>
           <button class="btn btn-sm account-pill-btn" id="account-btn" type="button" title="Account, Sign In &amp; Safe Sharing">
             <span class="acct-avatar" id="account-btn-avatar">G</span>
@@ -150,6 +150,6 @@
   <script src="./static/vendor/katex/contrib/auto-render.min.js"></script>
   <script src="./static/vendor/html-to-image.min.js"></script>
   <script src="./static/vendor/pdf-lib.min.js"></script>
-  <script type="module" src="./static/js/app.js?v=20261222obsidian"></script>
+  <script type="module" src="./static/js/app.js?v=20261222light"></script>
 </body>
 </html>

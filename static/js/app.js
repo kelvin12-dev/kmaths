@@ -1136,18 +1136,19 @@ export async function refreshBootstrap() {
   setPill('nav-fc-badge', s.flashcards_due);
   setPill('nav-interview-badge', (state.bootstrap.counts_by_track?.interview || 0) + (state.bootstrap.counts_by_track?.cambridge_ia || 0));
   document.getElementById('topbar-bank-count').textContent = `${Number(state.bootstrap.total_questions || 0).toLocaleString()} Qs`;
-  const rawTheme = state.bootstrap.settings.theme || 'dark';
+  const rawTheme = state.bootstrap.settings.theme || 'light';
   let theme = rawTheme;
   try {
-    if (!localStorage.getItem('kmaths_obsidian_theme_v1')) {
-      localStorage.setItem('kmaths_obsidian_theme_v1', '1');
-      theme = 'dark';
-      if (rawTheme !== 'dark') {
-        state.bootstrap.settings.theme = 'dark';
+    localStorage.removeItem('kmaths_obsidian_theme_v1');
+    if (!localStorage.getItem('kmaths_light_restored_v1')) {
+      localStorage.setItem('kmaths_light_restored_v1', '1');
+      theme = 'light';
+      if (rawTheme !== 'light') {
+        state.bootstrap.settings.theme = 'light';
         api('/api/settings', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ theme: 'dark' }),
+          body: JSON.stringify({ theme: 'light' }),
         }).catch(() => {});
       }
     }
@@ -1155,7 +1156,6 @@ export async function refreshBootstrap() {
   if (Date.now() >= _localThemeLockUntil) {
     applyThemeUi(theme);
   }
-  applyDarkScansClass();
 
   const acct = state.bootstrap.account || { id: 'guest', username: 'guest', display_name: 'Guest', is_guest: true, avatar_color: '#64748b' };
   const acctBtn = document.getElementById('account-btn');
@@ -2325,61 +2325,19 @@ let _localThemeLockUntil = 0;
 let _themeSaveTimer = null;
 
 export function applyThemeUi(theme) {
-  const t = theme === 'light' ? 'light' : 'dark';
+  const t = theme === 'dark' ? 'dark' : 'light';
   document.body.dataset.theme = t;
   const themeBtn = document.getElementById('theme-toggle-btn');
   if (themeBtn) themeBtn.textContent = t === 'dark' ? 'Light Mode' : 'Dark Mode';
   const topBtn = document.getElementById('topbar-theme-btn');
   if (topBtn) {
-    topBtn.title = t === 'dark' ? 'Switch to Light Studio Theme' : 'Switch to Obsidian Dark Theme';
+    topBtn.title = t === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode';
     topBtn.innerHTML = t === 'dark'
       ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>'
       : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
   }
   const metaTheme = document.querySelector('meta[name="theme-color"]');
-  if (metaTheme) metaTheme.setAttribute('content', t === 'dark' ? '#080A0F' : '#F6F8FC');
-}
-
-export function isDarkScansEnabled() {
-  try {
-    return localStorage.getItem('kmaths_dark_scans_v1') !== '0';
-  } catch (_) {
-    return true;
-  }
-}
-
-export function applyDarkScansClass() {
-  document.body.classList.toggle('paper-scans-mode', !isDarkScansEnabled());
-}
-
-export function toggleDarkScansMode() {
-  const next = !isDarkScansEnabled();
-  try {
-    localStorage.setItem('kmaths_dark_scans_v1', next ? '1' : '0');
-  } catch (_) {}
-  applyDarkScansClass();
-  return next;
-}
-
-const LAST_ACT_KEY = 'kmaths_last_activity_v1';
-
-export function getLastActivities() {
-  try {
-    const raw = localStorage.getItem(LAST_ACT_KEY);
-    const parsed = raw ? JSON.parse(raw) : {};
-    return parsed && typeof parsed === 'object' ? parsed : {};
-  } catch (_) {
-    return {};
-  }
-}
-
-export function recordLastActivity(bucket, entry) {
-  if (!bucket || !entry) return;
-  try {
-    const map = getLastActivities();
-    map[bucket] = { ...entry, ts: Date.now() };
-    localStorage.setItem(LAST_ACT_KEY, JSON.stringify(map));
-  } catch (_) {}
+  if (metaTheme) metaTheme.setAttribute('content', t === 'dark' ? '#0B0E14' : '#F7F6F2');
 }
 
 export function showShortcutsModal() {
@@ -2390,7 +2348,8 @@ export function showShortcutsModal() {
         ['Ctrl / Cmd + K', 'Open Command Palette'],
         ['[', 'Collapse / Expand Sidebar Rail'],
         ['F', 'Toggle Full-Screen Focus Mode (Solve)'],
-        ['W', 'Toggle Inline Write Scratchpad (Solve)'],
+        ['H', 'Reveal Next Hint (Solve)'],
+        ['S', 'Toggle Solution / Mark Scheme (Solve)'],
         ['Alt + ← / →', 'Previous / Next Question in Queue'],
         ['Esc', 'Close Modal or Exit Full Screen'],
       ].map(([k, d]) => `
@@ -2406,7 +2365,6 @@ export function showShortcutsModal() {
 async function init() {
   if (window.__kmathsAppBooted) return;
   window.__kmathsAppBooted = true;
-  applyDarkScansClass();
   await initOfflineEngine();
   document.addEventListener('load', (ev) => {
     const t = ev.target;

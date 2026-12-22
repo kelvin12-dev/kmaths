@@ -106,7 +106,7 @@ function buildPaperMatrixHtml(papers, qStatus, bmSet, boardFilter, recentOnly) {
     return `<div class="card"><div class="muted">No papers found for ${escHtml(boardFilter)}${recentOnly ? ' in 2010–2026 (try switching to All Years)' : ''}.</div></div>`;
   }
 
-  const maxCols = Math.min(20, Math.max(...filtered.map((p) => (p.question_ids || []).length)));
+  const maxCols = Math.min(24, Math.max(...filtered.map((p) => (p.question_ids || []).length)));
   const colHeaders = Array.from({ length: maxCols }, (_, i) => `<th>Q${i + 1}</th>`).join('');
   const stepPaperKey = boardFilter === 'STEP 3' ? 'STEP 3' : 'STEP 2';
 

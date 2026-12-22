@@ -7290,13 +7290,13 @@
     "title": "AQA Maths 7357/1 (June 2025)",
     "paper": "7357/1",
     "year": 2025,
-    "pages": 24,
+    "pages": 32,
     "scanned": false,
-    "pdf_rel": "A level fm/2025_papers/AQA_Maths/7357_1_June_2025_QP.pdf",
+    "pdf_rel": "A level fm/aqa_maths_pps/7357_1/June 2025 QP.pdf",
     "aux_pdfs": [
       {
-        "label": "AQA 2025 Mark Scheme",
-        "pdf_rel": "A level fm/2025_papers/AQA_Maths/7357_1_June_2025_MS.pdf"
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/aqa_maths_pps/7357_1/June 2025 MS.pdf"
       }
     ],
     "question_ids": [
@@ -7326,13 +7326,13 @@
     "title": "AQA Maths 7357/2 (June 2025)",
     "paper": "7357/2",
     "year": 2025,
-    "pages": 24,
+    "pages": 36,
     "scanned": false,
-    "pdf_rel": "A level fm/2025_papers/AQA_Maths/7357_2_June_2025_QP.pdf",
+    "pdf_rel": "A level fm/aqa_maths_pps/7357_2/June 2025 QP.pdf",
     "aux_pdfs": [
       {
-        "label": "AQA 2025 Mark Scheme",
-        "pdf_rel": "A level fm/2025_papers/AQA_Maths/7357_2_June_2025_MS.pdf"
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/aqa_maths_pps/7357_2/June 2025 MS.pdf"
       }
     ],
     "question_ids": [
@@ -7364,13 +7364,13 @@
     "title": "AQA Maths 7357/3 (June 2025)",
     "paper": "7357/3",
     "year": 2025,
-    "pages": 24,
+    "pages": 36,
     "scanned": false,
-    "pdf_rel": "A level fm/2025_papers/AQA_Maths/7357_3_June_2025_QP.pdf",
+    "pdf_rel": "A level fm/aqa_maths_pps/7357_3/June 2025 QP.pdf",
     "aux_pdfs": [
       {
-        "label": "AQA 2025 Mark Scheme",
-        "pdf_rel": "A level fm/2025_papers/AQA_Maths/7357_3_June_2025_MS.pdf"
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/aqa_maths_pps/7357_3/June 2025 MS.pdf"
       }
     ],
     "question_ids": [
@@ -7403,13 +7403,13 @@
     "title": "AQA AS Maths 7356/1 (June 2025)",
     "paper": "7356/1",
     "year": 2025,
-    "pages": 24,
+    "pages": 32,
     "scanned": false,
-    "pdf_rel": "A level fm/2025_papers/AQA_AS_Maths/7356_1_June_2025_QP.pdf",
+    "pdf_rel": "A level fm/aqa_maths_pps/7356_1/June 2025 QP.pdf",
     "aux_pdfs": [
       {
-        "label": "AQA 2025 Mark Scheme",
-        "pdf_rel": "A level fm/2025_papers/AQA_AS_Maths/7356_1_June_2025_MS.pdf"
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/aqa_maths_pps/7356_1/June 2025 MS.pdf"
       }
     ],
     "question_ids": [
@@ -7443,13 +7443,13 @@
     "title": "AQA AS Maths 7356/2 (June 2025)",
     "paper": "7356/2",
     "year": 2025,
-    "pages": 24,
+    "pages": 28,
     "scanned": false,
-    "pdf_rel": "A level fm/2025_papers/AQA_AS_Maths/7356_2_June_2025_QP.pdf",
+    "pdf_rel": "A level fm/aqa_maths_pps/7356_2/June 2025 QP.pdf",
     "aux_pdfs": [
       {
-        "label": "AQA 2025 Mark Scheme",
-        "pdf_rel": "A level fm/2025_papers/AQA_AS_Maths/7356_2_June_2025_MS.pdf"
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/aqa_maths_pps/7356_2/June 2025 MS.pdf"
       }
     ],
     "question_ids": [
@@ -8501,6 +8501,1538 @@
       "mdb_ocr_maths_h240_03_2025_10",
       "mdb_ocr_maths_h240_03_2025_11",
       "mdb_ocr_maths_h240_03_2025_12"
+    ]
+  },
+  {
+    "id": "paper_aqa_maths_7357_1_specimen",
+    "track": "alevel_maths",
+    "board": "AQA",
+    "title": "AQA Maths 7357/1 (Specimen)",
+    "paper": "7357/1 Specimen",
+    "year": 2018,
+    "pages": 26,
+    "scanned": false,
+    "pdf_rel": "A level fm/aqa_maths_pps/7357_1/Specimen QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/aqa_maths_pps/7357_1/Specimen MS.pdf"
+      },
+      {
+        "label": "Worked Model Answers",
+        "pdf_rel": "A level fm/aqa_maths_pps/7357_1/Specimen MA.pdf"
+      }
+    ],
+    "question_ids": [
+      "aqa_maths_7357_1_spec_q01",
+      "aqa_maths_7357_1_spec_q02",
+      "aqa_maths_7357_1_spec_q03",
+      "aqa_maths_7357_1_spec_q04",
+      "aqa_maths_7357_1_spec_q05",
+      "aqa_maths_7357_1_spec_q06",
+      "aqa_maths_7357_1_spec_q07",
+      "aqa_maths_7357_1_spec_q08",
+      "aqa_maths_7357_1_spec_q09",
+      "aqa_maths_7357_1_spec_q10",
+      "aqa_maths_7357_1_spec_q11",
+      "aqa_maths_7357_1_spec_q12",
+      "aqa_maths_7357_1_spec_q13",
+      "aqa_maths_7357_1_spec_q14",
+      "aqa_maths_7357_1_spec_q15",
+      "aqa_maths_7357_1_spec_q16",
+      "aqa_maths_7357_1_spec_q17"
+    ]
+  },
+  {
+    "id": "paper_aqa_maths_7357_1_2018",
+    "track": "alevel_maths",
+    "board": "AQA",
+    "title": "AQA Maths 7357/1 (June 2018)",
+    "paper": "7357/1",
+    "year": 2018,
+    "pages": 28,
+    "scanned": false,
+    "pdf_rel": "A level fm/aqa_maths_pps/7357_1/June 2018 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/aqa_maths_pps/7357_1/June 2018 MS.pdf"
+      },
+      {
+        "label": "Worked Model Answers",
+        "pdf_rel": "A level fm/aqa_maths_pps/7357_1/June 2018 MA.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_maths_7357_1_2018_1",
+      "mdb_aqa_maths_7357_1_2018_2",
+      "mdb_aqa_maths_7357_1_2018_3",
+      "mdb_aqa_maths_7357_1_2018_4",
+      "mdb_aqa_maths_7357_1_2018_5",
+      "mdb_aqa_maths_7357_1_2018_6",
+      "mdb_aqa_maths_7357_1_2018_7",
+      "mdb_aqa_maths_7357_1_2018_8",
+      "mdb_aqa_maths_7357_1_2018_9",
+      "mdb_aqa_maths_7357_1_2018_10",
+      "mdb_aqa_maths_7357_1_2018_11",
+      "mdb_aqa_maths_7357_1_2018_12",
+      "mdb_aqa_maths_7357_1_2018_13",
+      "mdb_aqa_maths_7357_1_2018_14",
+      "mdb_aqa_maths_7357_1_2018_15"
+    ]
+  },
+  {
+    "id": "paper_aqa_maths_7357_1_2019",
+    "track": "alevel_maths",
+    "board": "AQA",
+    "title": "AQA Maths 7357/1 (June 2019)",
+    "paper": "7357/1",
+    "year": 2019,
+    "pages": 32,
+    "scanned": false,
+    "pdf_rel": "A level fm/aqa_maths_pps/7357_1/June 2019 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/aqa_maths_pps/7357_1/June 2019 MS.pdf"
+      },
+      {
+        "label": "Worked Model Answers",
+        "pdf_rel": "A level fm/aqa_maths_pps/7357_1/June 2019 MA.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_maths_7357_1_2019_1",
+      "mdb_aqa_maths_7357_1_2019_2",
+      "mdb_aqa_maths_7357_1_2019_3",
+      "mdb_aqa_maths_7357_1_2019_4",
+      "mdb_aqa_maths_7357_1_2019_5",
+      "mdb_aqa_maths_7357_1_2019_6",
+      "mdb_aqa_maths_7357_1_2019_7",
+      "mdb_aqa_maths_7357_1_2019_8",
+      "mdb_aqa_maths_7357_1_2019_9",
+      "mdb_aqa_maths_7357_1_2019_10",
+      "mdb_aqa_maths_7357_1_2019_11",
+      "mdb_aqa_maths_7357_1_2019_12",
+      "mdb_aqa_maths_7357_1_2019_13",
+      "mdb_aqa_maths_7357_1_2019_14",
+      "mdb_aqa_maths_7357_1_2019_15",
+      "mdb_aqa_maths_7357_1_2019_16"
+    ]
+  },
+  {
+    "id": "paper_aqa_maths_7357_1_2020",
+    "track": "alevel_maths",
+    "board": "AQA",
+    "title": "AQA Maths 7357/1 (June 2020)",
+    "paper": "7357/1",
+    "year": 2020,
+    "pages": 32,
+    "scanned": false,
+    "pdf_rel": "A level fm/aqa_maths_pps/7357_1/June 2020 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/aqa_maths_pps/7357_1/June 2020 MS.pdf"
+      },
+      {
+        "label": "Worked Model Answers",
+        "pdf_rel": "A level fm/aqa_maths_pps/7357_1/June 2020 MA.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_maths_7357_1_2020_1",
+      "mdb_aqa_maths_7357_1_2020_2",
+      "mdb_aqa_maths_7357_1_2020_3",
+      "mdb_aqa_maths_7357_1_2020_4",
+      "mdb_aqa_maths_7357_1_2020_5",
+      "mdb_aqa_maths_7357_1_2020_6",
+      "mdb_aqa_maths_7357_1_2020_7",
+      "mdb_aqa_maths_7357_1_2020_8",
+      "mdb_aqa_maths_7357_1_2020_9",
+      "mdb_aqa_maths_7357_1_2020_10",
+      "mdb_aqa_maths_7357_1_2020_11",
+      "mdb_aqa_maths_7357_1_2020_12",
+      "mdb_aqa_maths_7357_1_2020_13",
+      "mdb_aqa_maths_7357_1_2020_14",
+      "mdb_aqa_maths_7357_1_2020_15"
+    ]
+  },
+  {
+    "id": "paper_aqa_maths_7357_1_2021",
+    "track": "alevel_maths",
+    "board": "AQA",
+    "title": "AQA Maths 7357/1 (June 2021)",
+    "paper": "7357/1",
+    "year": 2021,
+    "pages": 36,
+    "scanned": false,
+    "pdf_rel": "A level fm/aqa_maths_pps/7357_1/June 2021 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/aqa_maths_pps/7357_1/June 2021 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_maths_7357_1_2021_1",
+      "mdb_aqa_maths_7357_1_2021_2",
+      "mdb_aqa_maths_7357_1_2021_3",
+      "mdb_aqa_maths_7357_1_2021_4",
+      "mdb_aqa_maths_7357_1_2021_5",
+      "mdb_aqa_maths_7357_1_2021_6",
+      "mdb_aqa_maths_7357_1_2021_7",
+      "mdb_aqa_maths_7357_1_2021_8",
+      "mdb_aqa_maths_7357_1_2021_9",
+      "mdb_aqa_maths_7357_1_2021_10",
+      "mdb_aqa_maths_7357_1_2021_11",
+      "mdb_aqa_maths_7357_1_2021_12",
+      "mdb_aqa_maths_7357_1_2021_13",
+      "mdb_aqa_maths_7357_1_2021_14",
+      "mdb_aqa_maths_7357_1_2021_15"
+    ]
+  },
+  {
+    "id": "paper_aqa_maths_7357_1_2022",
+    "track": "alevel_maths",
+    "board": "AQA",
+    "title": "AQA Maths 7357/1 (June 2022)",
+    "paper": "7357/1",
+    "year": 2022,
+    "pages": 36,
+    "scanned": false,
+    "pdf_rel": "A level fm/aqa_maths_pps/7357_1/June 2022 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/aqa_maths_pps/7357_1/June 2022 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_maths_7357_1_2022_1",
+      "mdb_aqa_maths_7357_1_2022_2",
+      "mdb_aqa_maths_7357_1_2022_3",
+      "mdb_aqa_maths_7357_1_2022_4",
+      "mdb_aqa_maths_7357_1_2022_5",
+      "mdb_aqa_maths_7357_1_2022_6",
+      "mdb_aqa_maths_7357_1_2022_7",
+      "mdb_aqa_maths_7357_1_2022_8",
+      "mdb_aqa_maths_7357_1_2022_9",
+      "mdb_aqa_maths_7357_1_2022_10",
+      "mdb_aqa_maths_7357_1_2022_11",
+      "mdb_aqa_maths_7357_1_2022_12",
+      "mdb_aqa_maths_7357_1_2022_13",
+      "mdb_aqa_maths_7357_1_2022_14",
+      "mdb_aqa_maths_7357_1_2022_15"
+    ]
+  },
+  {
+    "id": "paper_aqa_maths_7357_1_2023",
+    "track": "alevel_maths",
+    "board": "AQA",
+    "title": "AQA Maths 7357/1 (June 2023)",
+    "paper": "7357/1",
+    "year": 2023,
+    "pages": 36,
+    "scanned": false,
+    "pdf_rel": "A level fm/aqa_maths_pps/7357_1/June 2023 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/aqa_maths_pps/7357_1/June 2023 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_maths_7357_1_2023_1",
+      "mdb_aqa_maths_7357_1_2023_2",
+      "mdb_aqa_maths_7357_1_2023_3",
+      "mdb_aqa_maths_7357_1_2023_4",
+      "mdb_aqa_maths_7357_1_2023_5",
+      "mdb_aqa_maths_7357_1_2023_6",
+      "mdb_aqa_maths_7357_1_2023_7",
+      "mdb_aqa_maths_7357_1_2023_8",
+      "mdb_aqa_maths_7357_1_2023_9",
+      "mdb_aqa_maths_7357_1_2023_10",
+      "mdb_aqa_maths_7357_1_2023_11",
+      "mdb_aqa_maths_7357_1_2023_12",
+      "mdb_aqa_maths_7357_1_2023_13",
+      "mdb_aqa_maths_7357_1_2023_14",
+      "mdb_aqa_maths_7357_1_2023_15",
+      "mdb_aqa_maths_7357_1_2023_16"
+    ]
+  },
+  {
+    "id": "paper_aqa_maths_7357_1_2024",
+    "track": "alevel_maths",
+    "board": "AQA",
+    "title": "AQA Maths 7357/1 (June 2024)",
+    "paper": "7357/1",
+    "year": 2024,
+    "pages": 40,
+    "scanned": false,
+    "pdf_rel": "A level fm/aqa_maths_pps/7357_1/June 2024 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/aqa_maths_pps/7357_1/June 2024 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_maths_7357_1_2024_1",
+      "mdb_aqa_maths_7357_1_2024_2",
+      "mdb_aqa_maths_7357_1_2024_3",
+      "mdb_aqa_maths_7357_1_2024_4",
+      "mdb_aqa_maths_7357_1_2024_5",
+      "mdb_aqa_maths_7357_1_2024_6",
+      "mdb_aqa_maths_7357_1_2024_7",
+      "mdb_aqa_maths_7357_1_2024_8",
+      "mdb_aqa_maths_7357_1_2024_9",
+      "mdb_aqa_maths_7357_1_2024_10",
+      "mdb_aqa_maths_7357_1_2024_11",
+      "mdb_aqa_maths_7357_1_2024_12",
+      "mdb_aqa_maths_7357_1_2024_13",
+      "mdb_aqa_maths_7357_1_2024_14",
+      "mdb_aqa_maths_7357_1_2024_15",
+      "mdb_aqa_maths_7357_1_2024_16",
+      "mdb_aqa_maths_7357_1_2024_17",
+      "mdb_aqa_maths_7357_1_2024_18",
+      "mdb_aqa_maths_7357_1_2024_19",
+      "mdb_aqa_maths_7357_1_2024_20"
+    ]
+  },
+  {
+    "id": "paper_aqa_maths_7357_2_specimen",
+    "track": "alevel_maths",
+    "board": "AQA",
+    "title": "AQA Maths 7357/2 (Specimen)",
+    "paper": "7357/2 Specimen",
+    "year": 2018,
+    "pages": 32,
+    "scanned": false,
+    "pdf_rel": "A level fm/aqa_maths_pps/7357_2/Specimen QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/aqa_maths_pps/7357_2/Specimen MS.pdf"
+      },
+      {
+        "label": "Worked Model Answers",
+        "pdf_rel": "A level fm/aqa_maths_pps/7357_2/Specimen MA.pdf"
+      }
+    ],
+    "question_ids": [
+      "aqa_maths_7357_2_spec_q01",
+      "aqa_maths_7357_2_spec_q02",
+      "aqa_maths_7357_2_spec_q03",
+      "aqa_maths_7357_2_spec_q04",
+      "aqa_maths_7357_2_spec_q05",
+      "aqa_maths_7357_2_spec_q06",
+      "aqa_maths_7357_2_spec_q07",
+      "aqa_maths_7357_2_spec_q08",
+      "aqa_maths_7357_2_spec_q09",
+      "aqa_maths_7357_2_spec_q10",
+      "aqa_maths_7357_2_spec_q11",
+      "aqa_maths_7357_2_spec_q12",
+      "aqa_maths_7357_2_spec_q13",
+      "aqa_maths_7357_2_spec_q14",
+      "aqa_maths_7357_2_spec_q15",
+      "aqa_maths_7357_2_spec_q16",
+      "aqa_maths_7357_2_spec_q17"
+    ]
+  },
+  {
+    "id": "paper_aqa_maths_7357_2_2018",
+    "track": "alevel_maths",
+    "board": "AQA",
+    "title": "AQA Maths 7357/2 (June 2018)",
+    "paper": "7357/2",
+    "year": 2018,
+    "pages": 28,
+    "scanned": false,
+    "pdf_rel": "A level fm/aqa_maths_pps/7357_2/June 2018 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/aqa_maths_pps/7357_2/June 2018 MS.pdf"
+      },
+      {
+        "label": "Worked Model Answers",
+        "pdf_rel": "A level fm/aqa_maths_pps/7357_2/June 2018 MA.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_maths_7357_2_2018_1",
+      "mdb_aqa_maths_7357_2_2018_2",
+      "mdb_aqa_maths_7357_2_2018_3",
+      "mdb_aqa_maths_7357_2_2018_4",
+      "mdb_aqa_maths_7357_2_2018_5",
+      "mdb_aqa_maths_7357_2_2018_6",
+      "mdb_aqa_maths_7357_2_2018_7",
+      "mdb_aqa_maths_7357_2_2018_8",
+      "mdb_aqa_maths_7357_2_2018_9",
+      "mdb_aqa_maths_7357_2_2018_10",
+      "mdb_aqa_maths_7357_2_2018_11",
+      "mdb_aqa_maths_7357_2_2018_12",
+      "mdb_aqa_maths_7357_2_2018_13",
+      "mdb_aqa_maths_7357_2_2018_14",
+      "mdb_aqa_maths_7357_2_2018_15",
+      "mdb_aqa_maths_7357_2_2018_16",
+      "mdb_aqa_maths_7357_2_2018_17"
+    ]
+  },
+  {
+    "id": "paper_aqa_maths_7357_2_2019",
+    "track": "alevel_maths",
+    "board": "AQA",
+    "title": "AQA Maths 7357/2 (June 2019)",
+    "paper": "7357/2",
+    "year": 2019,
+    "pages": 32,
+    "scanned": false,
+    "pdf_rel": "A level fm/aqa_maths_pps/7357_2/June 2019 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/aqa_maths_pps/7357_2/June 2019 MS.pdf"
+      },
+      {
+        "label": "Worked Model Answers",
+        "pdf_rel": "A level fm/aqa_maths_pps/7357_2/June 2019 MA.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_maths_7357_2_2019_1",
+      "mdb_aqa_maths_7357_2_2019_2",
+      "mdb_aqa_maths_7357_2_2019_3",
+      "mdb_aqa_maths_7357_2_2019_4",
+      "mdb_aqa_maths_7357_2_2019_5",
+      "mdb_aqa_maths_7357_2_2019_6",
+      "mdb_aqa_maths_7357_2_2019_7",
+      "mdb_aqa_maths_7357_2_2019_8",
+      "mdb_aqa_maths_7357_2_2019_9",
+      "mdb_aqa_maths_7357_2_2019_10",
+      "mdb_aqa_maths_7357_2_2019_11",
+      "mdb_aqa_maths_7357_2_2019_12",
+      "mdb_aqa_maths_7357_2_2019_13",
+      "mdb_aqa_maths_7357_2_2019_14",
+      "mdb_aqa_maths_7357_2_2019_15",
+      "mdb_aqa_maths_7357_2_2019_16",
+      "mdb_aqa_maths_7357_2_2019_17"
+    ]
+  },
+  {
+    "id": "paper_aqa_maths_7357_2_2020",
+    "track": "alevel_maths",
+    "board": "AQA",
+    "title": "AQA Maths 7357/2 (June 2020)",
+    "paper": "7357/2",
+    "year": 2020,
+    "pages": 36,
+    "scanned": false,
+    "pdf_rel": "A level fm/aqa_maths_pps/7357_2/June 2020 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/aqa_maths_pps/7357_2/June 2020 MS.pdf"
+      },
+      {
+        "label": "Worked Model Answers",
+        "pdf_rel": "A level fm/aqa_maths_pps/7357_2/June 2020 MA.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_maths_7357_2_2020_1",
+      "mdb_aqa_maths_7357_2_2020_2",
+      "mdb_aqa_maths_7357_2_2020_3",
+      "mdb_aqa_maths_7357_2_2020_4",
+      "mdb_aqa_maths_7357_2_2020_5",
+      "mdb_aqa_maths_7357_2_2020_6",
+      "mdb_aqa_maths_7357_2_2020_7",
+      "mdb_aqa_maths_7357_2_2020_8",
+      "mdb_aqa_maths_7357_2_2020_9",
+      "mdb_aqa_maths_7357_2_2020_10",
+      "mdb_aqa_maths_7357_2_2020_11",
+      "mdb_aqa_maths_7357_2_2020_12",
+      "mdb_aqa_maths_7357_2_2020_13",
+      "mdb_aqa_maths_7357_2_2020_14",
+      "mdb_aqa_maths_7357_2_2020_15",
+      "mdb_aqa_maths_7357_2_2020_16",
+      "mdb_aqa_maths_7357_2_2020_17",
+      "mdb_aqa_maths_7357_2_2020_18",
+      "mdb_aqa_maths_7357_2_2020_19"
+    ]
+  },
+  {
+    "id": "paper_aqa_maths_7357_2_2021",
+    "track": "alevel_maths",
+    "board": "AQA",
+    "title": "AQA Maths 7357/2 (June 2021)",
+    "paper": "7357/2",
+    "year": 2021,
+    "pages": 36,
+    "scanned": false,
+    "pdf_rel": "A level fm/aqa_maths_pps/7357_2/June 2021 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/aqa_maths_pps/7357_2/June 2021 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_maths_7357_2_2021_1",
+      "mdb_aqa_maths_7357_2_2021_2",
+      "mdb_aqa_maths_7357_2_2021_3",
+      "mdb_aqa_maths_7357_2_2021_4",
+      "mdb_aqa_maths_7357_2_2021_5",
+      "mdb_aqa_maths_7357_2_2021_6",
+      "mdb_aqa_maths_7357_2_2021_7",
+      "mdb_aqa_maths_7357_2_2021_8",
+      "mdb_aqa_maths_7357_2_2021_9",
+      "mdb_aqa_maths_7357_2_2021_10",
+      "mdb_aqa_maths_7357_2_2021_11",
+      "mdb_aqa_maths_7357_2_2021_12",
+      "mdb_aqa_maths_7357_2_2021_13",
+      "mdb_aqa_maths_7357_2_2021_14",
+      "mdb_aqa_maths_7357_2_2021_15",
+      "mdb_aqa_maths_7357_2_2021_16",
+      "mdb_aqa_maths_7357_2_2021_17",
+      "mdb_aqa_maths_7357_2_2021_18",
+      "mdb_aqa_maths_7357_2_2021_19"
+    ]
+  },
+  {
+    "id": "paper_aqa_maths_7357_2_2022",
+    "track": "alevel_maths",
+    "board": "AQA",
+    "title": "AQA Maths 7357/2 (June 2022)",
+    "paper": "7357/2",
+    "year": 2022,
+    "pages": 36,
+    "scanned": false,
+    "pdf_rel": "A level fm/aqa_maths_pps/7357_2/June 2022 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/aqa_maths_pps/7357_2/June 2022 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_maths_7357_2_2022_1",
+      "mdb_aqa_maths_7357_2_2022_2",
+      "mdb_aqa_maths_7357_2_2022_3",
+      "mdb_aqa_maths_7357_2_2022_4",
+      "mdb_aqa_maths_7357_2_2022_5",
+      "mdb_aqa_maths_7357_2_2022_6",
+      "mdb_aqa_maths_7357_2_2022_7",
+      "mdb_aqa_maths_7357_2_2022_8",
+      "mdb_aqa_maths_7357_2_2022_9",
+      "mdb_aqa_maths_7357_2_2022_10",
+      "mdb_aqa_maths_7357_2_2022_11",
+      "mdb_aqa_maths_7357_2_2022_12",
+      "mdb_aqa_maths_7357_2_2022_13",
+      "mdb_aqa_maths_7357_2_2022_14",
+      "mdb_aqa_maths_7357_2_2022_15",
+      "mdb_aqa_maths_7357_2_2022_16",
+      "mdb_aqa_maths_7357_2_2022_17",
+      "mdb_aqa_maths_7357_2_2022_18",
+      "mdb_aqa_maths_7357_2_2022_19"
+    ]
+  },
+  {
+    "id": "paper_aqa_maths_7357_2_2023",
+    "track": "alevel_maths",
+    "board": "AQA",
+    "title": "AQA Maths 7357/2 (June 2023)",
+    "paper": "7357/2",
+    "year": 2023,
+    "pages": 40,
+    "scanned": false,
+    "pdf_rel": "A level fm/aqa_maths_pps/7357_2/June 2023 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/aqa_maths_pps/7357_2/June 2023 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_maths_7357_2_2023_1",
+      "mdb_aqa_maths_7357_2_2023_2",
+      "mdb_aqa_maths_7357_2_2023_3",
+      "mdb_aqa_maths_7357_2_2023_4",
+      "mdb_aqa_maths_7357_2_2023_5",
+      "mdb_aqa_maths_7357_2_2023_6",
+      "mdb_aqa_maths_7357_2_2023_7",
+      "mdb_aqa_maths_7357_2_2023_8",
+      "mdb_aqa_maths_7357_2_2023_9",
+      "mdb_aqa_maths_7357_2_2023_10",
+      "mdb_aqa_maths_7357_2_2023_11",
+      "mdb_aqa_maths_7357_2_2023_12",
+      "mdb_aqa_maths_7357_2_2023_13",
+      "mdb_aqa_maths_7357_2_2023_14",
+      "mdb_aqa_maths_7357_2_2023_15",
+      "mdb_aqa_maths_7357_2_2023_16",
+      "mdb_aqa_maths_7357_2_2023_17",
+      "mdb_aqa_maths_7357_2_2023_18",
+      "mdb_aqa_maths_7357_2_2023_19",
+      "mdb_aqa_maths_7357_2_2023_20"
+    ]
+  },
+  {
+    "id": "paper_aqa_maths_7357_2_2024",
+    "track": "alevel_maths",
+    "board": "AQA",
+    "title": "AQA Maths 7357/2 (June 2024)",
+    "paper": "7357/2",
+    "year": 2024,
+    "pages": 44,
+    "scanned": false,
+    "pdf_rel": "A level fm/aqa_maths_pps/7357_2/June 2024 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/aqa_maths_pps/7357_2/June 2024 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_maths_7357_2_2024_1",
+      "mdb_aqa_maths_7357_2_2024_2",
+      "mdb_aqa_maths_7357_2_2024_3",
+      "mdb_aqa_maths_7357_2_2024_4",
+      "mdb_aqa_maths_7357_2_2024_5",
+      "mdb_aqa_maths_7357_2_2024_6",
+      "mdb_aqa_maths_7357_2_2024_7",
+      "mdb_aqa_maths_7357_2_2024_8",
+      "mdb_aqa_maths_7357_2_2024_9",
+      "mdb_aqa_maths_7357_2_2024_10",
+      "mdb_aqa_maths_7357_2_2024_11",
+      "mdb_aqa_maths_7357_2_2024_12",
+      "mdb_aqa_maths_7357_2_2024_13",
+      "mdb_aqa_maths_7357_2_2024_14",
+      "mdb_aqa_maths_7357_2_2024_15",
+      "mdb_aqa_maths_7357_2_2024_16",
+      "mdb_aqa_maths_7357_2_2024_17",
+      "mdb_aqa_maths_7357_2_2024_18",
+      "mdb_aqa_maths_7357_2_2024_19",
+      "mdb_aqa_maths_7357_2_2024_20",
+      "mdb_aqa_maths_7357_2_2024_21"
+    ]
+  },
+  {
+    "id": "paper_aqa_maths_7357_3_specimen",
+    "track": "alevel_maths",
+    "board": "AQA",
+    "title": "AQA Maths 7357/3 (Specimen)",
+    "paper": "7357/3 Specimen",
+    "year": 2018,
+    "pages": 26,
+    "scanned": false,
+    "pdf_rel": "A level fm/aqa_maths_pps/7357_3/Specimen QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/aqa_maths_pps/7357_3/Specimen MS.pdf"
+      },
+      {
+        "label": "Worked Model Answers",
+        "pdf_rel": "A level fm/aqa_maths_pps/7357_3/Specimen MA.pdf"
+      }
+    ],
+    "question_ids": [
+      "aqa_maths_7357_3_spec_q01",
+      "aqa_maths_7357_3_spec_q02",
+      "aqa_maths_7357_3_spec_q03",
+      "aqa_maths_7357_3_spec_q04",
+      "aqa_maths_7357_3_spec_q05",
+      "aqa_maths_7357_3_spec_q06",
+      "aqa_maths_7357_3_spec_q07",
+      "aqa_maths_7357_3_spec_q08",
+      "aqa_maths_7357_3_spec_q09",
+      "aqa_maths_7357_3_spec_q10",
+      "aqa_maths_7357_3_spec_q11",
+      "aqa_maths_7357_3_spec_q12",
+      "aqa_maths_7357_3_spec_q13",
+      "aqa_maths_7357_3_spec_q14",
+      "aqa_maths_7357_3_spec_q15"
+    ]
+  },
+  {
+    "id": "paper_aqa_maths_7357_3_2018",
+    "track": "alevel_maths",
+    "board": "AQA",
+    "title": "AQA Maths 7357/3 (June 2018)",
+    "paper": "7357/3",
+    "year": 2018,
+    "pages": 28,
+    "scanned": false,
+    "pdf_rel": "A level fm/aqa_maths_pps/7357_3/June 2018 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/aqa_maths_pps/7357_3/June 2018 MS.pdf"
+      },
+      {
+        "label": "Worked Model Answers",
+        "pdf_rel": "A level fm/aqa_maths_pps/7357_3/June 2018 MA.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_maths_7357_3_2018_1",
+      "mdb_aqa_maths_7357_3_2018_2",
+      "mdb_aqa_maths_7357_3_2018_3",
+      "mdb_aqa_maths_7357_3_2018_4",
+      "mdb_aqa_maths_7357_3_2018_5",
+      "mdb_aqa_maths_7357_3_2018_6",
+      "mdb_aqa_maths_7357_3_2018_7",
+      "mdb_aqa_maths_7357_3_2018_8",
+      "mdb_aqa_maths_7357_3_2018_9",
+      "mdb_aqa_maths_7357_3_2018_10",
+      "mdb_aqa_maths_7357_3_2018_11",
+      "mdb_aqa_maths_7357_3_2018_12",
+      "mdb_aqa_maths_7357_3_2018_13",
+      "mdb_aqa_maths_7357_3_2018_14",
+      "mdb_aqa_maths_7357_3_2018_15",
+      "mdb_aqa_maths_7357_3_2018_16",
+      "mdb_aqa_maths_7357_3_2018_17",
+      "mdb_aqa_maths_7357_3_2018_18"
+    ]
+  },
+  {
+    "id": "paper_aqa_maths_7357_3_2019",
+    "track": "alevel_maths",
+    "board": "AQA",
+    "title": "AQA Maths 7357/3 (June 2019)",
+    "paper": "7357/3",
+    "year": 2019,
+    "pages": 28,
+    "scanned": false,
+    "pdf_rel": "A level fm/aqa_maths_pps/7357_3/June 2019 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/aqa_maths_pps/7357_3/June 2019 MS.pdf"
+      },
+      {
+        "label": "Worked Model Answers",
+        "pdf_rel": "A level fm/aqa_maths_pps/7357_3/June 2019 MA.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_maths_7357_3_2019_1",
+      "mdb_aqa_maths_7357_3_2019_2",
+      "mdb_aqa_maths_7357_3_2019_3",
+      "mdb_aqa_maths_7357_3_2019_4",
+      "mdb_aqa_maths_7357_3_2019_5",
+      "mdb_aqa_maths_7357_3_2019_6",
+      "mdb_aqa_maths_7357_3_2019_7",
+      "mdb_aqa_maths_7357_3_2019_8",
+      "mdb_aqa_maths_7357_3_2019_9",
+      "mdb_aqa_maths_7357_3_2019_10",
+      "mdb_aqa_maths_7357_3_2019_11",
+      "mdb_aqa_maths_7357_3_2019_12",
+      "mdb_aqa_maths_7357_3_2019_13",
+      "mdb_aqa_maths_7357_3_2019_14",
+      "mdb_aqa_maths_7357_3_2019_15",
+      "mdb_aqa_maths_7357_3_2019_16",
+      "mdb_aqa_maths_7357_3_2019_17"
+    ]
+  },
+  {
+    "id": "paper_aqa_maths_7357_3_2020",
+    "track": "alevel_maths",
+    "board": "AQA",
+    "title": "AQA Maths 7357/3 (June 2020)",
+    "paper": "7357/3",
+    "year": 2020,
+    "pages": 32,
+    "scanned": false,
+    "pdf_rel": "A level fm/aqa_maths_pps/7357_3/June 2020 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/aqa_maths_pps/7357_3/June 2020 MS.pdf"
+      },
+      {
+        "label": "Worked Model Answers",
+        "pdf_rel": "A level fm/aqa_maths_pps/7357_3/June 2020 MA.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_maths_7357_3_2020_1",
+      "mdb_aqa_maths_7357_3_2020_2",
+      "mdb_aqa_maths_7357_3_2020_3",
+      "mdb_aqa_maths_7357_3_2020_4",
+      "mdb_aqa_maths_7357_3_2020_5",
+      "mdb_aqa_maths_7357_3_2020_6",
+      "mdb_aqa_maths_7357_3_2020_7",
+      "mdb_aqa_maths_7357_3_2020_8",
+      "mdb_aqa_maths_7357_3_2020_9",
+      "mdb_aqa_maths_7357_3_2020_10",
+      "mdb_aqa_maths_7357_3_2020_11",
+      "mdb_aqa_maths_7357_3_2020_12",
+      "mdb_aqa_maths_7357_3_2020_13",
+      "mdb_aqa_maths_7357_3_2020_14",
+      "mdb_aqa_maths_7357_3_2020_15",
+      "mdb_aqa_maths_7357_3_2020_16",
+      "mdb_aqa_maths_7357_3_2020_17",
+      "mdb_aqa_maths_7357_3_2020_18"
+    ]
+  },
+  {
+    "id": "paper_aqa_maths_7357_3_2021",
+    "track": "alevel_maths",
+    "board": "AQA",
+    "title": "AQA Maths 7357/3 (June 2021)",
+    "paper": "7357/3",
+    "year": 2021,
+    "pages": 32,
+    "scanned": false,
+    "pdf_rel": "A level fm/aqa_maths_pps/7357_3/June 2021 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/aqa_maths_pps/7357_3/June 2021 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_maths_7357_3_2021_1",
+      "mdb_aqa_maths_7357_3_2021_2",
+      "mdb_aqa_maths_7357_3_2021_3",
+      "mdb_aqa_maths_7357_3_2021_4",
+      "mdb_aqa_maths_7357_3_2021_5",
+      "mdb_aqa_maths_7357_3_2021_6",
+      "mdb_aqa_maths_7357_3_2021_7",
+      "mdb_aqa_maths_7357_3_2021_8",
+      "mdb_aqa_maths_7357_3_2021_9",
+      "mdb_aqa_maths_7357_3_2021_10",
+      "mdb_aqa_maths_7357_3_2021_11",
+      "mdb_aqa_maths_7357_3_2021_12",
+      "mdb_aqa_maths_7357_3_2021_13",
+      "mdb_aqa_maths_7357_3_2021_14",
+      "mdb_aqa_maths_7357_3_2021_15",
+      "mdb_aqa_maths_7357_3_2021_16",
+      "mdb_aqa_maths_7357_3_2021_17",
+      "mdb_aqa_maths_7357_3_2021_18"
+    ]
+  },
+  {
+    "id": "paper_aqa_maths_7357_3_2022",
+    "track": "alevel_maths",
+    "board": "AQA",
+    "title": "AQA Maths 7357/3 (June 2022)",
+    "paper": "7357/3",
+    "year": 2022,
+    "pages": 36,
+    "scanned": false,
+    "pdf_rel": "A level fm/aqa_maths_pps/7357_3/June 2022 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/aqa_maths_pps/7357_3/June 2022 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_maths_7357_3_2022_1",
+      "mdb_aqa_maths_7357_3_2022_2",
+      "mdb_aqa_maths_7357_3_2022_3",
+      "mdb_aqa_maths_7357_3_2022_4",
+      "mdb_aqa_maths_7357_3_2022_5",
+      "mdb_aqa_maths_7357_3_2022_6",
+      "mdb_aqa_maths_7357_3_2022_7",
+      "mdb_aqa_maths_7357_3_2022_8",
+      "mdb_aqa_maths_7357_3_2022_9",
+      "mdb_aqa_maths_7357_3_2022_10",
+      "mdb_aqa_maths_7357_3_2022_11",
+      "mdb_aqa_maths_7357_3_2022_12",
+      "mdb_aqa_maths_7357_3_2022_13",
+      "mdb_aqa_maths_7357_3_2022_14",
+      "mdb_aqa_maths_7357_3_2022_15",
+      "mdb_aqa_maths_7357_3_2022_16",
+      "mdb_aqa_maths_7357_3_2022_17",
+      "mdb_aqa_maths_7357_3_2022_18",
+      "mdb_aqa_maths_7357_3_2022_19"
+    ]
+  },
+  {
+    "id": "paper_aqa_maths_7357_3_2023",
+    "track": "alevel_maths",
+    "board": "AQA",
+    "title": "AQA Maths 7357/3 (June 2023)",
+    "paper": "7357/3",
+    "year": 2023,
+    "pages": 36,
+    "scanned": false,
+    "pdf_rel": "A level fm/aqa_maths_pps/7357_3/June 2023 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/aqa_maths_pps/7357_3/June 2023 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_maths_7357_3_2023_1",
+      "mdb_aqa_maths_7357_3_2023_2",
+      "mdb_aqa_maths_7357_3_2023_3",
+      "mdb_aqa_maths_7357_3_2023_4",
+      "mdb_aqa_maths_7357_3_2023_5",
+      "mdb_aqa_maths_7357_3_2023_6",
+      "mdb_aqa_maths_7357_3_2023_7",
+      "mdb_aqa_maths_7357_3_2023_8",
+      "mdb_aqa_maths_7357_3_2023_9",
+      "mdb_aqa_maths_7357_3_2023_10",
+      "mdb_aqa_maths_7357_3_2023_11",
+      "mdb_aqa_maths_7357_3_2023_12",
+      "mdb_aqa_maths_7357_3_2023_13",
+      "mdb_aqa_maths_7357_3_2023_14",
+      "mdb_aqa_maths_7357_3_2023_15",
+      "mdb_aqa_maths_7357_3_2023_16",
+      "mdb_aqa_maths_7357_3_2023_17"
+    ]
+  },
+  {
+    "id": "paper_aqa_maths_7357_3_2024",
+    "track": "alevel_maths",
+    "board": "AQA",
+    "title": "AQA Maths 7357/3 (June 2024)",
+    "paper": "7357/3",
+    "year": 2024,
+    "pages": 40,
+    "scanned": false,
+    "pdf_rel": "A level fm/aqa_maths_pps/7357_3/June 2024 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/aqa_maths_pps/7357_3/June 2024 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_maths_7357_3_2024_1",
+      "mdb_aqa_maths_7357_3_2024_2",
+      "mdb_aqa_maths_7357_3_2024_3",
+      "mdb_aqa_maths_7357_3_2024_4",
+      "mdb_aqa_maths_7357_3_2024_5",
+      "mdb_aqa_maths_7357_3_2024_6",
+      "mdb_aqa_maths_7357_3_2024_7",
+      "mdb_aqa_maths_7357_3_2024_8",
+      "mdb_aqa_maths_7357_3_2024_9",
+      "mdb_aqa_maths_7357_3_2024_10",
+      "mdb_aqa_maths_7357_3_2024_11",
+      "mdb_aqa_maths_7357_3_2024_12",
+      "mdb_aqa_maths_7357_3_2024_13",
+      "mdb_aqa_maths_7357_3_2024_14",
+      "mdb_aqa_maths_7357_3_2024_15",
+      "mdb_aqa_maths_7357_3_2024_16",
+      "mdb_aqa_maths_7357_3_2024_17",
+      "mdb_aqa_maths_7357_3_2024_18",
+      "mdb_aqa_maths_7357_3_2024_19"
+    ]
+  },
+  {
+    "id": "paper_aqa_maths_7356_1_specimen",
+    "track": "alevel_maths",
+    "board": "AQA",
+    "title": "AQA AS Maths 7356/1 (Specimen)",
+    "paper": "7356/1 Specimen",
+    "year": 2018,
+    "pages": 22,
+    "scanned": false,
+    "pdf_rel": "A level fm/aqa_maths_pps/7356_1/Specimen QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/aqa_maths_pps/7356_1/Specimen MS.pdf"
+      },
+      {
+        "label": "Worked Model Answers",
+        "pdf_rel": "A level fm/aqa_maths_pps/7356_1/Specimen MA.pdf"
+      }
+    ],
+    "question_ids": [
+      "aqa_maths_7356_1_spec_q01",
+      "aqa_maths_7356_1_spec_q02",
+      "aqa_maths_7356_1_spec_q03",
+      "aqa_maths_7356_1_spec_q04",
+      "aqa_maths_7356_1_spec_q05",
+      "aqa_maths_7356_1_spec_q06",
+      "aqa_maths_7356_1_spec_q07",
+      "aqa_maths_7356_1_spec_q08",
+      "aqa_maths_7356_1_spec_q09",
+      "aqa_maths_7356_1_spec_q10",
+      "aqa_maths_7356_1_spec_q11",
+      "aqa_maths_7356_1_spec_q12",
+      "aqa_maths_7356_1_spec_q13",
+      "aqa_maths_7356_1_spec_q14",
+      "aqa_maths_7356_1_spec_q15",
+      "aqa_maths_7356_1_spec_q16",
+      "aqa_maths_7356_1_spec_q17"
+    ]
+  },
+  {
+    "id": "paper_aqa_maths_7356_1_2018",
+    "track": "alevel_maths",
+    "board": "AQA",
+    "title": "AQA AS Maths 7356/1 (June 2018)",
+    "paper": "7356/1",
+    "year": 2018,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/aqa_maths_pps/7356_1/June 2018 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/aqa_maths_pps/7356_1/June 2018 MS.pdf"
+      },
+      {
+        "label": "Worked Model Answers",
+        "pdf_rel": "A level fm/aqa_maths_pps/7356_1/June 2018 MA.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_as_maths_7356_1_2018_jun_1",
+      "mdb_aqa_as_maths_7356_1_2018_jun_2",
+      "mdb_aqa_as_maths_7356_1_2018_jun_3",
+      "mdb_aqa_as_maths_7356_1_2018_jun_4",
+      "mdb_aqa_as_maths_7356_1_2018_jun_5",
+      "mdb_aqa_as_maths_7356_1_2018_jun_6",
+      "mdb_aqa_as_maths_7356_1_2018_jun_7",
+      "mdb_aqa_as_maths_7356_1_2018_jun_8",
+      "mdb_aqa_as_maths_7356_1_2018_jun_9",
+      "mdb_aqa_as_maths_7356_1_2018_jun_10",
+      "mdb_aqa_as_maths_7356_1_2018_jun_11",
+      "mdb_aqa_as_maths_7356_1_2018_jun_12",
+      "mdb_aqa_as_maths_7356_1_2018_jun_13",
+      "mdb_aqa_as_maths_7356_1_2018_jun_14",
+      "mdb_aqa_as_maths_7356_1_2018_jun_15",
+      "mdb_aqa_as_maths_7356_1_2018_jun_16"
+    ]
+  },
+  {
+    "id": "paper_aqa_maths_7356_1_2019",
+    "track": "alevel_maths",
+    "board": "AQA",
+    "title": "AQA AS Maths 7356/1 (June 2019)",
+    "paper": "7356/1",
+    "year": 2019,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/aqa_maths_pps/7356_1/June 2019 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/aqa_maths_pps/7356_1/June 2019 MS.pdf"
+      },
+      {
+        "label": "Worked Model Answers",
+        "pdf_rel": "A level fm/aqa_maths_pps/7356_1/June 2019 MA.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_as_maths_7356_1_2019_jun_1",
+      "mdb_aqa_as_maths_7356_1_2019_jun_2",
+      "mdb_aqa_as_maths_7356_1_2019_jun_3",
+      "mdb_aqa_as_maths_7356_1_2019_jun_4",
+      "mdb_aqa_as_maths_7356_1_2019_jun_5",
+      "mdb_aqa_as_maths_7356_1_2019_jun_6",
+      "mdb_aqa_as_maths_7356_1_2019_jun_7",
+      "mdb_aqa_as_maths_7356_1_2019_jun_8",
+      "mdb_aqa_as_maths_7356_1_2019_jun_9",
+      "mdb_aqa_as_maths_7356_1_2019_jun_10",
+      "mdb_aqa_as_maths_7356_1_2019_jun_11",
+      "mdb_aqa_as_maths_7356_1_2019_jun_12",
+      "mdb_aqa_as_maths_7356_1_2019_jun_13",
+      "mdb_aqa_as_maths_7356_1_2019_jun_14",
+      "mdb_aqa_as_maths_7356_1_2019_jun_15"
+    ]
+  },
+  {
+    "id": "paper_aqa_maths_7356_1_2020",
+    "track": "alevel_maths",
+    "board": "AQA",
+    "title": "AQA AS Maths 7356/1 (June 2020)",
+    "paper": "7356/1",
+    "year": 2020,
+    "pages": 32,
+    "scanned": false,
+    "pdf_rel": "A level fm/aqa_maths_pps/7356_1/June 2020 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/aqa_maths_pps/7356_1/June 2020 MS.pdf"
+      },
+      {
+        "label": "Worked Model Answers",
+        "pdf_rel": "A level fm/aqa_maths_pps/7356_1/June 2020 MA.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_as_maths_7356_1_2020_nov_1",
+      "mdb_aqa_as_maths_7356_1_2020_nov_2",
+      "mdb_aqa_as_maths_7356_1_2020_nov_3",
+      "mdb_aqa_as_maths_7356_1_2020_nov_4",
+      "mdb_aqa_as_maths_7356_1_2020_nov_5",
+      "mdb_aqa_as_maths_7356_1_2020_nov_6",
+      "mdb_aqa_as_maths_7356_1_2020_nov_7",
+      "mdb_aqa_as_maths_7356_1_2020_nov_8",
+      "mdb_aqa_as_maths_7356_1_2020_nov_9",
+      "mdb_aqa_as_maths_7356_1_2020_nov_10",
+      "mdb_aqa_as_maths_7356_1_2020_nov_11",
+      "mdb_aqa_as_maths_7356_1_2020_nov_12",
+      "mdb_aqa_as_maths_7356_1_2020_nov_13",
+      "mdb_aqa_as_maths_7356_1_2020_nov_14",
+      "mdb_aqa_as_maths_7356_1_2020_nov_15",
+      "mdb_aqa_as_maths_7356_1_2020_nov_16"
+    ]
+  },
+  {
+    "id": "paper_aqa_maths_7356_1_2021",
+    "track": "alevel_maths",
+    "board": "AQA",
+    "title": "AQA AS Maths 7356/1 (June 2021)",
+    "paper": "7356/1",
+    "year": 2021,
+    "pages": 28,
+    "scanned": false,
+    "pdf_rel": "A level fm/aqa_maths_pps/7356_1/June 2021 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/aqa_maths_pps/7356_1/June 2021 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_as_maths_7356_1_2021_nov_1",
+      "mdb_aqa_as_maths_7356_1_2021_nov_2",
+      "mdb_aqa_as_maths_7356_1_2021_nov_3",
+      "mdb_aqa_as_maths_7356_1_2021_nov_4",
+      "mdb_aqa_as_maths_7356_1_2021_nov_5",
+      "mdb_aqa_as_maths_7356_1_2021_nov_6",
+      "mdb_aqa_as_maths_7356_1_2021_nov_7",
+      "mdb_aqa_as_maths_7356_1_2021_nov_8",
+      "mdb_aqa_as_maths_7356_1_2021_nov_9",
+      "mdb_aqa_as_maths_7356_1_2021_nov_10",
+      "mdb_aqa_as_maths_7356_1_2021_nov_11",
+      "mdb_aqa_as_maths_7356_1_2021_nov_12",
+      "mdb_aqa_as_maths_7356_1_2021_nov_13",
+      "mdb_aqa_as_maths_7356_1_2021_nov_14",
+      "mdb_aqa_as_maths_7356_1_2021_nov_15"
+    ]
+  },
+  {
+    "id": "paper_aqa_maths_7356_1_2022",
+    "track": "alevel_maths",
+    "board": "AQA",
+    "title": "AQA AS Maths 7356/1 (June 2022)",
+    "paper": "7356/1",
+    "year": 2022,
+    "pages": 32,
+    "scanned": false,
+    "pdf_rel": "A level fm/aqa_maths_pps/7356_1/June 2022 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/aqa_maths_pps/7356_1/June 2022 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_as_maths_7356_1_2022_jun_1",
+      "mdb_aqa_as_maths_7356_1_2022_jun_2",
+      "mdb_aqa_as_maths_7356_1_2022_jun_3",
+      "mdb_aqa_as_maths_7356_1_2022_jun_4",
+      "mdb_aqa_as_maths_7356_1_2022_jun_5",
+      "mdb_aqa_as_maths_7356_1_2022_jun_6",
+      "mdb_aqa_as_maths_7356_1_2022_jun_7",
+      "mdb_aqa_as_maths_7356_1_2022_jun_8",
+      "mdb_aqa_as_maths_7356_1_2022_jun_9",
+      "mdb_aqa_as_maths_7356_1_2022_jun_10",
+      "mdb_aqa_as_maths_7356_1_2022_jun_11",
+      "mdb_aqa_as_maths_7356_1_2022_jun_12",
+      "mdb_aqa_as_maths_7356_1_2022_jun_13",
+      "mdb_aqa_as_maths_7356_1_2022_jun_14",
+      "mdb_aqa_as_maths_7356_1_2022_jun_15",
+      "mdb_aqa_as_maths_7356_1_2022_jun_16",
+      "mdb_aqa_as_maths_7356_1_2022_jun_17"
+    ]
+  },
+  {
+    "id": "paper_aqa_maths_7356_1_2023",
+    "track": "alevel_maths",
+    "board": "AQA",
+    "title": "AQA AS Maths 7356/1 (June 2023)",
+    "paper": "7356/1",
+    "year": 2023,
+    "pages": 28,
+    "scanned": false,
+    "pdf_rel": "A level fm/aqa_maths_pps/7356_1/June 2023 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/aqa_maths_pps/7356_1/June 2023 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_as_maths_7356_1_2023_jun_1",
+      "mdb_aqa_as_maths_7356_1_2023_jun_2",
+      "mdb_aqa_as_maths_7356_1_2023_jun_3",
+      "mdb_aqa_as_maths_7356_1_2023_jun_4",
+      "mdb_aqa_as_maths_7356_1_2023_jun_5",
+      "mdb_aqa_as_maths_7356_1_2023_jun_6",
+      "mdb_aqa_as_maths_7356_1_2023_jun_7",
+      "mdb_aqa_as_maths_7356_1_2023_jun_8",
+      "mdb_aqa_as_maths_7356_1_2023_jun_9",
+      "mdb_aqa_as_maths_7356_1_2023_jun_10",
+      "mdb_aqa_as_maths_7356_1_2023_jun_11",
+      "mdb_aqa_as_maths_7356_1_2023_jun_12",
+      "mdb_aqa_as_maths_7356_1_2023_jun_13",
+      "mdb_aqa_as_maths_7356_1_2023_jun_14",
+      "mdb_aqa_as_maths_7356_1_2023_jun_15",
+      "mdb_aqa_as_maths_7356_1_2023_jun_16",
+      "mdb_aqa_as_maths_7356_1_2023_jun_17",
+      "mdb_aqa_as_maths_7356_1_2023_jun_18"
+    ]
+  },
+  {
+    "id": "paper_aqa_maths_7356_1_2024",
+    "track": "alevel_maths",
+    "board": "AQA",
+    "title": "AQA AS Maths 7356/1 (June 2024)",
+    "paper": "7356/1",
+    "year": 2024,
+    "pages": 28,
+    "scanned": false,
+    "pdf_rel": "A level fm/aqa_maths_pps/7356_1/June 2024 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/aqa_maths_pps/7356_1/June 2024 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_as_maths_7356_1_2024_jun_1",
+      "mdb_aqa_as_maths_7356_1_2024_jun_2",
+      "mdb_aqa_as_maths_7356_1_2024_jun_3",
+      "mdb_aqa_as_maths_7356_1_2024_jun_4",
+      "mdb_aqa_as_maths_7356_1_2024_jun_5",
+      "mdb_aqa_as_maths_7356_1_2024_jun_6",
+      "mdb_aqa_as_maths_7356_1_2024_jun_7",
+      "mdb_aqa_as_maths_7356_1_2024_jun_8",
+      "mdb_aqa_as_maths_7356_1_2024_jun_9",
+      "mdb_aqa_as_maths_7356_1_2024_jun_10",
+      "mdb_aqa_as_maths_7356_1_2024_jun_11",
+      "mdb_aqa_as_maths_7356_1_2024_jun_12",
+      "mdb_aqa_as_maths_7356_1_2024_jun_13",
+      "mdb_aqa_as_maths_7356_1_2024_jun_14",
+      "mdb_aqa_as_maths_7356_1_2024_jun_15",
+      "mdb_aqa_as_maths_7356_1_2024_jun_16",
+      "mdb_aqa_as_maths_7356_1_2024_jun_17",
+      "mdb_aqa_as_maths_7356_1_2024_jun_18",
+      "mdb_aqa_as_maths_7356_1_2024_jun_19"
+    ]
+  },
+  {
+    "id": "paper_aqa_maths_7356_2_specimen",
+    "track": "alevel_maths",
+    "board": "AQA",
+    "title": "AQA AS Maths 7356/2 (Specimen)",
+    "paper": "7356/2 Specimen",
+    "year": 2018,
+    "pages": 25,
+    "scanned": false,
+    "pdf_rel": "A level fm/aqa_maths_pps/7356_2/Specimen QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/aqa_maths_pps/7356_2/Specimen MS.pdf"
+      },
+      {
+        "label": "Worked Model Answers",
+        "pdf_rel": "A level fm/aqa_maths_pps/7356_2/Specimen MA.pdf"
+      }
+    ],
+    "question_ids": [
+      "aqa_maths_7356_2_spec_q01",
+      "aqa_maths_7356_2_spec_q02",
+      "aqa_maths_7356_2_spec_q03",
+      "aqa_maths_7356_2_spec_q04",
+      "aqa_maths_7356_2_spec_q05",
+      "aqa_maths_7356_2_spec_q07",
+      "aqa_maths_7356_2_spec_q09",
+      "aqa_maths_7356_2_spec_q10",
+      "aqa_maths_7356_2_spec_q11",
+      "aqa_maths_7356_2_spec_q12",
+      "aqa_maths_7356_2_spec_q14",
+      "aqa_maths_7356_2_spec_q15",
+      "aqa_maths_7356_2_spec_q16",
+      "aqa_maths_7356_2_spec_q17",
+      "aqa_maths_7356_2_spec_q18",
+      "aqa_maths_7356_2_spec_q19"
+    ]
+  },
+  {
+    "id": "paper_aqa_maths_7356_2_2018",
+    "track": "alevel_maths",
+    "board": "AQA",
+    "title": "AQA AS Maths 7356/2 (June 2018)",
+    "paper": "7356/2",
+    "year": 2018,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/aqa_maths_pps/7356_2/June 2018 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/aqa_maths_pps/7356_2/June 2018 MS.pdf"
+      },
+      {
+        "label": "Worked Model Answers",
+        "pdf_rel": "A level fm/aqa_maths_pps/7356_2/June 2018 MA.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_as_maths_7356_2_2018_jun_1",
+      "mdb_aqa_as_maths_7356_2_2018_jun_2",
+      "mdb_aqa_as_maths_7356_2_2018_jun_3",
+      "mdb_aqa_as_maths_7356_2_2018_jun_4",
+      "mdb_aqa_as_maths_7356_2_2018_jun_5",
+      "mdb_aqa_as_maths_7356_2_2018_jun_6",
+      "mdb_aqa_as_maths_7356_2_2018_jun_7",
+      "mdb_aqa_as_maths_7356_2_2018_jun_8",
+      "mdb_aqa_as_maths_7356_2_2018_jun_9",
+      "mdb_aqa_as_maths_7356_2_2018_jun_10",
+      "mdb_aqa_as_maths_7356_2_2018_jun_11",
+      "mdb_aqa_as_maths_7356_2_2018_jun_12",
+      "mdb_aqa_as_maths_7356_2_2018_jun_13",
+      "mdb_aqa_as_maths_7356_2_2018_jun_14",
+      "mdb_aqa_as_maths_7356_2_2018_jun_15",
+      "mdb_aqa_as_maths_7356_2_2018_jun_16",
+      "mdb_aqa_as_maths_7356_2_2018_jun_17",
+      "mdb_aqa_as_maths_7356_2_2018_jun_18",
+      "mdb_aqa_as_maths_7356_2_2018_jun_19"
+    ]
+  },
+  {
+    "id": "paper_aqa_maths_7356_2_2019",
+    "track": "alevel_maths",
+    "board": "AQA",
+    "title": "AQA AS Maths 7356/2 (June 2019)",
+    "paper": "7356/2",
+    "year": 2019,
+    "pages": 24,
+    "scanned": false,
+    "pdf_rel": "A level fm/aqa_maths_pps/7356_2/June 2019 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/aqa_maths_pps/7356_2/June 2019 MS.pdf"
+      },
+      {
+        "label": "Worked Model Answers",
+        "pdf_rel": "A level fm/aqa_maths_pps/7356_2/June 2019 MA.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_as_maths_7356_2_2019_jun_1",
+      "mdb_aqa_as_maths_7356_2_2019_jun_2",
+      "mdb_aqa_as_maths_7356_2_2019_jun_3",
+      "mdb_aqa_as_maths_7356_2_2019_jun_4",
+      "mdb_aqa_as_maths_7356_2_2019_jun_5",
+      "mdb_aqa_as_maths_7356_2_2019_jun_6",
+      "mdb_aqa_as_maths_7356_2_2019_jun_7",
+      "mdb_aqa_as_maths_7356_2_2019_jun_8",
+      "mdb_aqa_as_maths_7356_2_2019_jun_9",
+      "mdb_aqa_as_maths_7356_2_2019_jun_10",
+      "mdb_aqa_as_maths_7356_2_2019_jun_11",
+      "mdb_aqa_as_maths_7356_2_2019_jun_12",
+      "mdb_aqa_as_maths_7356_2_2019_jun_13",
+      "mdb_aqa_as_maths_7356_2_2019_jun_14",
+      "mdb_aqa_as_maths_7356_2_2019_jun_15",
+      "mdb_aqa_as_maths_7356_2_2019_jun_16"
+    ]
+  },
+  {
+    "id": "paper_aqa_maths_7356_2_2020",
+    "track": "alevel_maths",
+    "board": "AQA",
+    "title": "AQA AS Maths 7356/2 (June 2020)",
+    "paper": "7356/2",
+    "year": 2020,
+    "pages": 32,
+    "scanned": false,
+    "pdf_rel": "A level fm/aqa_maths_pps/7356_2/June 2020 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/aqa_maths_pps/7356_2/June 2020 MS.pdf"
+      },
+      {
+        "label": "Worked Model Answers",
+        "pdf_rel": "A level fm/aqa_maths_pps/7356_2/June 2020 MA.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_as_maths_7356_2_2020_nov_1",
+      "mdb_aqa_as_maths_7356_2_2020_nov_2",
+      "mdb_aqa_as_maths_7356_2_2020_nov_3",
+      "mdb_aqa_as_maths_7356_2_2020_nov_4",
+      "mdb_aqa_as_maths_7356_2_2020_nov_5",
+      "mdb_aqa_as_maths_7356_2_2020_nov_6",
+      "mdb_aqa_as_maths_7356_2_2020_nov_7",
+      "mdb_aqa_as_maths_7356_2_2020_nov_8",
+      "mdb_aqa_as_maths_7356_2_2020_nov_9",
+      "mdb_aqa_as_maths_7356_2_2020_nov_10",
+      "mdb_aqa_as_maths_7356_2_2020_nov_11",
+      "mdb_aqa_as_maths_7356_2_2020_nov_12",
+      "mdb_aqa_as_maths_7356_2_2020_nov_13",
+      "mdb_aqa_as_maths_7356_2_2020_nov_14",
+      "mdb_aqa_as_maths_7356_2_2020_nov_15",
+      "mdb_aqa_as_maths_7356_2_2020_nov_16",
+      "mdb_aqa_as_maths_7356_2_2020_nov_17",
+      "mdb_aqa_as_maths_7356_2_2020_nov_18",
+      "mdb_aqa_as_maths_7356_2_2020_nov_19"
+    ]
+  },
+  {
+    "id": "paper_aqa_maths_7356_2_2021",
+    "track": "alevel_maths",
+    "board": "AQA",
+    "title": "AQA AS Maths 7356/2 (June 2021)",
+    "paper": "7356/2",
+    "year": 2021,
+    "pages": 32,
+    "scanned": false,
+    "pdf_rel": "A level fm/aqa_maths_pps/7356_2/June 2021 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/aqa_maths_pps/7356_2/June 2021 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_as_maths_7356_2_2021_nov_1",
+      "mdb_aqa_as_maths_7356_2_2021_nov_2",
+      "mdb_aqa_as_maths_7356_2_2021_nov_3",
+      "mdb_aqa_as_maths_7356_2_2021_nov_4",
+      "mdb_aqa_as_maths_7356_2_2021_nov_5",
+      "mdb_aqa_as_maths_7356_2_2021_nov_6",
+      "mdb_aqa_as_maths_7356_2_2021_nov_7",
+      "mdb_aqa_as_maths_7356_2_2021_nov_8",
+      "mdb_aqa_as_maths_7356_2_2021_nov_9",
+      "mdb_aqa_as_maths_7356_2_2021_nov_10",
+      "mdb_aqa_as_maths_7356_2_2021_nov_11",
+      "mdb_aqa_as_maths_7356_2_2021_nov_12",
+      "mdb_aqa_as_maths_7356_2_2021_nov_13",
+      "mdb_aqa_as_maths_7356_2_2021_nov_14",
+      "mdb_aqa_as_maths_7356_2_2021_nov_15",
+      "mdb_aqa_as_maths_7356_2_2021_nov_16",
+      "mdb_aqa_as_maths_7356_2_2021_nov_17",
+      "mdb_aqa_as_maths_7356_2_2021_nov_18"
+    ]
+  },
+  {
+    "id": "paper_aqa_maths_7356_2_2022",
+    "track": "alevel_maths",
+    "board": "AQA",
+    "title": "AQA AS Maths 7356/2 (June 2022)",
+    "paper": "7356/2",
+    "year": 2022,
+    "pages": 28,
+    "scanned": false,
+    "pdf_rel": "A level fm/aqa_maths_pps/7356_2/June 2022 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/aqa_maths_pps/7356_2/June 2022 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_as_maths_7356_2_2022_jun_1",
+      "mdb_aqa_as_maths_7356_2_2022_jun_2",
+      "mdb_aqa_as_maths_7356_2_2022_jun_3",
+      "mdb_aqa_as_maths_7356_2_2022_jun_4",
+      "mdb_aqa_as_maths_7356_2_2022_jun_5",
+      "mdb_aqa_as_maths_7356_2_2022_jun_6",
+      "mdb_aqa_as_maths_7356_2_2022_jun_7",
+      "mdb_aqa_as_maths_7356_2_2022_jun_8",
+      "mdb_aqa_as_maths_7356_2_2022_jun_9",
+      "mdb_aqa_as_maths_7356_2_2022_jun_10",
+      "mdb_aqa_as_maths_7356_2_2022_jun_11",
+      "mdb_aqa_as_maths_7356_2_2022_jun_12",
+      "mdb_aqa_as_maths_7356_2_2022_jun_13",
+      "mdb_aqa_as_maths_7356_2_2022_jun_14",
+      "mdb_aqa_as_maths_7356_2_2022_jun_15",
+      "mdb_aqa_as_maths_7356_2_2022_jun_16"
+    ]
+  },
+  {
+    "id": "paper_aqa_maths_7356_2_2023",
+    "track": "alevel_maths",
+    "board": "AQA",
+    "title": "AQA AS Maths 7356/2 (June 2023)",
+    "paper": "7356/2",
+    "year": 2023,
+    "pages": 32,
+    "scanned": false,
+    "pdf_rel": "A level fm/aqa_maths_pps/7356_2/June 2023 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/aqa_maths_pps/7356_2/June 2023 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_as_maths_7356_2_2023_jun_1",
+      "mdb_aqa_as_maths_7356_2_2023_jun_2",
+      "mdb_aqa_as_maths_7356_2_2023_jun_3",
+      "mdb_aqa_as_maths_7356_2_2023_jun_4",
+      "mdb_aqa_as_maths_7356_2_2023_jun_5",
+      "mdb_aqa_as_maths_7356_2_2023_jun_6",
+      "mdb_aqa_as_maths_7356_2_2023_jun_7",
+      "mdb_aqa_as_maths_7356_2_2023_jun_8",
+      "mdb_aqa_as_maths_7356_2_2023_jun_9",
+      "mdb_aqa_as_maths_7356_2_2023_jun_10",
+      "mdb_aqa_as_maths_7356_2_2023_jun_11",
+      "mdb_aqa_as_maths_7356_2_2023_jun_12",
+      "mdb_aqa_as_maths_7356_2_2023_jun_13",
+      "mdb_aqa_as_maths_7356_2_2023_jun_14",
+      "mdb_aqa_as_maths_7356_2_2023_jun_15",
+      "mdb_aqa_as_maths_7356_2_2023_jun_16",
+      "mdb_aqa_as_maths_7356_2_2023_jun_17",
+      "mdb_aqa_as_maths_7356_2_2023_jun_18",
+      "mdb_aqa_as_maths_7356_2_2023_jun_19"
+    ]
+  },
+  {
+    "id": "paper_aqa_maths_7356_2_2024",
+    "track": "alevel_maths",
+    "board": "AQA",
+    "title": "AQA AS Maths 7356/2 (June 2024)",
+    "paper": "7356/2",
+    "year": 2024,
+    "pages": 28,
+    "scanned": false,
+    "pdf_rel": "A level fm/aqa_maths_pps/7356_2/June 2024 QP.pdf",
+    "aux_pdfs": [
+      {
+        "label": "AQA Mark Scheme",
+        "pdf_rel": "A level fm/aqa_maths_pps/7356_2/June 2024 MS.pdf"
+      }
+    ],
+    "question_ids": [
+      "mdb_aqa_as_maths_7356_2_2024_jun_1",
+      "mdb_aqa_as_maths_7356_2_2024_jun_2",
+      "mdb_aqa_as_maths_7356_2_2024_jun_3",
+      "mdb_aqa_as_maths_7356_2_2024_jun_4",
+      "mdb_aqa_as_maths_7356_2_2024_jun_5",
+      "mdb_aqa_as_maths_7356_2_2024_jun_6",
+      "mdb_aqa_as_maths_7356_2_2024_jun_7",
+      "mdb_aqa_as_maths_7356_2_2024_jun_8",
+      "mdb_aqa_as_maths_7356_2_2024_jun_9",
+      "mdb_aqa_as_maths_7356_2_2024_jun_10",
+      "mdb_aqa_as_maths_7356_2_2024_jun_11",
+      "mdb_aqa_as_maths_7356_2_2024_jun_12",
+      "mdb_aqa_as_maths_7356_2_2024_jun_13",
+      "mdb_aqa_as_maths_7356_2_2024_jun_14",
+      "mdb_aqa_as_maths_7356_2_2024_jun_15",
+      "mdb_aqa_as_maths_7356_2_2024_jun_16",
+      "mdb_aqa_as_maths_7356_2_2024_jun_17"
     ]
   }
 ]

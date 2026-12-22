@@ -3,8 +3,8 @@
   "short_name": "kmaths",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#080A0F",
-  "theme_color": "#080A0F",
+  "background_color": "#F7F6F2",
+  "theme_color": "#1D4ED8",
   "icons": [
     {
       "src": "./static/icons/kmaths-icon.svg",

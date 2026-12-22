@@ -1,5 +1,5 @@
 // kmaths Service Worker: offline app-shell + static data + diagram caching
-const CACHE_NAME = 'kmaths-pwa-20261222161112';
+const CACHE_NAME = 'kmaths-pwa-20261222170843';
 
 const APP_SHELL_REL = [
   '',
@@ -9,7 +9,6 @@ const APP_SHELL_REL = [
   'static/js/app.js',
   'static/js/offline_engine.js',
   'static/js/screenshot_copy.js',
-  'static/js/scratchpad.js',
   'static/js/online_pdf_builder.js',
   'static/js/views/today.js',
   'static/js/views/solve.js',
@@ -39,12 +38,7 @@ function scopedUrl(rel) {
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
-      const scopeUrl = new URL(self.registration.scope);
-      const isFlaskRoot = scopeUrl.pathname === '/' && !self.location.hostname.endsWith('.github.io');
       const urls = APP_SHELL_REL.map((r) => scopedUrl(r));
-      if (isFlaskRoot) {
-        urls.push(scopedUrl('board'));
-      }
       await Promise.all(
         urls.map((u) =>
           fetch(u, { cache: 'reload' })
@@ -81,7 +75,7 @@ async function networkFirst(request, timeoutMs = 2500) {
       (await cache.match(request))
       || (await cache.match(cleanUrl))
       || (request.mode === 'navigate'
-        ? (await cache.match(scopedUrl(request.url.includes('/board') ? 'board.html' : 'index.html')))
+        ? (await cache.match(scopedUrl('index.html')))
         : null)
       || new Response('Offline', { status: 503, statusText: 'Offline' })
     );

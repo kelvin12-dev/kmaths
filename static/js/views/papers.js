@@ -11,7 +11,7 @@ export async function renderPapersView(container, params = {}) {
       previewPaper: null,
       paperTrackFilter: '',
       paperYearFilter: '',
-      paperViewMode: 'cards',
+      paperViewMode: 'table',
       hubSearch: '',
       genOpts: {
         paper_type: 'alevel_maths',
@@ -41,13 +41,13 @@ export async function renderPapersView(container, params = {}) {
   if (params && params.track !== undefined) {
     saved.paperTrackFilter = params.track;
   }
-  if (!saved.paperViewMode) saved.paperViewMode = 'cards';
+  if (!saved.paperViewMode) saved.paperViewMode = 'table';
   let tab = saved.tab || 'generator';
   let previewPaper = saved.previewPaper || null;
   let paperTrackFilter = saved.paperTrackFilter || '';
   let paperYearFilter = saved.paperYearFilter || '';
   let paperSearch = saved.paperSearch || '';
-  let paperViewMode = saved.paperViewMode || 'cards';
+  let paperViewMode = saved.paperViewMode || 'table';
   let hubData = null;
   if (tab === 'resources') {
     hubData = await api('/api/resources-hub').catch(() => ({ locked: true, sections: [] }));
