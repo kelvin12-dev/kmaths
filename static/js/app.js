@@ -2366,6 +2366,14 @@ async function init() {
   if (window.__kmathsAppBooted) return;
   window.__kmathsAppBooted = true;
   await initOfflineEngine();
+  // Wire cross-app link to kcompsci (auto-resolves local :5051 vs GitHub Pages /kcompsci/)
+  const csUrl = (isStaticOrigin() || location.hostname.endsWith('github.io'))
+    ? 'https://kelvin12-dev.github.io/kcompsci/'
+    : `http://${location.hostname || '127.0.0.1'}:5051/`;
+  ['sidebar-kcompsci-link', 'topbar-kcompsci-link'].forEach((id) => {
+    const a = document.getElementById(id);
+    if (a) a.href = csUrl;
+  });
   document.addEventListener('load', (ev) => {
     const t = ev.target;
     if (t && t.tagName === 'IMG' && t.classList?.contains('question-crop-img')) {
