@@ -254,6 +254,7 @@ body[data-style="notebook"] .hero-strip {
 body[data-style="notebook"] .plumi-spiral-card {
   position: relative;
   padding-top: 28px;
+  margin-top: 10px;
 }
 body[data-style="notebook"] .plumi-spiral-card::before {
   content: "";

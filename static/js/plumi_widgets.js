@@ -27,6 +27,9 @@ export function getMetaThemeColor(style, theme) {
   return theme === 'dark' ? '#0B0E14' : '#F7F6F2';
 }
 
+const ICON_CALC_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="8.01" y2="11"/><line x1="12" y1="11" x2="12.01" y2="11"/><line x1="16" y1="11" x2="16.01" y2="11"/><line x1="8" y1="15" x2="8.01" y2="15"/><line x1="12" y1="15" x2="12.01" y2="15"/><line x1="16" y1="15" x2="16.01" y2="18"/><line x1="8" y1="19" x2="12" y2="19"/></svg>';
+const ICON_BOOK_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>';
+
 export function syncThemeMetaAndButtons(appKey) {
   const style = document.body.dataset.style || 'notebook';
   const theme = document.body.dataset.theme || 'light';
@@ -35,13 +38,13 @@ export function syncThemeMetaAndButtons(appKey) {
   const topStyleBtn = document.getElementById('topbar-style-btn');
   if (topStyleBtn) {
     topStyleBtn.innerHTML = style === 'notebook'
-      ? '<span aria-hidden="true">📓</span><span class="psl-text">Notebook</span>'
+      ? `${ICON_BOOK_SVG}<span class="psl-text">Notebook</span>`
       : '<span aria-hidden="true">◻</span><span class="psl-text">Plain</span>';
     topStyleBtn.title = style === 'notebook' ? 'Switch to Plain Studio Style' : 'Switch to Plumi Notebook Style';
   }
   const sideStyleBtn = document.getElementById('sidebar-style-btn');
   if (sideStyleBtn) {
-    sideStyleBtn.textContent = style === 'notebook' ? '📓 Notebook Style' : '◻ Plain Style';
+    sideStyleBtn.textContent = style === 'notebook' ? 'Notebook Style' : 'Plain Style';
   }
   try { localStorage.setItem(`${appKey}_style_v1`, style); } catch (_) {}
 }
@@ -473,7 +476,7 @@ export function initPlumiShell({ appKey = 'kmaths', defaultCalcMode = 'sci' } = 
     calcTab.id = 'plumi-calc-tab';
     calcTab.className = 'plumi-calc-tab';
     calcTab.title = 'Open Scientific & Programmer Calculator (Alt+C)';
-    calcTab.innerHTML = `<span style="font-size:17px;line-height:1;">🖩</span><span>Calc</span>`;
+    calcTab.innerHTML = `${ICON_CALC_SVG}<span>Calc</span>`;
     document.body.appendChild(calcTab);
   }
   let calcPanel = document.getElementById('plumi-calc-panel');
@@ -606,7 +609,10 @@ export function initPlumiShell({ appKey = 'kmaths', defaultCalcMode = 'sci' } = 
       </div>
     `;
 
-    calcPanel.querySelector('#pc-close-btn')?.addEventListener('click', () => calcPanel.classList.add('hidden'));
+    calcPanel.querySelector('#pc-close-btn')?.addEventListener('click', () => {
+      calcPanel.classList.add('hidden');
+      calcTab.style.display = '';
+    });
     calcPanel.querySelectorAll('[data-cmode]').forEach((b) => b.addEventListener('click', () => {
       calcMode = b.dataset.cmode;
       renderCalc();
@@ -751,6 +757,7 @@ export function initPlumiShell({ appKey = 'kmaths', defaultCalcMode = 'sci' } = 
 
   const toggleCalc = () => {
     const hidden = calcPanel.classList.toggle('hidden');
+    calcTab.style.display = hidden ? '' : 'none';
     if (!hidden) renderCalc();
   };
   calcTab.addEventListener('click', toggleCalc);
