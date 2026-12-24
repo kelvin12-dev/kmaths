@@ -984,3 +984,447 @@ body.q-fullscreen-mode .plumi-set-tray { display: none !important; }
   .plumi-timer-btn .ptl-text { display: none; }
   .plumi-calc-tab { bottom: 14px; padding: 8px 7px; }
 }
+
+/* =====================================================================
+ * 3. PLUMI SCENIC UI (Logged-in study.tryplumi.app Alpine Winter Lake)
+ *    data-style="plumi" × Light (Default) / Dark
+ * ===================================================================== */
+body[data-style="plumi"][data-theme="light"],
+body[data-style="plumi"]:not([data-theme="dark"]) {
+  --bg: #D8E5F5;
+  --surface: #FFFFFF;
+  --surface-subtle: #EEF4FC;
+  --surface-hover: #E1ECF9;
+  --border: #283B5B;
+  --border-soft: #C3D4EA;
+  --border-strong: #182B49;
+  --ink: #182B49;
+  --ink-secondary: #354E73;
+  --muted: #567094;
+  --accent: #1B447A;
+  --accent-hover: #143561;
+  --accent-soft: #E3EEFC;
+  --accent-ink: #183B6B;
+  --ok: #1D7A50;
+  --ok-soft: #E3F7ED;
+  --warn: #B26208;
+  --warn-soft: #FFF4DB;
+  --danger: #C2352E;
+  --danger-soft: #FDECEA;
+  --plumi-shadow: #283B5B;
+  --plumi-btn-primary-bg: #1B447A;
+  --plumi-btn-primary-hover: #143561;
+  --plumi-btn-primary-ink: #FFFFFF;
+  --radius: 16px;
+  --radius-sm: 11px;
+}
+
+body[data-style="plumi"][data-theme="dark"] {
+  --bg: #131F33;
+  --surface: #1B2B44;
+  --surface-subtle: #233654;
+  --surface-hover: #2B4266;
+  --border: #6C89B5;
+  --border-soft: #364E73;
+  --border-strong: #93B0DC;
+  --ink: #ECF3FC;
+  --ink-secondary: #C5D6EC;
+  --muted: #8FA8CA;
+  --accent: #7FB2F0;
+  --accent-hover: #9FC6F7;
+  --accent-soft: rgba(127, 178, 240, 0.16);
+  --accent-ink: #C6E0FF;
+  --plumi-shadow: #0B1320;
+  --plumi-btn-primary-bg: #2E64A8;
+  --plumi-btn-primary-hover: #3B76C2;
+  --plumi-btn-primary-ink: #FFFFFF;
+  --radius: 16px;
+  --radius-sm: 11px;
+}
+
+body[data-style="plumi"] .sidebar {
+  background: #DCE7F5;
+  border-right: 1px solid #C4D4EA;
+  width: 222px;
+}
+body[data-style="plumi"][data-theme="dark"] .sidebar {
+  background: #16243A;
+  border-right: 1px solid #2A3F5F;
+}
+body[data-style="plumi"] .brand {
+  border-bottom: none;
+  padding-bottom: 10px;
+}
+body[data-style="plumi"] .brand-title {
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+body[data-style="plumi"] .brand-mark {
+  background: #FFFFFF;
+  color: #1B447A;
+  border: 2px solid var(--border);
+  box-shadow: 0 2px 0 var(--plumi-shadow);
+}
+body[data-style="plumi"] .nav-item {
+  border-radius: 12px;
+  color: var(--ink-secondary);
+  font-weight: 600;
+  padding: 8px 11px;
+  border: 1px solid transparent;
+}
+body[data-style="plumi"] .nav-item:hover {
+  background: rgba(255, 255, 255, 0.55);
+}
+body[data-style="plumi"][data-theme="dark"] .nav-item:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+body[data-style="plumi"] .nav-item.active {
+  background: #FFFFFF;
+  color: #182B49;
+  font-weight: 750;
+  border: 1px solid rgba(40, 59, 91, 0.12);
+  box-shadow: 0 2px 8px rgba(24, 43, 73, 0.10);
+}
+body[data-style="plumi"][data-theme="dark"] .nav-item.active {
+  background: #283E61;
+  color: #FFFFFF;
+  border-color: #4D6C9A;
+}
+body[data-style="plumi"] .nav-item:nth-of-type(1) .nav-icon { stroke: #F59E0B; }
+body[data-style="plumi"] .nav-item:nth-of-type(2) .nav-icon { stroke: #E05252; }
+body[data-style="plumi"] .nav-item:nth-of-type(3) .nav-icon { stroke: #10B981; }
+body[data-style="plumi"] .nav-item:nth-of-type(4) .nav-icon { stroke: #059669; }
+body[data-style="plumi"] .nav-item:nth-of-type(5) .nav-icon { stroke: #3B82F6; }
+body[data-style="plumi"] .nav-item:nth-of-type(6) .nav-icon { stroke: #7C3AED; }
+body[data-style="plumi"] .nav-item:nth-of-type(7) .nav-icon { stroke: #0EA5E9; }
+body[data-style="plumi"] .nav-item:nth-of-type(8) .nav-icon { stroke: #EC4899; }
+body[data-style="plumi"] .nav-item:nth-of-type(9) .nav-icon { stroke: #14B8A6; }
+body[data-style="plumi"] .nav-item:nth-of-type(10) .nav-icon { stroke: #F97316; }
+body[data-style="plumi"] .nav-item:nth-of-type(11) .nav-icon { stroke: #6366F1; }
+
+body[data-style="plumi"] .topbar {
+  background: #E7EFFA;
+  border-bottom: 1px solid #C5D5EB;
+}
+body[data-style="plumi"][data-theme="dark"] .topbar {
+  background: rgba(22, 36, 58, 0.94);
+  border-bottom: 1px solid #2A3F5F;
+}
+
+body[data-style="plumi"] .main-wrap {
+  background-color: #8EB2DF;
+  background-image: url('../img/plumi_alpine_scene.png');
+  background-size: cover;
+  background-position: center top;
+  background-attachment: fixed;
+  image-rendering: pixelated;
+}
+body[data-style="plumi"][data-theme="dark"] .main-wrap {
+  background-image: linear-gradient(rgba(12, 22, 38, 0.62), rgba(12, 22, 38, 0.72)), url('../img/plumi_alpine_scene.png');
+}
+body[data-style="plumi"] .main-wrap * {
+  image-rendering: auto;
+}
+body[data-style="plumi"] .topbar-title {
+  font-weight: 800;
+  font-size: 16px;
+  color: var(--ink);
+}
+
+.plumi-style-select {
+  padding: 5px 9px;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+body[data-style="plumi"] .plumi-style-select,
+body[data-style="plumi"] .plumi-timer-btn,
+body[data-style="plumi"] .plumi-top-streak,
+body[data-style="plumi"] .plumi-top-audio,
+body[data-style="plumi"] .account-pill-btn,
+body[data-style="plumi"] .cross-app-topbar-pill,
+body[data-style="plumi"] .quick-search-trigger,
+body[data-style="plumi"] .topbar-theme-btn,
+body[data-style="plumi"] .btn,
+body[data-style="plumi"] .btn-primary {
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 2.5px 0 var(--plumi-shadow);
+  font-weight: 700;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+body[data-style="plumi"] .btn:active:not(:disabled),
+body[data-style="plumi"] .btn-primary:active:not(:disabled),
+body[data-style="plumi"] .plumi-top-audio:active,
+body[data-style="plumi"] .plumi-timer-btn:active {
+  transform: translateY(1.5px);
+  box-shadow: 0 1px 0 var(--plumi-shadow);
+}
+body[data-style="plumi"] .btn-primary {
+  background: var(--plumi-btn-primary-bg);
+  color: var(--plumi-btn-primary-ink);
+  border-color: #122D52;
+  box-shadow: 0 3px 0 #122D52;
+}
+body[data-style="plumi"] .btn {
+  background: var(--surface);
+  color: var(--ink);
+}
+body[data-style="plumi"] .card,
+body[data-style="plumi"] .modal-card,
+body[data-style="plumi"] .deck-card,
+body[data-style="plumi"] .hero-strip {
+  background: rgba(255, 255, 255, 0.96);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 4px 0 var(--plumi-shadow);
+}
+body[data-style="plumi"][data-theme="dark"] .card,
+body[data-style="plumi"][data-theme="dark"] .modal-card,
+body[data-style="plumi"][data-theme="dark"] .deck-card,
+body[data-style="plumi"][data-theme="dark"] .hero-strip {
+  background: rgba(27, 43, 68, 0.94);
+}
+body[data-style="plumi"] .question-canvas {
+  background: #FFFFFF !important;
+  color: #182B49;
+  border: 1.5px solid #C3D4EA;
+  border-radius: 12px;
+}
+
+.plumi-top-streak,
+.plumi-top-audio {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 800;
+  border-radius: 11px;
+  border: 1.5px solid var(--border);
+  background: #FFF3DC;
+  color: #5C3200;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.plumi-top-audio {
+  background: #EAE3FF;
+  color: #35206E;
+}
+.plumi-top-audio.playing {
+  background: #C9B9FF;
+  color: #1F104D;
+}
+body[data-style="plain"] .plumi-top-streak,
+body[data-style="plain"] .plumi-top-audio,
+body[data-style="notebook"] .plumi-top-streak,
+body[data-style="notebook"] .plumi-top-audio {
+  display: none;
+}
+
+.plumi-scenic-hub {
+  max-width: 780px;
+  margin: 12px auto 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+.plumi-scenic-greeting {
+  text-align: center;
+  padding: 12px 24px 6px;
+}
+.plumi-scenic-greeting h1 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: #182B49;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+body[data-theme="dark"] .plumi-scenic-greeting h1 {
+  color: #FFFFFF;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+.plumi-scenic-greeting p {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #354E73;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+body[data-theme="dark"] .plumi-scenic-greeting p {
+  color: #D2E2F7;
+  text-shadow: none;
+}
+
+.plumi-daily-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  min-width: 300px;
+  max-width: 420px;
+  width: 100%;
+  padding: 14px 20px;
+  border-radius: 16px;
+  border: 2px solid #122D52;
+  background: #1B447A;
+  color: #FFFFFF;
+  box-shadow: 0 4px 0 #122D52;
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+}
+.plumi-daily-cta:hover { transform: translateY(-1.5px); box-shadow: 0 5.5px 0 #122D52; }
+.plumi-daily-cta:active { transform: translateY(2px); box-shadow: 0 1.5px 0 #122D52; }
+.plumi-daily-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.plumi-subjects-section { width: 100%; }
+.plumi-subjects-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #182B49;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+body[data-theme="dark"] .plumi-subjects-head { color: #ECF3FC; text-shadow: none; }
+.plumi-subjects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 11px;
+}
+.plumi-subject-card {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 13px 14px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 3px 0 var(--plumi-shadow);
+  cursor: pointer;
+  text-align: left;
+  text-decoration: none;
+  color: var(--ink);
+  transition: transform 0.08s ease;
+}
+body[data-style="plumi"][data-theme="dark"] .plumi-subject-card {
+  background: rgba(27, 43, 68, 0.94);
+}
+.plumi-subject-card:hover { transform: translateY(-1.5px); }
+.plumi-subject-card.dashed {
+  background: rgba(255, 255, 255, 0.62);
+  border-style: dashed;
+  box-shadow: none;
+  justify-content: center;
+  font-weight: 700;
+}
+body[data-style="plumi"][data-theme="dark"] .plumi-subject-card.dashed {
+  background: rgba(27, 43, 68, 0.55);
+}
+.plumi-subj-book {
+  width: 34px;
+  height: 40px;
+  border-radius: 6px;
+  border: 1.5px solid var(--border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+  font-weight: 800;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+.plumi-subj-book.blue { background: #3B82F6; }
+.plumi-subj-book.purple { background: #8B5CF6; }
+.plumi-subj-book.navy { background: #1B447A; }
+.plumi-subj-book.teal { background: #0D9488; }
+.plumi-subj-book.green { background: #16A34A; }
+
+.plumi-week-card {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.96);
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 4px 0 var(--plumi-shadow);
+  padding: 16px 18px 18px;
+}
+body[data-style="plumi"][data-theme="dark"] .plumi-week-card {
+  background: rgba(27, 43, 68, 0.94);
+}
+.plumi-week-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  position: relative;
+  min-height: 156px;
+}
+.plumi-week-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 4px;
+  border-radius: 11px;
+  text-align: center;
+  gap: 4px;
+}
+.plumi-week-col.today {
+  background: rgba(227, 238, 252, 0.65);
+  border: 1.5px solid #96B7E0;
+}
+body[data-style="plumi"][data-theme="dark"] .plumi-week-col.today {
+  background: rgba(127, 178, 240, 0.14);
+  border-color: #5C83B8;
+}
+.plumi-week-dayname {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.plumi-week-daynum {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.plumi-week-pill {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 5px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.plumi-week-empty-cta {
+  text-align: center;
+  padding: 18px 12px 6px;
+}
+@media (max-width: 640px) {
+  .plumi-week-grid { grid-template-columns: repeat(4, 1fr); min-height: auto; }
+}
+

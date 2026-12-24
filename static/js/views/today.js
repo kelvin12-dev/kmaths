@@ -1,5 +1,6 @@
 import {
   api,
+  closeModal,
   diffLabel,
   escHtml,
   getExamDates,
@@ -8,6 +9,7 @@ import {
   isBookmarked,
   navigate,
   openExamDatesModal,
+  openModal,
   openQuestionInSolve,
   renderMathIn,
   renderQuestionPreviewHtml,
@@ -16,6 +18,17 @@ import {
   toast,
   toggleBookmark,
 } from '../app.js';
+import { isStaticOrigin } from '../offline_engine.js';
+import { renderPlumiWeeklyCalendarHtml, wirePlumiWeeklyCalendar } from '../plumi_widgets.js';
+
+let _kmStyleHandler = null;
+
+function greetingForHour() {
+  const h = new Date().getHours();
+  if (h < 12) return 'Good morning';
+  if (h < 18) return 'Good afternoon';
+  return 'Good evening';
+}
 import { copyQuestionScreenshot } from '../screenshot_copy.js';
 
 function renderQuestionCard(slot, track, isSide = false) {
@@ -127,7 +140,54 @@ export async function renderTodayView(container) {
     `;
   }
 
-  html += `
+  const isPlumi = document.body.dataset.style === 'plumi';
+  const userName = (state.bootstrap?.account?.display_name || 'Kelvin').split(' ')[0];
+  const csUrl = (isStaticOrigin() || location.hostname.endsWith('github.io'))
+    ? 'https://kelvin12-dev.github.io/kcompsci/'
+    : `http://${location.hostname || '127.0.0.1'}:5051/`;
+
+  if (isPlumi) {
+    html += `
+      <div class="plumi-scenic-hub">
+        <div class="plumi-scenic-greeting">
+          <h1>${greetingForHour()}, ${escHtml(userName)}!</h1>
+          <p>Pick a subject and keep going.</p>
+        </div>
+        <button type="button" class="plumi-daily-cta" id="plumi-daily-btn" data-qid="${escHtml(nextSlot?.question?.id || '')}">
+          <span style="display:flex;align-items:center;gap:12px;">
+            <span class="plumi-daily-icon">🎯</span>
+            <span>
+              <div style="font-weight:800;font-size:15.5px;">Daily ${totalDaily}${doneDaily ? ` (${doneDaily}/${totalDaily})` : ''}</div>
+              <div style="font-size:12px;opacity:0.86;">Quick exam questions, just tap</div>
+            </span>
+          </span>
+          <span style="font-size:18px;font-weight:800;">→</span>
+        </button>
+        <div class="plumi-subjects-section">
+          <div class="plumi-subjects-head"><span>Your subjects</span></div>
+          <div class="plumi-subjects-grid">
+            <button type="button" class="plumi-subject-card" data-ps-track="step">
+              <span class="plumi-subj-book navy">∫</span>
+              <span><div style="font-weight:800;font-size:13.5px;">STEP Papers</div><div class="muted" style="font-size:11.5px;">Cambridge · STEP 1–3</div></span>
+            </button>
+            <button type="button" class="plumi-subject-card" data-ps-track="alevel_fm">
+              <span class="plumi-subj-book purple">∞</span>
+              <span><div style="font-weight:800;font-size:13.5px;">Further Maths</div><div class="muted" style="font-size:11.5px;">AQA · A-Level</div></span>
+            </button>
+            <button type="button" class="plumi-subject-card" data-ps-track="alevel_maths">
+              <span class="plumi-subj-book blue">f</span>
+              <span><div style="font-weight:800;font-size:13.5px;">Maths</div><div class="muted" style="font-size:11.5px;">AQA · A-Level</div></span>
+            </button>
+            <a class="plumi-subject-card dashed" href="${csUrl}">
+              <span>+ Open kcompsci ↗</span>
+            </a>
+          </div>
+        </div>
+        ${renderPlumiWeeklyCalendarHtml('kmaths')}
+      </div>
+    `;
+  } else {
+    html += `
     <div class="hero-strip plumi-spiral-card mb-3">
       <div class="flex items-center justify-between wrap gap-3">
         <div class="flex items-center gap-3">
@@ -146,7 +206,6 @@ export async function renderTodayView(container) {
           </div>
         </div>
         <div class="flex items-center gap-2 wrap">
-          <button class="btn btn-sm" id="go-games-btn">Games</button>
           <button class="btn btn-sm" id="go-matrix-btn">${ICONS.matrix} Paper Matrix</button>
           ${nextSlot?.question ? `<button class="btn-primary" id="continue-next-btn" data-qid="${escHtml(nextSlot.question.id)}">${ICONS.play} ${doneDaily === 0 ? 'Start First Question' : (doneDaily < totalDaily ? 'Continue Next' : 'Review First')}</button>` : ''}
         </div>
@@ -158,15 +217,16 @@ export async function renderTodayView(container) {
     </div>
     <div class="plumi-targeted-banner">
       <div>
-        <div style="font-weight:800;font-size:14px;">⚡ 10-Minute Warm-Up &amp; Timed Practice</div>
-        <div class="muted" style="font-size:12.5px;">Drill standard integrals, Vieta sums &amp; Discrete theorems, or launch a targeted topic set.</div>
+        <div style="font-weight:800;font-size:14px;">⚡ Targeted Practice &amp; Topic Mastery</div>
+        <div class="muted" style="font-size:12.5px;">Jump straight to your 4-tier topic mastery map or launch a custom timed set in Explore.</div>
       </div>
       <div class="flex gap-2 wrap">
-        <button type="button" class="btn btn-sm" id="td-drill-games-btn">Identity Rush →</button>
+        <button type="button" class="btn btn-sm" id="td-drill-explore-btn">Explore &amp; PDFs →</button>
         <button type="button" class="btn-primary btn-sm" id="td-drill-weak-btn">Topic Mastery Map →</button>
       </div>
     </div>
   `;
+  }
 
   const stepSlots = data.tracks.step || [];
   const stepMain = stepSlots.slice(0, 2);
@@ -216,9 +276,22 @@ export async function renderTodayView(container) {
   container.querySelector('#today-signin-btn')?.addEventListener('click', () => showAccountModal('login'));
   container.querySelector('#go-sunday-btn')?.addEventListener('click', () => navigate('sunday', { dueFilter: 'due' }));
   container.querySelector('#go-matrix-btn')?.addEventListener('click', () => navigate('analytics', { subTab: 'matrix' }));
-  container.querySelector('#go-games-btn')?.addEventListener('click', () => navigate('games'));
-  container.querySelector('#td-drill-games-btn')?.addEventListener('click', () => navigate('games'));
+  container.querySelector('#td-drill-explore-btn')?.addEventListener('click', () => navigate('explore'));
   container.querySelector('#td-drill-weak-btn')?.addEventListener('click', () => navigate('analytics', { subTab: 'overview' }));
+  container.querySelector('#plumi-daily-btn')?.addEventListener('click', (e) => {
+    const qid = e.currentTarget.dataset.qid;
+    if (qid) openQuestionInSolve(qid, { sourceMode: 'daily', queueIds: allQueueIds });
+    else navigate('explore');
+  });
+  container.querySelectorAll('[data-ps-track]').forEach((b) => b.addEventListener('click', () => navigate('explore', { track: b.dataset.psTrack })));
+  if (isPlumi) {
+    wirePlumiWeeklyCalendar(container, 'kmaths', openModal, closeModal, () => renderTodayView(container), [
+      'STEP Pure Daily', 'FM Discrete & Stats', 'A-Level Pure Drill', 'Siklos Module Q', 'Weak Topic Drill', 'Timed Mock Paper', 'Sunday Wrong Bank',
+    ]);
+  }
+  if (_kmStyleHandler) window.removeEventListener('kstudio:stylechange', _kmStyleHandler);
+  _kmStyleHandler = () => { if (state.currentView === 'today') renderTodayView(container); };
+  window.addEventListener('kstudio:stylechange', _kmStyleHandler);
   container.querySelector('#today-edit-dates-btn')?.addEventListener('click', () => openExamDatesModal(() => renderTodayView(container)));
   container.querySelector('#continue-next-btn')?.addEventListener('click', (e) => {
     const qid = e.currentTarget.dataset.qid;

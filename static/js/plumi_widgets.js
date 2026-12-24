@@ -23,30 +23,163 @@ export function computeMasteryTier(attempts, avgPct) {
 }
 
 export function getMetaThemeColor(style, theme) {
+  if (style === 'plumi') return theme === 'dark' ? '#131F33' : '#DCE7F5';
   if (style === 'notebook') return theme === 'dark' ? '#1F1A18' : '#F6EFE1';
   return theme === 'dark' ? '#0B0E14' : '#F7F6F2';
 }
 
-const ICON_CALC_SVG = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="8.01" y2="11"/><line x1="12" y1="11" x2="12.01" y2="11"/><line x1="16" y1="11" x2="16.01" y2="11"/><line x1="8" y1="15" x2="8.01" y2="15"/><line x1="12" y1="15" x2="12.01" y2="15"/><line x1="16" y1="15" x2="16.01" y2="18"/><line x1="8" y1="19" x2="12" y2="19"/></svg>';
-const ICON_BOOK_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>';
+export function getStoredUiStyle(appKey) {
+  try {
+    const s = localStorage.getItem(`${appKey}_ui_style_v2`);
+    if (s === 'plumi' || s === 'notebook' || s === 'plain') return s;
+  } catch (_) {}
+  return 'plumi';
+}
+
+export function applyUiStyle(appKey, style, { emit = true } = {}) {
+  const valid = (style === 'plumi' || style === 'notebook' || style === 'plain') ? style : 'plumi';
+  document.body.dataset.style = valid;
+  try { localStorage.setItem(`${appKey}_ui_style_v2`, valid); } catch (_) {}
+  syncThemeMetaAndButtons(appKey);
+  if (emit) {
+    window.dispatchEvent(new CustomEvent('kstudio:stylechange', { detail: { style: valid, appKey } }));
+  }
+}
+
+export function getStoredStudyMinutesWeek(appKey) {
+  let totalSec = 0;
+  try {
+    const raw = JSON.parse(localStorage.getItem(`${appKey}_study_time_v1`) || '{}');
+    const days = raw.days || {};
+    const now = new Date();
+    const isoDay = (now.getDay() + 6) % 7;
+    const mon = new Date(now);
+    mon.setDate(now.getDate() - isoDay);
+    for (let i = 0; i < 7; i += 1) {
+      const d = new Date(mon);
+      d.setDate(mon.getDate() + i);
+      totalSec += Number(days[todayKey(d)] || 0);
+    }
+  } catch (_) {}
+  return Math.floor(totalSec / 60);
+}
+
+export function renderPlumiWeeklyCalendarHtml(appKey) {
+  const PLAN_KEY = `${appKey}_week_plan_v1`;
+  let plan = {};
+  try { plan = JSON.parse(localStorage.getItem(PLAN_KEY) || '{}') || {}; } catch (_) {}
+  const now = new Date();
+  now.setHours(0, 0, 0, 0);
+  const isoToday = (now.getDay() + 6) % 7;
+  const mon = new Date(now);
+  mon.setDate(now.getDate() - isoToday);
+  const names = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+  const days = names.map((nm, i) => {
+    const dt = new Date(mon);
+    dt.setDate(mon.getDate() + i);
+    const key = todayKey(dt);
+    return { nm, num: dt.getDate(), key, isToday: i === isoToday, items: Array.isArray(plan[key]) ? plan[key] : [] };
+  });
+  const hasAny = days.some((d) => d.items.length > 0);
+  const minsWk = getStoredStudyMinutesWeek(appKey);
+
+  return `
+    <div class="plumi-week-card">
+      <div class="flex items-center justify-between wrap gap-2 mb-2">
+        <div style="display:flex;align-items:baseline;gap:8px;">
+          <strong style="font-size:15px;">This week</strong>
+          <span class="muted" style="font-size:12px;">${minsWk}m studied</span>
+        </div>
+        <button type="button" class="btn btn-sm" id="plumi-make-plan-top-btn" style="padding:3px 10px;font-size:11.5px;">${hasAny ? 'Edit plan' : 'Make a plan'}</button>
+      </div>
+      <div class="plumi-week-grid">
+        ${days.map((d) => `
+          <div class="plumi-week-col ${d.isToday ? 'today' : ''}">
+            <span class="plumi-week-dayname">${d.nm}</span>
+            <span class="plumi-week-daynum">${d.num}</span>
+            ${d.items.map((it) => `<span class="plumi-week-pill" title="${String(it).replace(/"/g, '&quot;')}">${String(it)}</span>`).join('')}
+          </div>
+        `).join('')}
+        ${!hasAny ? `
+          <div style="grid-column:1 / -1;text-align:center;margin-top:-112px;pointer-events:none;z-index:2;display:flex;flex-direction:column;align-items:center;gap:6px;">
+            <div style="width:32px;height:32px;border-radius:9px;background:#DCEAF8;border:1.5px solid var(--border);display:inline-flex;align-items:center;justify-content:center;font-size:15px;">📅</div>
+            <div style="font-weight:750;font-size:13.5px;color:var(--ink);">Nothing on your calendar yet</div>
+            <div class="muted" style="font-size:12px;">Make a study plan and your week shows here.</div>
+            <button type="button" class="btn-primary btn-sm" id="plumi-make-plan-btn" style="pointer-events:auto;margin-top:2px;">Make a plan</button>
+          </div>
+        ` : ''}
+      </div>
+    </div>
+  `;
+}
+
+export function wirePlumiWeeklyCalendar(container, appKey, openModal, closeModal, onRefresh, presets = []) {
+  const PLAN_KEY = `${appKey}_week_plan_v1`;
+  const openPlanner = () => {
+    let plan = {};
+    try { plan = JSON.parse(localStorage.getItem(PLAN_KEY) || '{}') || {}; } catch (_) {}
+    const now = new Date();
+    const isoToday = (now.getDay() + 6) % 7;
+    const mon = new Date(now);
+    mon.setDate(now.getDate() - isoToday);
+    const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const weekDays = names.map((nm, i) => {
+      const dt = new Date(mon);
+      dt.setDate(mon.getDate() + i);
+      return { nm, label: `${nm} ${dt.getDate()}`, key: todayKey(dt) };
+    });
+
+    openModal('Weekly Study Plan', `
+      <div class="muted" style="font-size:12.5px;margin-bottom:10px;">Pick a quick auto-schedule or type your own focus blocks for each day.</div>
+      <div class="flex gap-2 wrap mb-3">
+        <button type="button" class="btn-primary btn-sm" id="pp-auto-btn">Auto-fill Balanced Week</button>
+        <button type="button" class="btn-ghost btn-sm" id="pp-clear-btn">Clear Week</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow-y:auto;">
+        ${weekDays.map((d) => `
+          <div style="display:flex;align-items:center;gap:10px;">
+            <strong style="width:62px;font-size:12.5px;">${d.label}</strong>
+            <input type="text" data-plan-day="${d.key}" value="${(plan[d.key] || []).join(', ').replace(/"/g, '&quot;')}" placeholder="e.g. Daily Set, Past Paper Qs" style="flex:1;" />
+          </div>
+        `).join('')}
+      </div>
+      <div class="flex justify-end mt-3"><button type="button" class="btn-primary btn-sm" id="pp-save-btn">Save Plan</button></div>
+    `);
+
+    document.getElementById('pp-auto-btn')?.addEventListener('click', () => {
+      const def = presets.length ? presets : ['Daily Questions', 'STEP Pure Drill', 'FM Stats & Discrete', 'Past Paper Qs', 'Weak Topic Drill', 'Mock Timed Set', 'Sunday Wrong Bank'];
+      weekDays.forEach((d, idx) => {
+        const inp = document.querySelector(`[data-plan-day="${d.key}"]`);
+        if (inp) inp.value = def[idx % def.length];
+      });
+    });
+    document.getElementById('pp-clear-btn')?.addEventListener('click', () => {
+      document.querySelectorAll('[data-plan-day]').forEach((inp) => { inp.value = ''; });
+    });
+    document.getElementById('pp-save-btn')?.addEventListener('click', () => {
+      const out = {};
+      document.querySelectorAll('[data-plan-day]').forEach((inp) => {
+        const parts = inp.value.split(',').map((s) => s.trim()).filter(Boolean);
+        if (parts.length) out[inp.dataset.planDay] = parts;
+      });
+      try { localStorage.setItem(PLAN_KEY, JSON.stringify(out)); } catch (_) {}
+      closeModal();
+      if (onRefresh) onRefresh();
+    });
+  };
+  container.querySelector('#plumi-make-plan-btn')?.addEventListener('click', openPlanner);
+  container.querySelector('#plumi-make-plan-top-btn')?.addEventListener('click', openPlanner);
+}
 
 export function syncThemeMetaAndButtons(appKey) {
-  const style = document.body.dataset.style || 'notebook';
+  const style = document.body.dataset.style || 'plumi';
   const theme = document.body.dataset.theme || 'light';
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', getMetaThemeColor(style, theme));
-  const topStyleBtn = document.getElementById('topbar-style-btn');
-  if (topStyleBtn) {
-    topStyleBtn.innerHTML = style === 'notebook'
-      ? `${ICON_BOOK_SVG}<span class="psl-text">Notebook</span>`
-      : '<span aria-hidden="true">◻</span><span class="psl-text">Plain</span>';
-    topStyleBtn.title = style === 'notebook' ? 'Switch to Plain Studio Style' : 'Switch to Plumi Notebook Style';
-  }
-  const sideStyleBtn = document.getElementById('sidebar-style-btn');
-  if (sideStyleBtn) {
-    sideStyleBtn.textContent = style === 'notebook' ? 'Notebook Style' : 'Plain Style';
-  }
-  try { localStorage.setItem(`${appKey}_style_v1`, style); } catch (_) {}
+  ['topbar-style-select', 'sidebar-style-select'].forEach((id) => {
+    const sel = document.getElementById(id);
+    if (sel && sel.value !== style) sel.value = style;
+  });
 }
 
 // ── Safe Shunting-Yard Scientific Math Evaluator (zero eval / Function) ──
@@ -251,24 +384,81 @@ export function initPlumiShell({ appKey = 'kmaths', defaultCalcMode = 'sci' } = 
   if (window.__plumiShellMounted === appKey) return;
   window.__plumiShellMounted = appKey;
 
-  // 1. Apply saved visual style (default MUST be 'notebook' + 'light')
-  let savedStyle = 'notebook';
-  try {
-    savedStyle = localStorage.getItem(`${appKey}_style_v1`) || 'notebook';
-  } catch (_) {}
-  if (savedStyle !== 'plain' && savedStyle !== 'notebook') savedStyle = 'notebook';
-  document.body.dataset.style = savedStyle;
-  syncThemeMetaAndButtons(appKey);
+  // 1. Apply saved visual style (persists across reloads; default = 'plumi' + 'light')
+  const savedStyle = getStoredUiStyle(appKey);
+  applyUiStyle(appKey, savedStyle, { emit: false });
 
-  const toggleStyle = () => {
-    const cur = document.body.dataset.style === 'plain' ? 'plain' : 'notebook';
-    document.body.dataset.style = cur === 'notebook' ? 'plain' : 'notebook';
-    syncThemeMetaAndButtons(appKey);
-  };
-  document.getElementById('topbar-style-btn')?.addEventListener('click', toggleStyle);
-  document.getElementById('sidebar-style-btn')?.addEventListener('click', toggleStyle);
+  const onSelectStyle = (e) => applyUiStyle(appKey, e.target.value, { emit: true });
+  document.getElementById('topbar-style-select')?.addEventListener('change', onSelectStyle);
+  document.getElementById('sidebar-style-select')?.addEventListener('change', onSelectStyle);
   document.getElementById('theme-toggle-btn')?.addEventListener('click', () => setTimeout(() => syncThemeMetaAndButtons(appKey), 10));
   document.getElementById('topbar-theme-btn')?.addEventListener('click', () => setTimeout(() => syncThemeMetaAndButtons(appKey), 10));
+
+  // Ambient Focus Audio (Web Audio cozy brown-noise rain, zero external files)
+  const actionsBarPre = document.getElementById('topbar-actions');
+  let audioCtx = null;
+  let audioNode = null;
+  let audioOn = false;
+  if (actionsBarPre && !document.getElementById('plumi-top-streak')) {
+    const streakPill = document.createElement('span');
+    streakPill.id = 'plumi-top-streak';
+    streakPill.className = 'plumi-top-streak';
+    streakPill.title = 'Current Study Streak';
+    streakPill.textContent = '🔥 0';
+    const ref = document.getElementById('global-search-btn');
+    if (ref && ref.parentNode === actionsBarPre) actionsBarPre.insertBefore(streakPill, ref);
+    else actionsBarPre.prepend(streakPill);
+    const syncStreak = () => {
+      const txt = (document.getElementById('sidebar-streak')?.textContent || '0').trim();
+      const num = (txt.match(/\d+/) || ['0'])[0];
+      streakPill.textContent = `🔥 ${num}`;
+    };
+    syncStreak();
+    setInterval(syncStreak, 3000);
+  }
+  if (actionsBarPre && !document.getElementById('plumi-top-audio')) {
+    const audBtn = document.createElement('button');
+    audBtn.type = 'button';
+    audBtn.id = 'plumi-top-audio';
+    audBtn.className = 'plumi-top-audio';
+    audBtn.title = 'Toggle Cozy Ambient Rain Focus Sound';
+    audBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>';
+    const ref = document.getElementById('global-search-btn');
+    if (ref && ref.parentNode === actionsBarPre) actionsBarPre.insertBefore(audBtn, ref);
+    else actionsBarPre.prepend(audBtn);
+    audBtn.addEventListener('click', () => {
+      audioOn = !audioOn;
+      audBtn.classList.toggle('playing', audioOn);
+      try {
+        if (audioOn) {
+          audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+          const bufSize = 2 * audioCtx.sampleRate;
+          const noiseBuf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+          const data = noiseBuf.getChannelData(0);
+          let lastOut = 0;
+          for (let i = 0; i < bufSize; i += 1) {
+            const white = Math.random() * 2 - 1;
+            data[i] = (lastOut + 0.02 * white) / 1.02;
+            lastOut = data[i];
+            data[i] *= 0.22;
+          }
+          const src = audioCtx.createBufferSource();
+          src.buffer = noiseBuf;
+          src.loop = true;
+          const filt = audioCtx.createBiquadFilter();
+          filt.type = 'lowpass';
+          filt.frequency.value = 520;
+          src.connect(filt);
+          filt.connect(audioCtx.destination);
+          src.start();
+          audioNode = src;
+        } else if (audioNode) {
+          audioNode.stop();
+          audioNode = null;
+        }
+      } catch (_) {}
+    });
+  }
 
   // 2. Topbar Study Timer + Pomodoro + Lock-In + Streak Freeze
   const STORE_KEY = `${appKey}_study_time_v1`;
@@ -476,7 +666,7 @@ export function initPlumiShell({ appKey = 'kmaths', defaultCalcMode = 'sci' } = 
     calcTab.id = 'plumi-calc-tab';
     calcTab.className = 'plumi-calc-tab';
     calcTab.title = 'Open Scientific & Programmer Calculator (Alt+C)';
-    calcTab.innerHTML = `${ICON_CALC_SVG}<span>Calc</span>`;
+    calcTab.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="8.01" y2="11"/><line x1="12" y1="11" x2="12.01" y2="11"/><line x1="16" y1="11" x2="16.01" y2="11"/><line x1="8" y1="15" x2="8.01" y2="15"/><line x1="12" y1="15" x2="12.01" y2="15"/><line x1="16" y1="15" x2="16.01" y2="18"/><line x1="8" y1="19" x2="12" y2="19"/></svg><span>Calc</span>';
     document.body.appendChild(calcTab);
   }
   let calcPanel = document.getElementById('plumi-calc-panel');
