@@ -128,8 +128,13 @@ export async function renderTodayView(container) {
     `;
   }
 
-  if (dueCount > 0) {
-    html += `
+  const isPlumi = document.body.dataset.style === 'plumi';
+  const userName = (state.bootstrap?.account?.display_name || 'Kelvin').split(' ')[0];
+  const csUrl = (isStaticOrigin() || location.hostname.endsWith('github.io'))
+    ? 'https://kelvin12-dev.github.io/kcompsci/'
+    : `http://${location.hostname || '127.0.0.1'}:5051/`;
+
+  const dueBannerHtml = dueCount > 0 ? `
       <div class="banner-warn">
         <div>
           <div style="font-weight:600;">${data.is_sunday ? `Sunday Review Ready: ${dueCount} question${dueCount > 1 ? 's' : ''} due` : `Wrong Queue: ${dueCount} question${dueCount > 1 ? 's' : ''} due for Sunday (${data.upcoming_sunday})`}</div>
@@ -137,14 +142,11 @@ export async function renderTodayView(container) {
         </div>
         <button class="btn-primary btn-sm" id="go-sunday-btn">Open Due Wrong Bank (${dueCount})</button>
       </div>
-    `;
-  }
+    ` : '';
 
-  const isPlumi = document.body.dataset.style === 'plumi';
-  const userName = (state.bootstrap?.account?.display_name || 'Kelvin').split(' ')[0];
-  const csUrl = (isStaticOrigin() || location.hostname.endsWith('github.io'))
-    ? 'https://kelvin12-dev.github.io/kcompsci/'
-    : `http://${location.hostname || '127.0.0.1'}:5051/`;
+  if (!isPlumi) {
+    html += dueBannerHtml;
+  }
 
   if (isPlumi) {
     html += `
@@ -185,6 +187,7 @@ export async function renderTodayView(container) {
         </div>
         ${renderPlumiWeeklyCalendarHtml('kmaths')}
       </div>
+      ${dueBannerHtml}
     `;
   } else {
     html += `

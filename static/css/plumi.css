@@ -1377,7 +1377,7 @@ body[data-style="plumi"][data-theme="dark"] .plumi-week-card {
   grid-template-columns: repeat(7, 1fr);
   gap: 6px;
   position: relative;
-  min-height: 156px;
+  min-height: 76px;
 }
 .plumi-week-col {
   display: flex;

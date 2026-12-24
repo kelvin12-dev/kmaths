@@ -101,11 +101,11 @@ export function renderPlumiWeeklyCalendarHtml(appKey) {
           </div>
         `).join('')}
         ${!hasAny ? `
-          <div style="grid-column:1 / -1;text-align:center;margin-top:-112px;pointer-events:none;z-index:2;display:flex;flex-direction:column;align-items:center;gap:6px;">
+          <div style="grid-column:1 / -1;text-align:center;margin-top:4px;padding:12px 8px 6px;pointer-events:none;z-index:2;display:flex;flex-direction:column;align-items:center;gap:5px;">
             <div style="width:32px;height:32px;border-radius:9px;background:#DCEAF8;border:1.5px solid var(--border);display:inline-flex;align-items:center;justify-content:center;font-size:15px;">📅</div>
             <div style="font-weight:750;font-size:13.5px;color:var(--ink);">Nothing on your calendar yet</div>
             <div class="muted" style="font-size:12px;">Make a study plan and your week shows here.</div>
-            <button type="button" class="btn-primary btn-sm" id="plumi-make-plan-btn" style="pointer-events:auto;margin-top:2px;">Make a plan</button>
+            <button type="button" class="btn-primary btn-sm" id="plumi-make-plan-btn" style="pointer-events:auto;margin-top:4px;">Make a plan</button>
           </div>
         ` : ''}
       </div>
