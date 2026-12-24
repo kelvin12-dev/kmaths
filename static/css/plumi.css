@@ -1246,3 +1246,126 @@ body.q-fullscreen-mode .content {
 body[data-style="notebook"].q-fullscreen-mode .content::before {
   display: none !important;
 }
+
+/* =====================================================================
+ * Sidebar Full-Close & Crisp Toolbar Polish (Overrides all UI styles)
+ * ===================================================================== */
+.sidebar {
+  padding: 14px 12px;
+}
+.sidebar .brand {
+  padding: 2px 4px 10px;
+  margin-bottom: 8px;
+}
+.sidebar .cross-app-sidebar-link {
+  margin: 0 0 8px;
+}
+.sidebar .nav-list {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(100, 116, 139, 0.35) transparent;
+  padding-right: 2px;
+}
+.sidebar .nav-list::-webkit-scrollbar {
+  width: 4px;
+}
+.sidebar .nav-list::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.35);
+  border-radius: 99px;
+}
+.sidebar .nav-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+.sidebar .sidebar-footer {
+  padding-top: 8px;
+  gap: 6px;
+}
+
+/* Uniform 34px Topbar Alignment */
+.topbar {
+  padding: 0 16px;
+  gap: 10px;
+}
+.topbar-actions {
+  gap: 7px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 4px 0;
+}
+.topbar-actions::-webkit-scrollbar { display: none; }
+.topbar .mobile-menu-btn,
+.topbar-actions .cross-app-topbar-pill,
+.topbar-actions .plumi-top-streak,
+.topbar-actions .plumi-timer-btn,
+.topbar-actions .quick-search-trigger,
+.topbar-actions .plumi-style-select,
+.topbar-actions .topbar-theme-btn,
+.topbar-actions .account-pill-btn,
+.topbar-actions #ipad-connect-btn,
+.topbar-actions #topbar-bank-count {
+  height: 34px;
+  min-height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-top: 0;
+  padding-bottom: 0;
+  flex-shrink: 0;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+.topbar .mobile-menu-btn {
+  width: 34px;
+  padding: 0;
+}
+.topbar-actions .topbar-theme-btn {
+  width: 34px;
+  padding: 0;
+}
+@media (max-width: 1260px) {
+  #topbar-bank-count,
+  .quick-search-trigger .qs-label {
+    display: none;
+  }
+}
+@media (max-width: 1060px) {
+  .cross-app-topbar-pill {
+    display: none !important;
+  }
+}
+
+/* Guarantee 100% Full Sidebar Close on Desktop in Scenic, Notebook & Plain */
+@media (min-width: 961px) {
+  body.sidebar-collapsed .sidebar,
+  body.plumi-lock-in .sidebar,
+  body[data-style="scenic"].sidebar-collapsed .sidebar,
+  body[data-style="scenic"].plumi-lock-in .sidebar,
+  body[data-style="notebook"].sidebar-collapsed .sidebar,
+  body[data-style="notebook"].plumi-lock-in .sidebar {
+    width: 0 !important;
+    min-width: 0 !important;
+    max-width: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    overflow: hidden !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+    box-shadow: none !important;
+  }
+  body.sidebar-collapsed .sidebar > *,
+  body.plumi-lock-in .sidebar > * {
+    display: none !important;
+  }
+  body.sidebar-collapsed .mobile-menu-btn,
+  body.plumi-lock-in .mobile-menu-btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+  }
+  body[data-style="notebook"].sidebar-collapsed:not(.q-fullscreen-mode) .content::before,
+  body[data-style="notebook"].plumi-lock-in:not(.q-fullscreen-mode) .content::before {
+    left: 28px;
+  }
+}
