@@ -128,7 +128,7 @@ export async function renderTodayView(container) {
     `;
   }
 
-  const isPlumi = document.body.dataset.style === 'plumi';
+  const isPlumi = document.body.dataset.style === 'scenic' || document.body.dataset.style === 'plumi';
   const userName = (state.bootstrap?.account?.display_name || 'Kelvin').split(' ')[0];
   const csUrl = (isStaticOrigin() || location.hostname.endsWith('github.io'))
     ? 'https://kelvin12-dev.github.io/kcompsci/'

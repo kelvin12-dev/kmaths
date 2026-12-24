@@ -609,7 +609,7 @@ export async function renderExploreView(container, params = {}) {
       navigate('timed_exam', {
         questionIds: ids,
         title: 'Quick 25-Min Targeted Set',
-        subtitle: 'Custom Plumi-style Timed Sprint',
+        subtitle: 'Custom Timed Practice Sprint',
         paperType: rawTrack,
         untimed: false,
       });
