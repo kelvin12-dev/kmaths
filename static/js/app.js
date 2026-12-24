@@ -13,7 +13,6 @@ import { renderPapersView } from './views/papers.js';
 import { renderTimedExamView } from './views/timed_exam.js';
 import { renderAnalyticsView } from './views/analytics.js';
 import { renderToolsView } from './views/tools.js';
-import { renderGamesView } from './views/games.js';
 import { initPlumiShell } from './plumi_widgets.js';
 import {
   broadcastLocalSync,
@@ -1177,7 +1176,6 @@ const VIEW_TITLES = {
   sunday: 'Wrong Bank & Sunday Queue',
   completed: 'Done & Notes',
   flashcards: 'Flashcards (FSRS-4.5)',
-  games: 'Maths Mini-Games',
   explore: 'Explore & PDFs',
   siklos: 'Siklos & STEP Modules',
   textbooks: 'Textbooks (FM & Maths)',
@@ -1412,9 +1410,6 @@ export async function renderCurrentView() {
         break;
       case 'flashcards':
         await renderFlashcardsView(container);
-        break;
-      case 'games':
-        await renderGamesView(container);
         break;
       case 'explore':
         await renderExploreView(container, state.viewParams);
