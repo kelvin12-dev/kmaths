@@ -1,4 +1,5 @@
 import { api, diffLabel, escHtml, getBookmarkedSet, navigate, openQuestionInSolve, saveViewStates, state, trackLabel } from '../app.js';
+import { computeMasteryTier } from '../plumi_widgets.js';
 
 const STEP_BOUNDARIES = {
   'STEP 2': [
@@ -493,6 +494,34 @@ export async function renderAnalyticsView(container, params = {}) {
             `).join('')}
           </div>
         ` : ''}
+
+        <div class="card mb-3">
+          <div class="flex items-center justify-between wrap gap-2 mb-2">
+            <div>
+              <div style="font-weight:750;font-size:15.5px;">4-Tier Specification Mastery Map</div>
+              <div class="muted" style="font-size:12px;">Click any topic tile to launch a progressive drill or explore questions.</div>
+            </div>
+            <div class="plumi-mastery-legend">
+              <span><i class="plumi-mastery-dot plumi-tier-needs"></i>Needs work</span>
+              <span><i class="plumi-mastery-dot plumi-tier-rusty"></i>Rusty</span>
+              <span><i class="plumi-mastery-dot plumi-tier-dev"></i>Developing</span>
+              <span><i class="plumi-mastery-dot plumi-tier-strong"></i>Strong</span>
+              <span><i class="plumi-mastery-dot plumi-tier-unseen"></i>Unseen</span>
+            </div>
+          </div>
+          <div class="plumi-mastery-grid" style="grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:7px;">
+            ${grid.map((t) => {
+              const tier = computeMasteryTier(t.attempts, t.avg_pct);
+              return `
+                <button type="button" class="plumi-mastery-tile ${tier.cls}" data-drill-tid="${escHtml(t.id)}" title="${escHtml(t.name)} — ${tier.label}">
+                  <span class="pmt-code">${escHtml(t.module || '')}</span>
+                  <span class="pmt-name">${escHtml(t.name)}</span>
+                  <span class="pmt-meta">${t.attempts ? `${t.avg_pct}% · ${t.question_count} Qs` : `Unseen · ${t.question_count} Qs`}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
 
         <div class="heatmap-grid">
           ${grid.map((t) => {

@@ -128,7 +128,7 @@ export async function renderTodayView(container) {
   }
 
   html += `
-    <div class="hero-strip mb-3">
+    <div class="hero-strip plumi-spiral-card mb-3">
       <div class="flex items-center justify-between wrap gap-3">
         <div class="flex items-center gap-3">
           <div class="hero-ring-wrap" title="${doneDaily} of ${totalDaily} daily questions complete">
@@ -141,11 +141,12 @@ export async function renderTodayView(container) {
           </div>
           <div>
             <div class="muted" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;">${escHtml(dateFmt)}</div>
-            <div style="font-size:19px;font-weight:700;letter-spacing:-0.015em;margin-top:2px;">Today's Study Studio · ${doneDaily} of ${totalDaily} done</div>
+            <h2 class="plumi-serif-title" style="font-size:22px;font-weight:700;margin:2px 0 0;">Today's notebook, <em>ready to solve.</em> (${doneDaily}/${totalDaily})</h2>
             <div class="section-sub mt-1">14-day STEP rotation: <strong>${cov.covered_count} / ${cov.total_topics}</strong> topics covered (${covPct}%).</div>
           </div>
         </div>
         <div class="flex items-center gap-2 wrap">
+          <button class="btn btn-sm" id="go-games-btn">Games</button>
           <button class="btn btn-sm" id="go-matrix-btn">${ICONS.matrix} Paper Matrix</button>
           ${nextSlot?.question ? `<button class="btn-primary" id="continue-next-btn" data-qid="${escHtml(nextSlot.question.id)}">${ICONS.play} ${doneDaily === 0 ? 'Start First Question' : (doneDaily < totalDaily ? 'Continue Next' : 'Review First')}</button>` : ''}
         </div>
@@ -154,6 +155,16 @@ export async function renderTodayView(container) {
         <div class="progress-fill" style="width:${covPct}%"></div>
       </div>
       ${buildCountdownHtml()}
+    </div>
+    <div class="plumi-targeted-banner">
+      <div>
+        <div style="font-weight:800;font-size:14px;">⚡ 10-Minute Warm-Up &amp; Timed Practice</div>
+        <div class="muted" style="font-size:12.5px;">Drill standard integrals, Vieta sums &amp; Discrete theorems, or launch a targeted topic set.</div>
+      </div>
+      <div class="flex gap-2 wrap">
+        <button type="button" class="btn btn-sm" id="td-drill-games-btn">Identity Rush →</button>
+        <button type="button" class="btn-primary btn-sm" id="td-drill-weak-btn">Topic Mastery Map →</button>
+      </div>
     </div>
   `;
 
@@ -205,6 +216,9 @@ export async function renderTodayView(container) {
   container.querySelector('#today-signin-btn')?.addEventListener('click', () => showAccountModal('login'));
   container.querySelector('#go-sunday-btn')?.addEventListener('click', () => navigate('sunday', { dueFilter: 'due' }));
   container.querySelector('#go-matrix-btn')?.addEventListener('click', () => navigate('analytics', { subTab: 'matrix' }));
+  container.querySelector('#go-games-btn')?.addEventListener('click', () => navigate('games'));
+  container.querySelector('#td-drill-games-btn')?.addEventListener('click', () => navigate('games'));
+  container.querySelector('#td-drill-weak-btn')?.addEventListener('click', () => navigate('analytics', { subTab: 'overview' }));
   container.querySelector('#today-edit-dates-btn')?.addEventListener('click', () => openExamDatesModal(() => renderTodayView(container)));
   container.querySelector('#continue-next-btn')?.addEventListener('click', (e) => {
     const qid = e.currentTarget.dataset.qid;

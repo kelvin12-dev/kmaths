@@ -173,6 +173,21 @@ export async function renderSolveView(container, params = {}) {
       </div>
     ` : ''}
 
+    <!-- Collapsible Typed Working Draft (NO drawing canvas) -->
+    <div class="card mb-2" id="plumi-scratch-card">
+      <div class="flex items-center justify-between wrap gap-2">
+        <div style="font-weight:600;">✎ Notebook Answer Draft <span class="muted" style="font-weight:400;font-size:12px;">(typed key steps / answer before revealing solution — auto-saved)</span></div>
+        <button type="button" class="btn-ghost btn-sm" id="toggle-scratch-btn">Show Draft Box</button>
+      </div>
+      <div id="plumi-scratch-body" class="mt-2 hidden">
+        <textarea id="plumi-scratch-inp" class="plumi-scratch-textarea" placeholder="Type your substitution, key case splits, or final answer before revealing the official solution..."></textarea>
+        <div class="flex justify-between items-center mt-1 muted" style="font-size:11.5px;">
+          <span id="plumi-scratch-meta">0 words</span>
+          <button type="button" class="btn-ghost btn-sm" id="plumi-scratch-clr" style="font-size:11px;padding:1px 7px;">Clear Draft</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Hint Ladder & Official Solution -->
     <div class="card mb-2">
       <div class="flex items-center justify-between wrap gap-2">
@@ -251,7 +266,10 @@ export async function renderSolveView(container, params = {}) {
             <button class="tab-btn" data-outcome="wrong">Wrong (Add to Queue)</button>
           </div>
           <div class="mt-2">
-            <label style="font-size:12.5px;font-weight:600;">Key Idea / What Tripped You Up</label>
+            <label style="font-size:12.5px;font-weight:600;display:block;margin-bottom:4px;">Key Idea / What Tripped You Up</label>
+            <div class="flex flex-wrap gap-1 mb-2" id="plumi-diag-tags">
+              ${['Misread question', 'Algebra / Sign slip', 'Missed case / bound', 'Ran out of time', 'Concept gap'].map((t) => `<button type="button" class="plumi-diag-chip" data-dtag="${escHtml(t)}">${escHtml(t)}</button>`).join('')}
+            </div>
             <textarea id="key-idea-input" rows="2" placeholder="e.g. Substitute u = x + 1/x; check boundary x = 0 separately...">${escHtml(q.user_note || '')}</textarea>
           </div>
         </div>
@@ -932,6 +950,43 @@ container.querySelector('#toggle-sol-btn').addEventListener('click', async (e) =
         await refreshBootstrap();
         toast('Flashcard added to your FSRS deck.');
       });
+    });
+  });
+
+  // Wire Notebook Typed Answer Draft & Diagnostic Chips (NO drawing canvas)
+  const kmScratchKey = `kmaths_draft_${q.id}`;
+  const kmScratchInp = container.querySelector('#plumi-scratch-inp');
+  const kmScratchMeta = container.querySelector('#plumi-scratch-meta');
+  const kmUpdateMeta = () => {
+    const wc = (kmScratchInp?.value || '').trim().split(/\s+/).filter(Boolean).length;
+    if (kmScratchMeta) kmScratchMeta.textContent = `${wc} word${wc === 1 ? '' : 's'}`;
+  };
+  try { if (kmScratchInp) { kmScratchInp.value = sessionStorage.getItem(kmScratchKey) || ''; kmUpdateMeta(); } } catch (_) {}
+  kmScratchInp?.addEventListener('input', () => {
+    kmUpdateMeta();
+    try { sessionStorage.setItem(kmScratchKey, kmScratchInp.value); } catch (_) {}
+  });
+  container.querySelector('#plumi-scratch-clr')?.addEventListener('click', () => {
+    if (kmScratchInp) kmScratchInp.value = '';
+    kmUpdateMeta();
+    try { sessionStorage.removeItem(kmScratchKey); } catch (_) {}
+  });
+  container.querySelector('#toggle-scratch-btn')?.addEventListener('click', (e) => {
+    const body = container.querySelector('#plumi-scratch-body');
+    const hidden = body.classList.toggle('hidden');
+    e.currentTarget.textContent = hidden ? 'Show Draft Box' : 'Hide Draft Box';
+  });
+  container.querySelectorAll('[data-dtag]').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      chip.classList.toggle('active');
+      const noteEl = container.querySelector('#key-idea-input');
+      const marker = `[${chip.dataset.dtag}]`;
+      if (!noteEl) return;
+      if (chip.classList.contains('active') && !noteEl.value.includes(marker)) {
+        noteEl.value = noteEl.value.trim() ? `${noteEl.value.trim()} ${marker}` : `${marker} `;
+      } else if (!chip.classList.contains('active')) {
+        noteEl.value = noteEl.value.replace(marker, '').replace(/\s{2,}/g, ' ').trim();
+      }
     });
   });
 }

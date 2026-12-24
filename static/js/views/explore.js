@@ -381,6 +381,7 @@ export async function renderExploreView(container, params = {}) {
               <button type="button" class="btn btn-sm" id="exp-sel-page-btn" title="Select all questions shown on this page">Select Page</button>
               <button type="button" class="btn btn-sm" id="exp-sel-all-btn" title="Select matching questions for Practice Paper / Worksheet">Select All</button>
               <button type="button" class="btn-ghost btn-sm" id="exp-clear-sel-btn">Clear</button>
+              <button type="button" class="btn btn-sm" id="exp-quick-timed-btn" title="Sit a 25-minute timed set from the current filtered questions">⚡ Quick 25m Set</button>
               <button class="btn btn-sm" id="exp-pick-n-btn">Quick PDF (First N)</button>
               <button class="btn-primary btn-sm" id="exp-gen-sel-btn" ${selectedIds.size === 0 ? 'disabled' : ''}>Generate PDF (${selectedIds.size} selected)</button>
             </div>
@@ -600,6 +601,18 @@ export async function renderExploreView(container, params = {}) {
     });
     container.querySelector('#exp-gen-sel-btn').addEventListener('click', () => {
       openPdfModal(Array.from(selectedIds), false);
+    });
+    container.querySelector('#exp-quick-timed-btn')?.addEventListener('click', () => {
+      const ids = (lastRes.items || []).slice(0, 4).map((q) => q.id);
+      if (!ids.length) { toast('No matching questions for timed set.'); return; }
+      const rawTrack = filters.track === 'actual_past_interviews' ? 'interview' : (filters.track || 'worksheet');
+      navigate('timed_exam', {
+        questionIds: ids,
+        title: 'Quick 25-Min Targeted Set',
+        subtitle: 'Custom Plumi-style Timed Sprint',
+        paperType: rawTrack,
+        untimed: false,
+      });
     });
     container.querySelector('#exp-pick-n-btn').addEventListener('click', () => {
       if (!lastRes.all_matching_ids.length) { toast('No matching questions.'); return; }

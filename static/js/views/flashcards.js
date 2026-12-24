@@ -1,4 +1,6 @@
-import { api, closeModal, escHtml, formatMarkdownMath, getCascadingOptions, mountTopicCombobox, openModal, refreshBootstrap, renderMathIn, resolveScanUrl, toast, trackLabel } from '../app.js';
+import { api, closeModal, downloadBlobFile, escHtml, formatMarkdownMath, getCascadingOptions, mountTopicCombobox, openModal, refreshBootstrap, renderMathIn, resolveScanUrl, toast, trackLabel } from '../app.js';
+
+let kmFcKeyHandler = null;
 
 function safeSnippet(txt, maxLen = 180) {
   const s = (txt || '').trim();
@@ -13,12 +15,14 @@ function safeSnippet(txt, maxLen = 180) {
 }
 
 export async function renderFlashcardsView(container) {
+  if (kmFcKeyHandler) { document.removeEventListener('keydown', kmFcKeyHandler); kmFcKeyHandler = null; }
   let tab = 'study';
   const [dueRes, allRes] = await Promise.all([
     api('/api/flashcards/due'),
     api('/api/flashcards'),
   ]);
   let dueQueue = dueRes.items || [];
+  let sessionHistory = [];
   let flipped = false;
   let showPreFlipNotes = false;
 
@@ -34,7 +38,10 @@ export async function renderFlashcardsView(container) {
           <button class="tab-btn ${tab === 'study' ? 'active' : ''}" data-tab="study">Study Due (${dueQueue.length})</button>
           <button class="tab-btn ${tab === 'browse' ? 'active' : ''}" data-tab="browse">All Cards (${(allRes.items || []).length})</button>
         </div>
-        <button class="btn-primary btn-sm" id="new-fc-btn">+ New Custom Card</button>
+        <div class="flex gap-2 wrap">
+          <button class="btn btn-sm" id="km-imp-exp-fc-btn">⇄ Import / Export</button>
+          <button class="btn-primary btn-sm" id="new-fc-btn">+ New Custom Card</button>
+        </div>
       </div>
 
       ${tab === 'study' ? (
@@ -45,6 +52,11 @@ export async function renderFlashcardsView(container) {
           </div>
         ` : `
           <div class="flashcard-stage">
+            <div class="plumi-progress-squares" title="Session progress squares (red=Again, amber=Hard, teal=Good, blue=Easy)">
+              ${sessionHistory.slice(-24).map((h, i) => `<span class="plumi-psq g${h.grade}">${i + 1}</span>`).join('')}
+              <span class="plumi-psq current">${sessionHistory.length + 1}</span>
+              ${Array.from({ length: Math.min(18, Math.max(0, dueQueue.length - 1)) }, (_, i) => `<span class="plumi-psq">${sessionHistory.length + i + 2}</span>`).join('')}
+            </div>
             <div class="flex items-center justify-between wrap gap-2 mb-2">
               <div class="badge-row">
                 <span class="badge blue">${escHtml(trackLabel(current.track))}</span>
@@ -57,7 +69,7 @@ export async function renderFlashcardsView(container) {
               </div>
             </div>
 
-            <div class="flashcard-face ${trackClass}" id="fc-face">
+            <div class="flashcard-face plumi-index-card ${trackClass}" id="fc-face">
               <div class="muted mb-2" style="font-size:11.5px;text-transform:uppercase;letter-spacing:0.05em;">Front</div>
               ${current.front_image ? `<img src="${resolveScanUrl(current.front_image)}" class="question-crop-img" style="max-width:100%;height:auto;background:#fff;padding:8px;border-radius:6px;margin-bottom:10px;" />` : ''}
               ${current.front_content ? `<div class="math-prose">${formatMarkdownMath(current.front_content)}</div>` : ''}
@@ -203,6 +215,7 @@ export async function renderFlashcardsView(container) {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ grade }),
         });
+        sessionHistory.push({ id: current.id, grade });
         dueQueue.shift();
         flipped = false;
         showPreFlipNotes = false;
@@ -217,6 +230,85 @@ export async function renderFlashcardsView(container) {
         await refreshBootstrap();
         toast('Flashcard deleted.');
         await renderFlashcardsView(container);
+      });
+    });
+
+    if (kmFcKeyHandler) { document.removeEventListener('keydown', kmFcKeyHandler); kmFcKeyHandler = null; }
+    kmFcKeyHandler = (e) => {
+      if (tab !== 'study' || !dueQueue.length) return;
+      const tag = (e.target?.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (e.code === 'Space' && !flipped) {
+        e.preventDefault();
+        container.querySelector('#fc-flip-btn')?.click();
+      } else if (flipped && ['1', '2', '3', '4'].includes(e.key)) {
+        e.preventDefault();
+        container.querySelector(`[data-grade="${e.key}"]`)?.click();
+      }
+    };
+    document.addEventListener('keydown', kmFcKeyHandler);
+
+    container.querySelector('#km-imp-exp-fc-btn')?.addEventListener('click', () => {
+      openModal('Import / Export Flashcards (Quizlet · Anki TSV · CSV)', `
+        <div class="mb-3">
+          <div style="font-weight:700;font-size:13.5px;margin-bottom:4px;">Import cards (one card per line, supports $LaTeX$)</div>
+          <div class="muted" style="font-size:12px;margin-bottom:6px;">Supports tab-separated (<code>front⇥back</code>), pipe (<code>|</code>), semicolon, or CSV.</div>
+          <select id="km-imp-track" style="width:100%;margin-bottom:8px;">
+            <option value="step">STEP</option>
+            <option value="alevel_fm">A-Level Further Maths</option>
+            <option value="alevel_maths">A-Level Maths</option>
+          </select>
+          <textarea id="km-imp-raw" rows="6" style="width:100%;font-family:ui-monospace,Consolas,monospace;font-size:12px;" placeholder="Integral of 1/(a^2+x^2)\t(1/a) arctan(x/a) + c"></textarea>
+          <div class="flex justify-between items-center mt-2">
+            <span class="muted" id="km-imp-preview" style="font-size:12px;">0 cards detected</span>
+            <button type="button" class="btn-primary btn-sm" id="km-imp-do-btn">Import Cards</button>
+          </div>
+        </div>
+        <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+        <div class="flex items-center justify-between wrap gap-2">
+          <span style="font-weight:700;font-size:13px;">Export deck backup</span>
+          <div class="flex gap-2">
+            <button type="button" class="btn btn-sm" id="km-exp-tsv-btn">⬇ Export TSV</button>
+            <button type="button" class="btn btn-sm" id="km-exp-json-btn">⬇ Export JSON</button>
+          </div>
+        </div>
+      `);
+      const parseLines = (txt) => txt.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((line) => {
+        for (const sep of ['\t', '|', ';', ',']) {
+          if (line.includes(sep)) {
+            const idx = line.indexOf(sep);
+            return { front: line.slice(0, idx).trim(), back: line.slice(idx + 1).trim() };
+          }
+        }
+        return null;
+      }).filter((x) => x && x.front && x.back);
+      document.getElementById('km-imp-raw')?.addEventListener('input', (e) => {
+        const cnt = parseLines(e.target.value).length;
+        const p = document.getElementById('km-imp-preview');
+        if (p) p.textContent = `${cnt} card${cnt === 1 ? '' : 's'} detected`;
+      });
+      document.getElementById('km-imp-do-btn')?.addEventListener('click', async () => {
+        const items = parseLines(document.getElementById('km-imp-raw').value);
+        if (!items.length) { toast('Paste at least 1 valid front/back line.'); return; }
+        const track = document.getElementById('km-imp-track').value || 'step';
+        for (const it of items.slice(0, 120)) {
+          await api('/api/flashcards', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ track, front_type: 'latex', front_content: it.front, back_content: it.back }),
+          });
+        }
+        closeModal();
+        await refreshBootstrap();
+        toast(`Imported ${items.length} flashcard${items.length === 1 ? '' : 's'}!`);
+        await renderFlashcardsView(container);
+      });
+      document.getElementById('km-exp-tsv-btn')?.addEventListener('click', () => {
+        const tsv = (allRes.items || []).map((c) => `${String(c.front_content || '').replace(/[\t\r\n]+/g, ' ')}\t${String(c.back_content || '').replace(/[\t\r\n]+/g, ' ')}`).join('\n');
+        downloadBlobFile(new Blob([tsv], { type: 'text/tab-separated-values;charset=utf-8' }), 'kmaths_flashcards.tsv');
+      });
+      document.getElementById('km-exp-json-btn')?.addEventListener('click', () => {
+        downloadBlobFile(new Blob([JSON.stringify(allRes.items || [], null, 2)], { type: 'application/json' }), 'kmaths_flashcards.json');
       });
     });
 
