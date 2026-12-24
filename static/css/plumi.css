@@ -1,0 +1,985 @@
+/* =====================================================================
+ * Plumi-Inspired Tactile Notebook Design System (kcompsci & kmaths)
+ * Dual-Axis: data-style="notebook" | "plain"  ×  data-theme="light" | "dark"
+ * Default: Notebook Light (warm ruled cream paper + hard ink shadows)
+ * ===================================================================== */
+
+:root {
+  --plumi-font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --plumi-font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  --plumi-gold: #F2C96B;
+  --plumi-gold-hover: #EAB949;
+  --plumi-terracotta: #A8521C;
+  --plumi-coral: #E0605A;
+  --plumi-amber: #F0A53A;
+  --plumi-sky: #A9CBEB;
+  --plumi-royal: #3D6FD6;
+  --plumi-teal: #7CC6C2;
+  --plumi-mint: #8AD1B3;
+  --plumi-lavender: #C7B9F0;
+  --plumi-unseen: #EFE5D0;
+}
+
+/* ── 1. Notebook Light (DEFAULT) ────────────────────────────────────── */
+body[data-style="notebook"][data-theme="light"],
+body[data-style="notebook"]:not([data-theme="dark"]) {
+  --bg: #F6EFE1;
+  --surface: #FDF9F1;
+  --surface-subtle: #EFE5D0;
+  --surface-hover: #E7DAC0;
+  --border: #5B4741;
+  --border-soft: #CBBBA6;
+  --border-strong: #4A3A36;
+  --ink: #4A3A36;
+  --ink-secondary: #6B5850;
+  --muted: #7D685F;
+  --accent: #3266A3;
+  --accent-hover: #265184;
+  --accent-soft: #DCEAF8;
+  --accent-ink: #214878;
+  --ok: #256F4B;
+  --ok-soft: #E1F3EA;
+  --warn: #9D5A11;
+  --warn-soft: #FDF0D6;
+  --danger: #B83A33;
+  --danger-soft: #FCE8E6;
+  --gold: #A8521C;
+  --plumi-rule: rgba(169, 203, 235, 0.42);
+  --plumi-margin: rgba(233, 168, 154, 0.52);
+  --plumi-shadow: #5B4741;
+  --plumi-sidebar-bg: #FAF3E4;
+  --plumi-topbar-bg: rgba(250, 243, 228, 0.94);
+  --plumi-btn-primary-bg: #F2C96B;
+  --plumi-btn-primary-hover: #EAB949;
+  --plumi-btn-primary-ink: #4A3A36;
+  --plumi-tape: rgba(242, 201, 107, 0.58);
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+
+/* ── 2. Notebook Dark (Warm Espresso — NOT cold Obsidian!) ──────────── */
+body[data-style="notebook"][data-theme="dark"] {
+  --bg: #1F1A18;
+  --surface: #2C2522;
+  --surface-subtle: #382F2B;
+  --surface-hover: #443934;
+  --border: #8A7365;
+  --border-soft: #54453E;
+  --border-strong: #A68D7D;
+  --ink: #F3E9D9;
+  --ink-secondary: #D5C5B5;
+  --muted: #B09E8E;
+  --accent: #8FB8E8;
+  --accent-hover: #AACBFA;
+  --accent-soft: rgba(143, 184, 232, 0.18);
+  --accent-ink: #C3DCF7;
+  --ok: #6EE7B7;
+  --ok-soft: rgba(110, 231, 183, 0.14);
+  --warn: #FBBF24;
+  --warn-soft: rgba(251, 191, 36, 0.15);
+  --danger: #F87171;
+  --danger-soft: rgba(248, 113, 113, 0.16);
+  --gold: #F09A5A;
+  --plumi-gold: #D9A73E;
+  --plumi-terracotta: #F09A5A;
+  --plumi-unseen: #382F2B;
+  --plumi-rule: rgba(143, 184, 232, 0.08);
+  --plumi-margin: rgba(233, 168, 154, 0.18);
+  --plumi-shadow: #0E0B0A;
+  --plumi-sidebar-bg: #261F1C;
+  --plumi-topbar-bg: rgba(38, 31, 28, 0.94);
+  --plumi-btn-primary-bg: #D9A73E;
+  --plumi-btn-primary-hover: #E5B64F;
+  --plumi-btn-primary-ink: #1F1A18;
+  --plumi-tape: rgba(217, 167, 62, 0.42);
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+
+/* ── Ruled Paper Background & Shell Chrome (Notebook Mode) ──────────── */
+body[data-style="notebook"] {
+  background-color: var(--bg);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 31px,
+    var(--plumi-rule) 31px 32px
+  );
+  background-attachment: local;
+}
+
+body[data-style="notebook"] .sidebar {
+  background: var(--plumi-sidebar-bg);
+  border-right: 2px solid var(--border);
+}
+
+body[data-style="notebook"] .brand {
+  border-bottom: 1.5px dashed var(--border-soft);
+}
+
+body[data-style="notebook"] .brand-mark {
+  background: var(--plumi-btn-primary-bg);
+  color: var(--plumi-btn-primary-ink);
+  border: 2px solid var(--border);
+  box-shadow: 0 2.5px 0 var(--plumi-shadow);
+}
+
+body[data-style="notebook"] .brand-title {
+  font-family: var(--plumi-font-serif);
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+
+body[data-style="notebook"] .topbar {
+  background: var(--plumi-topbar-bg);
+  border-bottom: 2px solid var(--border);
+  backdrop-filter: blur(8px);
+}
+
+body[data-style="notebook"] .topbar-title {
+  font-family: var(--plumi-font-serif);
+  font-size: 17.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+body[data-style="notebook"] .nav-item {
+  border-radius: 11px;
+  border: 1.5px solid transparent;
+  font-weight: 600;
+  transition: transform 0.1s ease, background 0.12s ease, box-shadow 0.12s ease;
+}
+
+body[data-style="notebook"] .nav-item:hover {
+  background: var(--surface-subtle);
+  border-color: var(--border-soft);
+}
+
+body[data-style="notebook"] .nav-item.active {
+  background: var(--plumi-btn-primary-bg);
+  color: var(--plumi-btn-primary-ink);
+  border: 2px solid var(--border);
+  box-shadow: 0 2.5px 0 var(--plumi-shadow);
+  font-weight: 700;
+}
+
+body[data-style="notebook"] .nav-item.active .nav-icon {
+  stroke: var(--plumi-btn-primary-ink);
+}
+
+body[data-style="notebook"] .nav-pill {
+  background: var(--surface-subtle);
+  color: var(--ink);
+  border: 1.5px solid var(--border-soft);
+  font-family: var(--plumi-font-mono);
+  font-size: 10.5px;
+}
+
+body[data-style="notebook"] .nav-item.active .nav-pill {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+body[data-style="notebook"] .cross-app-sidebar-link {
+  border: 2px solid var(--border);
+  box-shadow: 0 2.5px 0 var(--plumi-shadow);
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  border-radius: 11px;
+}
+
+body[data-style="notebook"] .streak-box {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 11px;
+  box-shadow: 0 2.5px 0 var(--plumi-shadow);
+}
+
+/* Subtle left coral margin rule on wide desktop content */
+@media (min-width: 1100px) {
+  body[data-style="notebook"]:not(.q-fullscreen-mode) .content {
+    position: relative;
+    padding-left: 44px;
+  }
+  body[data-style="notebook"]:not(.q-fullscreen-mode) .content::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 266px;
+    width: 1.5px;
+    background: var(--plumi-margin);
+    pointer-events: none;
+    z-index: 1;
+  }
+  body[data-style="notebook"].sidebar-collapsed:not(.q-fullscreen-mode) .content::before,
+  body[data-style="notebook"].plumi-lock-in:not(.q-fullscreen-mode) .content::before {
+    left: 88px;
+  }
+  body[data-style="notebook"]:not(.q-fullscreen-mode) .content > div {
+    position: relative;
+    z-index: 2;
+  }
+}
+
+/* ── Tactile Cards, Hero, Modals & Decks ────────────────────────────── */
+body[data-style="notebook"] .card,
+body[data-style="notebook"] .hero-strip,
+body[data-style="notebook"] .deck-card,
+body[data-style="notebook"] .modal-card,
+body[data-style="notebook"] .banner-warn {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 4px 0 var(--plumi-shadow);
+}
+
+body[data-style="notebook"] .card-hover,
+body[data-style="notebook"] .deck-card {
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+body[data-style="notebook"] .card-hover:hover,
+body[data-style="notebook"] .deck-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 var(--plumi-shadow);
+}
+
+body[data-style="notebook"] .hero-strip {
+  position: relative;
+  overflow: visible;
+  padding-top: 26px;
+}
+
+/* Spiral notebook rings across hero top edge */
+body[data-style="notebook"] .plumi-spiral-card {
+  position: relative;
+  padding-top: 28px;
+}
+body[data-style="notebook"] .plumi-spiral-card::before {
+  content: "";
+  position: absolute;
+  top: -11px;
+  left: 28px;
+  right: 28px;
+  height: 18px;
+  background-image: radial-gradient(circle at 50% 60%, var(--bg) 0 4px, var(--border) 4px 6.5px, transparent 6.5px);
+  background-size: 40px 18px;
+  background-repeat: repeat-x;
+  pointer-events: none;
+}
+
+.plumi-serif-title,
+body[data-style="notebook"] .hero-strip h2,
+body[data-style="notebook"] .section-title {
+  font-family: var(--plumi-font-serif);
+  letter-spacing: -0.015em;
+}
+.plumi-serif-title em,
+body[data-style="notebook"] .hero-strip h2 em {
+  color: var(--plumi-terracotta);
+  font-style: italic;
+}
+
+/* Category left stripe accents */
+.plumi-stripe-blue { border-left: 6px solid var(--plumi-royal) !important; }
+.plumi-stripe-teal { border-left: 6px solid var(--plumi-teal) !important; }
+.plumi-stripe-gold { border-left: 6px solid var(--plumi-gold) !important; }
+.plumi-stripe-coral { border-left: 6px solid var(--plumi-coral) !important; }
+.plumi-stripe-lavender { border-left: 6px solid var(--plumi-lavender) !important; }
+
+/* ── Tactile Pressable Buttons & Tabs ───────────────────────────────── */
+body[data-style="notebook"] .btn,
+body[data-style="notebook"] .btn-primary,
+body[data-style="notebook"] .account-pill-btn,
+body[data-style="notebook"] .cross-app-topbar-pill,
+body[data-style="notebook"] .quick-search-trigger,
+body[data-style="notebook"] .topbar-theme-btn {
+  border: 2px solid var(--border);
+  border-radius: 11px;
+  box-shadow: 0 3px 0 var(--plumi-shadow);
+  transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease;
+  font-weight: 650;
+}
+
+body[data-style="notebook"] .btn {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+body[data-style="notebook"] .btn-primary {
+  background: var(--plumi-btn-primary-bg);
+  color: var(--plumi-btn-primary-ink);
+  font-weight: 700;
+}
+
+body[data-style="notebook"] .btn-primary:hover:not(:disabled) {
+  background: var(--plumi-btn-primary-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 var(--plumi-shadow);
+}
+
+body[data-style="notebook"] .btn:hover:not(:disabled),
+body[data-style="notebook"] .account-pill-btn:hover,
+body[data-style="notebook"] .quick-search-trigger:hover,
+body[data-style="notebook"] .topbar-theme-btn:hover {
+  background: var(--surface-subtle);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 var(--plumi-shadow);
+}
+
+body[data-style="notebook"] .btn:active:not(:disabled),
+body[data-style="notebook"] .btn-primary:active:not(:disabled),
+body[data-style="notebook"] .account-pill-btn:active,
+body[data-style="notebook"] .topbar-theme-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--plumi-shadow);
+}
+
+body[data-style="notebook"] .tabs {
+  background: var(--surface-subtle);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 3px;
+}
+
+body[data-style="notebook"] .tab-btn.active {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 2px 0 var(--plumi-shadow);
+  font-weight: 700;
+}
+
+body[data-style="notebook"] input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+body[data-style="notebook"] select,
+body[data-style="notebook"] textarea {
+  background: var(--surface);
+  color: var(--ink);
+  border: 2px solid var(--border-soft);
+  border-radius: 10px;
+}
+
+body[data-style="notebook"] input:focus,
+body[data-style="notebook"] select:focus,
+body[data-style="notebook"] textarea:focus {
+  border-color: var(--border);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+body[data-style="notebook"] .badge {
+  border: 1.5px solid var(--border-soft);
+  border-radius: 999px;
+  font-family: var(--plumi-font-mono);
+  font-size: 11px;
+}
+
+body[data-style="notebook"] .badge.blue {
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+/* Keep scanned exam papers razor-sharp on pure white */
+body[data-style="notebook"] .question-canvas {
+  background: #FFFFFF !important;
+  color: #1A1A1A;
+  border: 1.5px solid #D8CCB8;
+  border-radius: 12px;
+}
+
+/* ── Style Toggle Pill in Topbar & Sidebar ──────────────────────────── */
+.plumi-style-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 650;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* ── Topbar Daily Study Timer Pill & Popover ────────────────────────── */
+.plumi-timer-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  font-family: var(--plumi-font-mono);
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+body[data-style="notebook"] .plumi-timer-btn {
+  border: 2px solid var(--border);
+  border-radius: 11px;
+  box-shadow: 0 3px 0 var(--plumi-shadow);
+}
+.plumi-timer-btn.running {
+  background: var(--plumi-btn-primary-bg, #F2C96B);
+  color: var(--plumi-btn-primary-ink, #4A3A36);
+}
+.plumi-timer-btn.lock-on {
+  background: var(--plumi-coral);
+  color: #FFFFFF;
+  border-color: var(--border);
+}
+
+.plumi-timer-popover {
+  position: fixed;
+  top: 60px;
+  right: 16px;
+  width: 310px;
+  max-width: calc(100vw - 24px);
+  z-index: 180;
+  background: var(--surface);
+  color: var(--ink);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 6px 0 var(--plumi-shadow, rgba(0,0,0,0.14)), 0 18px 36px rgba(0,0,0,0.16);
+  padding: 16px;
+}
+.plumi-timer-popover.hidden { display: none !important; }
+.plumi-pop-clock {
+  font-family: var(--plumi-font-mono);
+  font-size: 28px;
+  font-weight: 800;
+  text-align: center;
+  padding: 10px 8px;
+  background: var(--surface-subtle);
+  border: 1.5px solid var(--border-soft, var(--border));
+  border-radius: 12px;
+  margin: 8px 0 10px;
+  font-variant-numeric: tabular-nums;
+}
+.plumi-week-bars {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+  align-items: end;
+  height: 50px;
+  margin-top: 8px;
+}
+.plumi-week-bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  height: 100%;
+  justify-content: flex-end;
+}
+.plumi-week-bar {
+  width: 100%;
+  min-height: 4px;
+  border-radius: 4px 4px 2px 2px;
+  background: var(--accent);
+}
+.plumi-week-bar.today { background: var(--plumi-terracotta); }
+.plumi-week-lbl { font-size: 9.5px; color: var(--muted); font-family: var(--plumi-font-mono); }
+
+.plumi-freeze-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font-family: var(--plumi-font-mono);
+}
+
+/* Lock-In Focus Mode */
+body.plumi-lock-in .sidebar {
+  width: 68px !important;
+  padding-left: 8px !important;
+  padding-right: 8px !important;
+}
+body.plumi-lock-in .sidebar .brand-text,
+body.plumi-lock-in .sidebar .nav-group-label,
+body.plumi-lock-in .sidebar .nav-item span:not(.nav-pill),
+body.plumi-lock-in .sidebar .cross-app-label,
+body.plumi-lock-in .sidebar .cross-app-arrow,
+body.plumi-lock-in .sidebar .streak-label {
+  display: none !important;
+}
+body.plumi-lock-in .nav-pill { display: none !important; }
+body.plumi-lock-in .content { max-width: 1060px; margin: 0 auto; }
+
+/* ── Docked Bottom-Right Scientific & Base-N Calculator ─────────────── */
+.plumi-calc-tab {
+  position: fixed;
+  right: 0;
+  bottom: 24px;
+  z-index: 160;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 10px 9px;
+  background: var(--plumi-btn-primary-bg, var(--accent));
+  color: var(--plumi-btn-primary-ink, #FFFFFF);
+  border: 2px solid var(--border);
+  border-right: none;
+  border-radius: 14px 0 0 14px;
+  box-shadow: -2px 3px 0 var(--plumi-shadow, rgba(0,0,0,0.2));
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 11px;
+  transition: transform 0.12s ease;
+}
+.plumi-calc-tab:hover { transform: translateX(-3px); }
+body.q-fullscreen-mode .plumi-calc-tab:not(.fs-keep) { display: none !important; }
+
+.plumi-calc-panel {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  width: 344px;
+  max-width: calc(100vw - 24px);
+  z-index: 195;
+  background: var(--surface);
+  color: var(--ink);
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 6px 0 var(--plumi-shadow, rgba(0,0,0,0.22)), 0 22px 44px rgba(0,0,0,0.22);
+  overflow: hidden;
+}
+.plumi-calc-panel.hidden { display: none !important; }
+.plumi-calc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  background: var(--surface-subtle);
+  border-bottom: 2px solid var(--border);
+  cursor: grab;
+  user-select: none;
+}
+.plumi-calc-head:active { cursor: grabbing; }
+.plumi-calc-mode-tabs {
+  display: inline-flex;
+  gap: 4px;
+}
+.plumi-calc-mode-btn {
+  padding: 3px 9px;
+  font-size: 11.5px;
+  font-weight: 700;
+  border-radius: 8px;
+  border: 1.5px solid transparent;
+  background: transparent;
+  color: var(--ink-secondary);
+  cursor: pointer;
+}
+.plumi-calc-mode-btn.active {
+  background: var(--plumi-btn-primary-bg, var(--accent));
+  color: var(--plumi-btn-primary-ink, #FFFFFF);
+  border-color: var(--border);
+}
+.plumi-calc-body { padding: 11px 12px 13px; }
+.plumi-calc-screen {
+  background: #E9EFE2;
+  color: #213022;
+  border: 2px solid var(--border);
+  border-radius: 11px;
+  padding: 8px 10px;
+  margin-bottom: 9px;
+  font-family: var(--plumi-font-mono);
+}
+body[data-theme="dark"] .plumi-calc-screen {
+  background: #1C261D;
+  color: #D9F2D0;
+}
+.plumi-calc-expr {
+  width: 100%;
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  color: inherit !important;
+  font-family: var(--plumi-font-mono);
+  font-size: 14px;
+  text-align: right;
+  padding: 0;
+  outline: none;
+}
+.plumi-calc-res {
+  font-size: 20px;
+  font-weight: 800;
+  text-align: right;
+  min-height: 26px;
+  overflow-x: auto;
+}
+.plumi-calc-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+}
+.plumi-ck {
+  padding: 8px 2px;
+  border-radius: 9px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--plumi-font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 2px 0 var(--plumi-shadow, rgba(0,0,0,0.18));
+  transition: transform 0.06s ease;
+}
+.plumi-ck:active { transform: translateY(1.5px); box-shadow: none; }
+.plumi-ck.op { background: var(--surface-subtle); }
+.plumi-ck.fn { background: var(--accent-soft); color: var(--accent-ink); font-size: 11px; }
+.plumi-ck.ac { background: var(--danger-soft); color: var(--danger); }
+.plumi-ck.eq { background: var(--plumi-btn-primary-bg, var(--accent)); color: var(--plumi-btn-primary-ink, #fff); }
+.plumi-basen-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 12px;
+  font-family: var(--plumi-font-mono);
+}
+.plumi-basen-row.active {
+  background: rgba(50, 102, 163, 0.18);
+  font-weight: 800;
+}
+.plumi-bits-strip {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 3px;
+  margin: 7px 0;
+}
+.plumi-bit {
+  text-align: center;
+  padding: 4px 0;
+  border-radius: 6px;
+  border: 1.5px solid var(--border-soft, var(--border));
+  background: var(--surface-subtle);
+  font-family: var(--plumi-font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.plumi-bit.on {
+  background: var(--plumi-royal);
+  color: #FFFFFF;
+  border-color: var(--border);
+}
+
+/* ── 4-Tier Specification Topic Mastery Map ─────────────────────────── */
+.plumi-mastery-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+.plumi-mastery-dot {
+  display: inline-block;
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  border: 1px solid rgba(74, 58, 54, 0.35);
+  vertical-align: -1px;
+  margin-right: 4px;
+}
+.plumi-tier-unseen { background: var(--plumi-unseen, #EFE5D0); color: var(--ink); }
+.plumi-tier-needs { background: #E0605A; color: #FFFFFF; }
+.plumi-tier-rusty { background: #F0A53A; color: #3B2400; }
+.plumi-tier-dev { background: #A9CBEB; color: #1A365D; }
+.plumi-tier-strong { background: #3D6FD6; color: #FFFFFF; }
+
+.plumi-mastery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+  gap: 9px;
+}
+.plumi-mastery-tile {
+  text-align: left;
+  padding: 10px 11px;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  box-shadow: 0 3px 0 var(--plumi-shadow, rgba(0,0,0,0.16));
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: transform 0.08s ease;
+}
+.plumi-mastery-tile:hover { transform: translateY(-1.5px); }
+.plumi-mastery-tile .pmt-code {
+  font-family: var(--plumi-font-mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  opacity: 0.9;
+}
+.plumi-mastery-tile .pmt-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.plumi-mastery-tile .pmt-meta {
+  font-size: 10.5px;
+  font-family: var(--plumi-font-mono);
+  opacity: 0.9;
+  margin-top: auto;
+}
+
+.plumi-targeted-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+  border-radius: 14px;
+  border: 2px solid var(--border);
+  background: var(--accent-soft);
+  box-shadow: 0 3.5px 0 var(--plumi-shadow, rgba(0,0,0,0.14));
+  margin-bottom: 14px;
+}
+
+/* ── Flashcards: Lined Index Card & Progress Squares ────────────────── */
+.plumi-progress-squares {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 12px;
+}
+.plumi-psq {
+  min-width: 26px;
+  height: 26px;
+  padding: 0 5px;
+  border-radius: 7px;
+  border: 1.5px solid var(--border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--plumi-font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--surface);
+  color: var(--ink-secondary);
+}
+.plumi-psq.current {
+  background: var(--plumi-gold);
+  color: #4A3A36;
+  transform: scale(1.08);
+  box-shadow: 0 2px 0 var(--plumi-shadow, #5B4741);
+}
+.plumi-psq.g1 { background: #E0605A; color: #FFFFFF; }
+.plumi-psq.g2 { background: #F0A53A; color: #3B2400; }
+.plumi-psq.g3 { background: #7CC6C2; color: #163A38; }
+.plumi-psq.g4 { background: #3D6FD6; color: #FFFFFF; }
+
+.plumi-index-card {
+  position: relative;
+  background-color: var(--surface) !important;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 27px,
+    rgba(169, 203, 235, 0.34) 27px 28px
+  ) !important;
+  border: 2px solid var(--border) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 5px 0 var(--plumi-shadow, rgba(0,0,0,0.16)) !important;
+  padding-top: 28px !important;
+}
+body[data-theme="dark"] .plumi-index-card {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 27px,
+    rgba(143, 184, 232, 0.08) 27px 28px
+  ) !important;
+}
+.plumi-index-card::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-1.5deg);
+  width: 84px;
+  height: 20px;
+  background: var(--plumi-tape, rgba(242, 201, 107, 0.6));
+  border: 1px solid rgba(91, 71, 65, 0.32);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+/* ── Floating Set Builder Tray (Explore) ────────────────────────────── */
+.plumi-set-tray,
+body[data-style="notebook"] .floating-selection-bar {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 150;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  background: var(--surface);
+  color: var(--ink);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 5px 0 var(--plumi-shadow, #5B4741), 0 18px 36px rgba(0,0,0,0.18);
+  max-width: calc(100vw - 32px);
+}
+body.q-fullscreen-mode .plumi-set-tray { display: none !important; }
+
+/* ── Typed Answer Scratchbox & Diagnostic Chips (Solve) ─────────────── */
+.plumi-scratch-textarea {
+  width: 100%;
+  min-height: 118px;
+  font-family: var(--plumi-font-mono);
+  font-size: 13px;
+  line-height: 24px;
+  padding: 8px 12px;
+  background-color: var(--surface);
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 23px,
+    rgba(169, 203, 235, 0.38) 23px 24px
+  );
+  border: 2px solid var(--border-soft, var(--border));
+  border-radius: 11px;
+  resize: vertical;
+}
+.plumi-diag-chip {
+  padding: 4px 10px;
+  font-size: 11.5px;
+  font-weight: 650;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-soft, var(--border));
+  background: var(--surface-subtle);
+  color: var(--ink-secondary);
+  cursor: pointer;
+}
+.plumi-diag-chip:hover {
+  border-color: var(--border);
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.plumi-diag-chip.active {
+  background: var(--plumi-coral);
+  color: #FFFFFF;
+  border-color: var(--border);
+}
+
+/* ── Revision Mini-Games Arena ──────────────────────────────────────── */
+.plumi-game-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+}
+.plumi-game-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  cursor: pointer;
+}
+.plumi-game-arena {
+  max-width: 780px;
+  margin: 0 auto;
+}
+.plumi-game-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--surface-subtle);
+  border: 2px solid var(--border);
+  margin-bottom: 14px;
+  font-family: var(--plumi-font-mono);
+  font-weight: 700;
+}
+.plumi-game-options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 14px;
+}
+@media (max-width: 640px) {
+  .plumi-game-options { grid-template-columns: 1fr; }
+}
+.plumi-game-opt {
+  text-align: left;
+  padding: 14px 16px;
+  border-radius: 13px;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 0 3px 0 var(--plumi-shadow, rgba(0,0,0,0.16));
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: transform 0.08s ease, background 0.12s ease;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.plumi-game-opt:hover:not(:disabled) {
+  background: var(--accent-soft);
+  transform: translateY(-1px);
+}
+.plumi-game-opt.correct {
+  background: #256F4B !important;
+  color: #FFFFFF !important;
+  border-color: #1A4E35 !important;
+}
+.plumi-game-opt.wrong {
+  background: #E0605A !important;
+  color: #FFFFFF !important;
+  border-color: #9C2F2A !important;
+}
+.plumi-game-key {
+  min-width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: var(--surface-subtle);
+  border: 1.5px solid var(--border-soft, var(--border));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--plumi-font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--ink);
+  flex-shrink: 0;
+}
+.plumi-game-opt.correct .plumi-game-key,
+.plumi-game-opt.wrong .plumi-game-key {
+  background: rgba(255,255,255,0.22);
+  color: #FFFFFF;
+  border-color: rgba(255,255,255,0.45);
+}
+
+/* Mobile polish */
+@media (max-width: 720px) {
+  .plumi-style-pill .psl-text { display: none; }
+  .plumi-timer-btn .ptl-text { display: none; }
+  .plumi-calc-tab { bottom: 14px; padding: 8px 7px; }
+}
