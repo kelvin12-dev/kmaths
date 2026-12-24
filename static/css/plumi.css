@@ -1030,8 +1030,12 @@ body[data-style="scenic"] .question-canvas {
   white-space: nowrap;
 }
 body[data-style="plain"] .plumi-top-streak,
-body[data-style="notebook"] .plumi-top-streak,
-body[data-style="notebook"] .plumi-scenic-hub {
+body[data-style="notebook"] .plumi-top-streak {
+  display: none;
+}
+
+/* Scenic Today Hub */
+.plumi-scenic-hub {
   max-width: 780px;
   margin: 12px auto 26px;
   display: flex;
