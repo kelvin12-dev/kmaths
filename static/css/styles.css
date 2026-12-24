@@ -613,15 +613,20 @@ th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color
     position: fixed;
     top: 0;
     bottom: 0;
-    left: -270px;
+    left: 0;
+    transform: translateX(-108%);
+    visibility: hidden;
+    pointer-events: none;
     height: 100vh;
     height: 100dvh;
     z-index: 60;
     box-shadow: none;
-    transition: left 0.2s ease;
+    transition: transform 0.2s ease, visibility 0.2s ease;
   }
   .sidebar.open {
-    left: 0;
+    transform: translateX(0);
+    visibility: visible;
+    pointer-events: auto;
     box-shadow: 10px 0 32px rgba(15, 23, 42, 0.25);
   }
   .sidebar-backdrop.open {
@@ -1257,35 +1262,25 @@ body[data-theme="dark"] .resource-hub-paywall-overlay {
   transition: width 0.18s ease, padding 0.18s ease, left 0.2s ease;
 }
 
-/* Desktop Collapsible Icon Rail */
+/* Desktop Full-Close Sidebar (no leftover mini-rail or peeking buttons) */
 @media (min-width: 961px) {
-  body.sidebar-collapsed .sidebar {
-    width: 68px;
-    padding: 16px 10px;
+  body.sidebar-collapsed .sidebar,
+  body.plumi-lock-in .sidebar {
+    width: 0 !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    overflow: hidden !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
   }
-  body.sidebar-collapsed .brand {
-    flex-direction: column;
-    gap: 8px;
-    padding: 2px 0 12px;
+  body.sidebar-collapsed .mobile-menu-btn,
+  body.plumi-lock-in .mobile-menu-btn {
+    display: inline-flex !important;
     align-items: center;
-  }
-  body.sidebar-collapsed .brand-text,
-  body.sidebar-collapsed .nav-group-label,
-  body.sidebar-collapsed .nav-item > span:not(.nav-pill),
-  body.sidebar-collapsed .nav-pill,
-  body.sidebar-collapsed .streak-box {
-    display: none !important;
-  }
-  body.sidebar-collapsed .sidebar-collapse-btn {
-    margin-left: 0;
-  }
-  body.sidebar-collapsed .nav-item {
     justify-content: center;
-    padding: 9px;
-  }
-  body.sidebar-collapsed #theme-toggle-btn {
-    font-size: 10.5px;
-    padding: 6px 4px;
   }
 }
 @media (max-width: 960px) {
@@ -1644,7 +1639,7 @@ body[data-theme="dark"] .ah-4 { background: #4ade80; }
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 0 12px 10px;
+  margin: 0 0 8px;
   padding: 7px 11px;
   border-radius: 9px;
   border: 1px solid var(--border);

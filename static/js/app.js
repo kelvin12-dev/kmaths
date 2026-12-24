@@ -2390,8 +2390,13 @@ async function init() {
     if (btn) navigate(btn.dataset.view);
   });
   document.getElementById('mobile-menu-btn')?.addEventListener('click', () => {
-    const isOpen = document.getElementById('sidebar')?.classList.contains('open');
-    setSidebarOpen(!isOpen);
+    if (window.innerWidth > 960) {
+      document.body.classList.remove('plumi-lock-in');
+      applySidebarCollapsed(false);
+    } else {
+      const isOpen = document.getElementById('sidebar')?.classList.contains('open');
+      setSidebarOpen(!isOpen);
+    }
   });
   document.getElementById('sidebar-backdrop')?.addEventListener('click', () => setSidebarOpen(false));
   document.getElementById('sidebar-close-btn')?.addEventListener('click', () => setSidebarOpen(false));
