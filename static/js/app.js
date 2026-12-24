@@ -411,7 +411,10 @@ function applyCrispScanSizing(img) {
   const isTb = src.includes('/textbooks/') || src.includes('/solution_crops/');
   const estDpi = isTb ? 230 : (w > 1240 ? 230 : 175);
   const printCssW = Math.max(140, Math.round(w * (118 / estDpi)));
-  img.style.width = `${printCssW}px`;
+  const fsCssW = Math.max(220, Math.round(w * (190 / estDpi)));
+  img.style.setProperty('--scan-w', `${printCssW}px`);
+  img.style.setProperty('--scan-fs-w', `${fsCssW}px`);
+  img.style.width = 'var(--scan-w)';
   img.style.maxWidth = '100%';
   img.style.height = 'auto';
 }
