@@ -551,7 +551,11 @@ async function buildStepTypesetPngCanvas(q, qNum) {
   }
 
   const mdHtml = (md) => {
-    const htmlStr = formatMarkdownMath(applyStepSlantedIneq(md));
+    // Collapse single line breaks directly adjacent to $$...$$ so formatMarkdownMath doesn't emit extra <br> around display math blocks
+    const cleanMd = applyStepSlantedIneq(md)
+      .replace(/[ \t]*\n[ \t]*(\$\$[\s\S]*?\$\$)/g, ' $1')
+      .replace(/(\$\$[\s\S]*?\$\$)[ \t]*\n[ \t]*(?!\n)/g, '$1 ');
+    const htmlStr = formatMarkdownMath(cleanMd);
     return htmlStr.replace(/(?<!\$)\$(?!\$)((?:\\.|[^$\\])+?)\$([.,;:!?])/g, '<span style="white-space:nowrap;">$$$1$$$2</span>');
   };
   const partRowHtml = (lblHtml, contentHtml, leftPadPx, lblWidthPx) => `
@@ -627,18 +631,19 @@ async function buildStepTypesetPngCanvas(q, qNum) {
       font-size: 14.545px !important;
       line-height: 1.242 !important;
       color: #000000 !important;
+      word-spacing: -0.025em;
       text-rendering: geometricPrecision;
       font-kerning: normal;
     }
     .step-2022-q p {
       margin: 0 0 8.5px !important;
-      text-align: justify;
-      text-justify: inter-word;
+      text-align: left;
     }
     .step-2022-q p:last-child { margin-bottom: 0 !important; }
     .step-2022-q .katex {
       font-size: 1.0em !important;
       line-height: 1.0 !important;
+      word-spacing: normal;
     }
     .step-2022-q .katex-display {
       margin: 14.5px 0 15.5px !important;
