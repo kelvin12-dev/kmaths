@@ -46,6 +46,7 @@ export async function renderSiklosView(container, params = {}) {
       activeTab: 'siklos_core',
       activeModuleId: '',
       topicFilter: '',
+      selectedApmTopics: [],
       searchQ: '',
       showNotes: false,
       selectedIds: [],
@@ -53,11 +54,14 @@ export async function renderSiklosView(container, params = {}) {
   }
   const st = state.siklosState;
   const selectedIds = new Set(Array.isArray(st.selectedIds) ? st.selectedIds : []);
+  const selectedApmTopics = new Set(Array.isArray(st.selectedApmTopics) ? st.selectedApmTopics : []);
   if (params.tab) {
     if (params.tab !== st.activeTab) {
       st.activeTab = params.tab;
       st.activeModuleId = params.moduleId || '';
       st.topicFilter = '';
+      st.selectedApmTopics = [];
+      selectedApmTopics.clear();
       st.showNotes = false;
     }
   }
@@ -75,10 +79,24 @@ export async function renderSiklosView(container, params = {}) {
   let searchQ = st.searchQ || '';
   let showNotes = Boolean(st.showNotes);
 
+  const getApmModule = () => rawModules.find((m) => m.id === 'siklos_apm_book') || null;
+  const getApmSections = () => getApmModule()?.apm_sections || [];
+  const getAllApmTopicsFlat = () => getApmSections().flatMap((sec) => (sec.topics || []).map((t) => ({ ...t, sectionTitle: sec.title, sectionSubtitle: sec.subtitle })));
+
+  const formatLinkedStep = (lid) => {
+    const m = /^step_(\d)_(\d{4})_q(\d+)$/i.exec(lid || '');
+    return m ? `${m[2]} STEP ${m[1]} Q${Number(m[3])}` : lid;
+  };
+  const getQStatus = (q) => {
+    const qsMap = state.bootstrap?.question_status || {};
+    return qsMap[q.id] || (q.linked_step_id ? qsMap[q.linked_step_id] : null) || null;
+  };
+
   const syncSaved = () => {
     st.activeTab = activeTab;
     st.activeModuleId = activeModuleId;
     st.topicFilter = topicFilter;
+    st.selectedApmTopics = Array.from(selectedApmTopics);
     st.searchQ = searchQ;
     st.showNotes = showNotes;
     st.selectedIds = Array.from(selectedIds);
@@ -229,7 +247,26 @@ export async function renderSiklosView(container, params = {}) {
     const topicList = Array.from(topicMap.values()).sort((a, b) => a.name.localeCompare(b.name));
     if (topicFilter && !topicMap.has(topicFilter)) topicFilter = '';
 
-    if (groupMods.length === 1 || activeModuleId) {
+    const isApmWithTopics = activeTab === 'siklos_apm' && getApmSections().length > 0;
+    if (isApmWithTopics) {
+      const sections = getApmSections();
+      const validIds = new Set(getAllApmTopicsFlat().map((t) => t.id));
+      validIds.add('__ALL_PROBLEMS__');
+      if (topicFilter && !validIds.has(topicFilter)) topicFilter = '';
+      for (const tid of Array.from(selectedApmTopics)) {
+        if (!validIds.has(tid) || tid === '__ALL_PROBLEMS__') selectedApmTopics.delete(tid);
+      }
+      topicSel.style.display = '';
+      topicSel.innerHTML = `
+        <option value="" ${topicFilter === '' ? 'selected' : ''}>All Topics — Topic Directory (${getAllApmTopicsFlat().length})</option>
+        <option value="__ALL_PROBLEMS__" ${topicFilter === '__ALL_PROBLEMS__' ? 'selected' : ''}>All 77 Problems (WP1–P75 in Book Order)</option>
+        ${sections.map((sec) => `
+          <optgroup label="${escHtml(sec.title)}">
+            ${(sec.topics || []).map((t) => `<option value="${escHtml(t.id)}" ${topicFilter === t.id ? 'selected' : ''}>${escHtml(t.title)} (${(t.question_ids || []).length})</option>`).join('')}
+          </optgroup>
+        `).join('')}
+      `;
+    } else if (groupMods.length === 1 || activeModuleId) {
       topicSel.style.display = topicList.length > 1 ? '' : 'none';
       topicSel.innerHTML = `<option value="">All Topics (${topicList.length})</option>`
         + topicList.map((t) => `<option value="${escHtml(t.id)}" ${topicFilter === t.id ? 'selected' : ''}>${escHtml(t.name)} (${t.count})</option>`).join('');
@@ -289,9 +326,20 @@ export async function renderSiklosView(container, params = {}) {
     const hasPM = Boolean(ref?.post_mortem);
     const hasHint = Boolean(q.hints?.length || ref?.comment);
     const hasSol = Boolean(q.solution_images?.length || q.latex_solution || q.solution_crops?.length);
-    const ordPrefix = orderNum != null ? `Q${orderNum} · ` : '';
+    const qStat = getQStatus(q);
+    const statusBadge = qStat
+      ? (qStat.outcome === 'solved'
+        ? `<span class="badge ok">✓ Solved (${qStat.marks}/${qStat.max_marks})</span>`
+        : (qStat.outcome === 'partial'
+          ? `<span class="badge warn">Partial (${qStat.marks}/${qStat.max_marks})</span>`
+          : `<span class="badge warn">Retry (${qStat.marks}/${qStat.max_marks})</span>`))
+      : '';
+    const ordPrefix = q.apm_code ? `${q.apm_code} · ` : (orderNum != null ? `Q${orderNum} · ` : '');
     const spoilerSafe = state.bootstrap?.settings?.spoiler_safe === 'true';
     const checked = selectedIds.has(q.id);
+    const apmTags = (activeTab === 'siklos_apm' && !spoilerSafe && Array.isArray(q.apm_topics) && q.apm_topics.length)
+      ? `<div class="flex gap-1 wrap mt-1">${q.apm_topics.slice(0, 4).map((t) => `<span class="badge" style="font-size:10.5px;">${escHtml(t.title)}${t.note ? ` · ${escHtml(t.note)}` : ''}</span>`).join('')}${q.apm_topics.length > 4 ? `<span class="muted" style="font-size:10.5px;">+${q.apm_topics.length - 4}</span>` : ''}</div>`
+      : '';
     return `
       <div class="card card-hover" data-open-qid="${escHtml(q.id)}">
         <div class="flex items-center justify-between gap-2">
@@ -300,6 +348,7 @@ export async function renderSiklosView(container, params = {}) {
               <input type="checkbox" data-sik-sel="${escHtml(q.id)}" ${checked ? 'checked' : ''} />
             </label>
             <span class="badge blue">${escHtml(ordPrefix)}${escHtml(q.paper || 'STEP')}</span>
+            ${statusBadge}
             ${spoilerSafe ? '' : `<span class="badge">${escHtml(diffLabel(q.difficulty || 3))}</span>`}
             ${hasSol ? '<span class="badge ok">Solution ✓</span>' : ''}
             ${hasHint ? '<span class="badge">Hints</span>' : ''}
@@ -311,7 +360,9 @@ export async function renderSiklosView(container, params = {}) {
           </div>
         </div>
         <div class="mt-2" style="font-weight:600;font-size:14.5px;">${escHtml(q.title)}</div>
-        ${(!spoilerSafe && q.topic_info?.name) ? `<div class="muted" style="font-size:12px;">${escHtml(q.topic_info.name)}</div>` : ''}
+        ${q.linked_step_id ? `<div class="muted mt-1" style="font-size:11.5px;color:var(--ok);font-weight:600;">Counts in Matrix: ${escHtml(formatLinkedStep(q.linked_step_id))}</div>` : ''}
+        ${(!spoilerSafe && q.topic_info?.name && activeTab !== 'siklos_apm') ? `<div class="muted" style="font-size:12px;">${escHtml(q.topic_info.name)}</div>` : ''}
+        ${apmTags}
         ${renderQuestionPreviewHtml(q)}
         <div class="mt-2 flex items-center justify-between">
           <span class="muted" style="font-size:11.5px;">${q.latex_question ? 'Original Scan &amp; Modern Font' : 'Typeset LaTeX Scan'}</span>
@@ -412,12 +463,185 @@ export async function renderSiklosView(container, params = {}) {
     const ql = searchQ.trim().toLowerCase();
 
     const matchesQ = (q, mod) => {
-      if (topicFilter && q.topic !== topicFilter) return false;
+      if (activeTab === 'siklos_apm' && getApmSections().length > 0) {
+        if (topicFilter && topicFilter !== '__ALL_PROBLEMS__') {
+          if (topicFilter === '__MULTI_APM__') {
+            if (!(q.apm_topic_ids || []).some((tid) => selectedApmTopics.has(tid))) return false;
+          } else if (!(q.apm_topic_ids || []).includes(topicFilter)) {
+            return false;
+          }
+        }
+      } else if (topicFilter && q.topic !== topicFilter) {
+        return false;
+      }
       if (!ql) return true;
       const refTxt = (q.siklos_refs || []).map((r) => r._search_text || '').join(' ');
-      const hay = `${mod?.title || ''} ${q.title || ''} ${q.plain_text || ''} ${q.topic_info?.name || ''} ${refTxt}`.toLowerCase();
+      const apmTxt = (q.apm_topics || []).map((t) => `${t.title} ${t.section} ${t.note || ''}`).join(' ');
+      const hay = `${mod?.title || ''} ${q.apm_code || ''} ${q.title || ''} ${q.plain_text || ''} ${q.topic_info?.name || ''} ${apmTxt} ${refTxt}`.toLowerCase();
       return hay.includes(ql);
     };
+
+    // Siklos Booklet 2 (APM) Topic Directory View (6 sections / 35 selectable topics!)
+    const apmSections = activeTab === 'siklos_apm' ? getApmSections() : [];
+    if (apmSections.length > 0 && !topicFilter && !ql) {
+      const apmMod = getApmModule();
+      const allFlat = getAllApmTopicsFlat();
+      const getSelectedQids = () => {
+        const s = new Set();
+        for (const t of allFlat) {
+          if (selectedApmTopics.has(t.id)) {
+            for (const id of (t.question_ids || [])) s.add(id);
+          }
+        }
+        return (apmMod?.question_ids || []).filter((id) => s.has(id));
+      };
+      const multiQids = getSelectedQids();
+      visibleQuestions = (apmMod?.question_ids || []).map((id) => itemsById[id]).filter(Boolean);
+      const totalDone = visibleQuestions.filter((q) => Boolean(getQStatus(q))).length;
+
+      resultsWrap.innerHTML = `
+        <div class="card mb-2" style="padding:14px 16px;border-left:4px solid var(--accent);">
+          <div class="flex items-center justify-between wrap gap-2">
+            <div>
+              <div style="font-weight:700;font-size:15.5px;">Stephen Siklos — Advanced Problems in Mathematics (2019 Edition)</div>
+              <div class="muted mt-1" style="font-size:12.5px;">
+                35 selectable topics across 6 sections · ${totalDone}/${visibleQuestions.length} problems attempted (linked problems count directly in the STEP Progress Matrix).
+                A few older Paper I problems (<strong>P25, P51</strong> volumes of revolution; <strong>P64</strong> elastic strings; <strong>P68</strong> Poisson) are grouped under Further Maths for post-2017 specs.
+              </div>
+            </div>
+            <div class="flex gap-2 wrap">
+              <button type="button" class="btn btn-sm" id="apm-open-all-btn">Browse All 77 Problems (WP1–P75) →</button>
+              <button type="button" class="btn-primary btn-sm" id="apm-open-multi-btn" ${multiQids.length ? '' : 'disabled'}>Open Selected Topics (${selectedApmTopics.size} · ${multiQids.length} Qs)</button>
+            </div>
+          </div>
+          ${selectedApmTopics.size > 0 ? `
+            <div class="flex items-center gap-2 wrap mt-2">
+              <button type="button" class="btn-ghost btn-sm" id="apm-clear-topics-btn">Clear Topic Selection</button>
+              <button type="button" class="btn btn-sm" id="apm-sit-multi-btn">Sit Selected Online (${multiQids.length} Qs)</button>
+              <button type="button" class="btn btn-sm" id="apm-pdf-multi-btn">Download Selected PDF</button>
+            </div>
+          ` : ''}
+        </div>
+        <div style="display:flex;flex-direction:column;gap:18px;">
+          ${apmSections.map((sec) => `
+            <div>
+              <div class="flex items-center justify-between wrap gap-2 mb-2">
+                <div>
+                  <div style="font-weight:700;font-size:15px;">${escHtml(sec.title)}</div>
+                  <div class="muted" style="font-size:12px;">${escHtml(sec.subtitle || '')}</div>
+                </div>
+                <span class="badge blue">${(sec.topics || []).length} topics</span>
+              </div>
+              <div class="grid-2">
+                ${(sec.topics || []).map((t) => {
+                  const tQs = (t.question_ids || []).map((id) => itemsById[id]).filter(Boolean);
+                  const tDone = tQs.filter((q) => Boolean(getQStatus(q))).length;
+                  const tChecked = selectedApmTopics.has(t.id);
+                  return `
+                    <div class="card card-hover" data-apm-open-topic="${escHtml(t.id)}">
+                      <div class="flex items-center justify-between gap-2">
+                        <label class="flex items-center gap-2" style="font-size:12px;font-weight:600;cursor:pointer;" data-stop="1">
+                          <input type="checkbox" data-apm-chk="${escHtml(t.id)}" ${tChecked ? 'checked' : ''} />
+                          <span>Combine</span>
+                        </label>
+                        <div class="badge-row">
+                          <span class="badge blue">${tQs.length} ${tQs.length === 1 ? 'problem' : 'problems'}</span>
+                          <span class="badge ${tDone === tQs.length && tQs.length > 0 ? 'ok' : ''}">${tDone}/${tQs.length} done</span>
+                        </div>
+                      </div>
+                      <div class="mt-2" style="font-weight:700;font-size:14.5px;">${escHtml(t.title)}</div>
+                      ${t.note ? `<div class="muted" style="font-size:11.5px;font-style:italic;">${escHtml(t.note)}</div>` : ''}
+                      <div class="muted mt-1" style="font-size:12px;">${escHtml((t.codes || []).join(', '))}</div>
+                      <div class="mt-3 flex items-center justify-between gap-2 wrap" data-stop="1">
+                        <button type="button" class="btn-primary btn-sm" data-apm-open-topic="${escHtml(t.id)}">Open Topic →</button>
+                        <div class="flex gap-1">
+                          <button type="button" class="btn btn-sm" data-apm-sit-topic="${escHtml(t.id)}">Sit Online</button>
+                          <button type="button" class="btn-ghost btn-sm" data-apm-pdf-topic="${escHtml(t.id)}">PDF</button>
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      bindResultEvents(groupMods);
+      resultsWrap.querySelector('#apm-open-all-btn')?.addEventListener('click', () => {
+        topicFilter = '__ALL_PROBLEMS__';
+        syncModuleAndTopicControls();
+        renderResults();
+        window.scrollTo(0, 0);
+      });
+      resultsWrap.querySelector('#apm-clear-topics-btn')?.addEventListener('click', () => {
+        selectedApmTopics.clear();
+        syncSaved();
+        renderResults();
+      });
+      resultsWrap.querySelector('#apm-open-multi-btn')?.addEventListener('click', () => {
+        if (!selectedApmTopics.size) return;
+        topicFilter = '__MULTI_APM__';
+        syncSaved();
+        renderResults();
+        window.scrollTo(0, 0);
+      });
+      resultsWrap.querySelector('#apm-sit-multi-btn')?.addEventListener('click', () => {
+        if (!multiQids.length) return;
+        navigate('timed_exam', {
+          questionIds: multiQids,
+          title: `Siklos APM — ${selectedApmTopics.size} Selected Topics`,
+          subtitle: 'Stephen Siklos Advanced Problems in Mathematics',
+          paperType: 'step',
+          untimed: true,
+        });
+      });
+      resultsWrap.querySelector('#apm-pdf-multi-btn')?.addEventListener('click', () => {
+        if (!multiQids.length) return;
+        downloadModulePdf(multiQids, `Siklos APM — ${selectedApmTopics.size} Topics`, 'kmaths_siklos_apm_selected');
+      });
+      resultsWrap.querySelectorAll('[data-apm-chk]').forEach((cb) => {
+        cb.addEventListener('change', (e) => {
+          if (e.target.checked) selectedApmTopics.add(cb.dataset.apmChk);
+          else selectedApmTopics.delete(cb.dataset.apmChk);
+          syncSaved();
+          renderResults();
+        });
+      });
+      resultsWrap.querySelectorAll('[data-apm-open-topic]').forEach((el) => {
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          topicFilter = el.dataset.apmOpenTopic;
+          syncModuleAndTopicControls();
+          renderResults();
+          window.scrollTo(0, 0);
+        });
+      });
+      resultsWrap.querySelectorAll('[data-apm-sit-topic]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const t = allFlat.find((x) => x.id === btn.dataset.apmSitTopic);
+          if (!t?.question_ids?.length) return;
+          navigate('timed_exam', {
+            questionIds: t.question_ids,
+            title: `Siklos APM — ${t.title}`,
+            subtitle: t.sectionTitle || 'Stephen Siklos Book 2',
+            paperType: 'step',
+            untimed: true,
+          });
+        });
+      });
+      resultsWrap.querySelectorAll('[data-apm-pdf-topic]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const t = allFlat.find((x) => x.id === btn.dataset.apmPdfTopic);
+          if (!t?.question_ids?.length) return;
+          downloadModulePdf(t.question_ids, `Siklos APM — ${t.title}`, `kmaths_${t.id}`, btn);
+        });
+      });
+      return;
+    }
 
     // Multi-module tab Directory View (arranged strictly BY MODULE, not a flat question dump!)
     if (groupMods.length > 1 && !activeModuleId && !ql) {
@@ -523,7 +747,38 @@ export async function renderSiklosView(container, params = {}) {
     const nextMod = (modIdx >= 0 && modIdx < groupMods.length - 1) ? groupMods[modIdx + 1] : null;
     const hasModNotes = Boolean(chosen && ((chosen.notes_images && chosen.notes_images.length) || (chosen.notes_text || '').trim()));
 
-    const modHeaderBar = (groupMods.length > 1 && chosen) ? `
+    const apmSingleTopic = (apmSections.length > 0 && topicFilter && topicFilter !== '__ALL_PROBLEMS__' && topicFilter !== '__MULTI_APM__')
+      ? getAllApmTopicsFlat().find((t) => t.id === topicFilter)
+      : null;
+    const apmTopicHeaderBar = (apmSections.length > 0 && topicFilter) ? `
+      <div class="card mb-2" style="padding:14px 16px;">
+        <div class="flex items-center justify-between wrap gap-2">
+          <div class="flex items-center gap-2 wrap">
+            <button type="button" class="btn btn-sm" id="apm-back-topics-btn">← All 35 Topics</button>
+            <div>
+              <div style="font-weight:700;font-size:15.5px;">${escHtml(
+                topicFilter === '__ALL_PROBLEMS__'
+                  ? 'All 77 Problems (WP1–P75 in Book Order)'
+                  : (topicFilter === '__MULTI_APM__'
+                    ? `Combined Selection (${selectedApmTopics.size} Topics)`
+                    : `${apmSingleTopic?.title || 'Topic'}`)
+              )}</div>
+              <div class="muted" style="font-size:12px;">${escHtml(
+                apmSingleTopic
+                  ? `${apmSingleTopic.sectionTitle} · ${(apmSingleTopic.codes || []).join(', ')} · ${list.length} problems`
+                  : `${list.length} problems`
+              )}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 wrap">
+            <button type="button" class="btn btn-sm" id="apm-sit-current-btn">Sit Online</button>
+            <button type="button" class="btn-primary btn-sm" id="apm-pdf-current-btn">Download Topic PDF</button>
+          </div>
+        </div>
+      </div>
+    ` : '';
+
+    const modHeaderBar = apmTopicHeaderBar || ((groupMods.length > 1 && chosen) ? `
       <div class="card mb-2" style="padding:14px 16px;">
         <div class="flex items-center justify-between wrap gap-2">
           <div class="flex items-center gap-2 wrap">
@@ -542,11 +797,17 @@ export async function renderSiklosView(container, params = {}) {
           </div>
         </div>
       </div>
-    ` : '';
+    ` : '');
 
     if (!list.length) {
       resultsWrap.innerHTML = `${modHeaderBar}<div class="card"><div style="font-weight:600;">No matching Siklos / module questions</div></div>`;
       bindResultEvents(groupMods);
+      resultsWrap.querySelector('#apm-back-topics-btn')?.addEventListener('click', () => {
+        topicFilter = '';
+        syncModuleAndTopicControls();
+        renderResults();
+        window.scrollTo(0, 0);
+      });
       return;
     }
 
@@ -558,6 +819,25 @@ export async function renderSiklosView(container, params = {}) {
       </div>
     `;
     bindResultEvents(groupMods);
+    resultsWrap.querySelector('#apm-back-topics-btn')?.addEventListener('click', () => {
+      topicFilter = '';
+      syncModuleAndTopicControls();
+      renderResults();
+      window.scrollTo(0, 0);
+    });
+    resultsWrap.querySelector('#apm-sit-current-btn')?.addEventListener('click', () => {
+      if (!list.length) return;
+      navigate('timed_exam', {
+        questionIds: list.map((x) => x.id),
+        title: `Siklos APM — ${apmSingleTopic?.title || 'Selected Problems'}`,
+        subtitle: apmSingleTopic?.sectionTitle || 'Stephen Siklos Book 2',
+        paperType: 'step',
+        untimed: true,
+      });
+    });
+    resultsWrap.querySelector('#apm-pdf-current-btn')?.addEventListener('click', (e) => {
+      downloadModulePdf(list.map((x) => x.id), `Siklos APM — ${apmSingleTopic?.title || 'Selected Problems'}`, `kmaths_${apmSingleTopic?.id || 'siklos_apm_topic'}`, e.currentTarget);
+    });
   };
 
   container.querySelectorAll('[data-sik-tab]').forEach((btn) => {

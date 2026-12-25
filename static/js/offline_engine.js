@@ -767,7 +767,10 @@ async function ensureCatalogLoaded() {
     mem.searchIndex = new Map();
     mem.stepLvlIndex = new Map();
     mem.topicCounts = new Map();
+    mem.equivGroupMap = new Map();
+    mem.equivGroupsList = [];
     mem.facetsCache = null;
+    const canonMembers = new Map();
     for (const q of mem.catalog) {
       mem.qMap.set(q.id, q);
       mem.searchIndex.set(
@@ -786,6 +789,21 @@ async function ensureCatalogLoaded() {
       if (!isNonAqaDiscrete(q)) {
         const tk = `${q.track || ''}|${q.topic || ''}`;
         mem.topicCounts.set(tk, (mem.topicCounts.get(tk) || 0) + 1);
+      }
+      const lid = String(q.linked_step_id || '').trim();
+      if (lid && lid !== q.id) {
+        if (!canonMembers.has(lid)) canonMembers.set(lid, new Set([lid]));
+        canonMembers.get(lid).add(q.id);
+      }
+    }
+    for (const [canon, members] of canonMembers.entries()) {
+      const ordered = [
+        ...(mem.qMap.has(canon) ? [canon] : []),
+        ...Array.from(members).filter((m) => m !== canon).sort(),
+      ];
+      if (ordered.length > 1) {
+        mem.equivGroupsList.push(ordered);
+        for (const m of ordered) mem.equivGroupMap.set(m, ordered);
       }
     }
     return mem.catalog;
@@ -815,15 +833,26 @@ function getSettingsDict() {
   return out;
 }
 
+function getEquivIdsLocal(qid) {
+  return mem.equivGroupMap?.get(qid) || [qid];
+}
+
 function enrichQuestion(q) {
   if (!q) return null;
+  const equivIds = getEquivIdsLocal(q.id);
+  const equivSet = new Set(equivIds);
   const ovr = (mem.tables.crop_overrides || []).find((r) => r.question_id === q.id);
-  const noteRow = (mem.tables.question_notes || []).find((r) => r.question_id === q.id);
+  let noteRow = (mem.tables.question_notes || []).find((r) => r.question_id === q.id);
+  if ((!noteRow || !(noteRow.key_idea || '').trim()) && equivIds.length > 1) {
+    noteRow = (mem.tables.question_notes || [])
+      .filter((r) => equivSet.has(r.question_id) && (r.key_idea || '').trim())
+      .sort((a, b) => (b.updated_at || '').localeCompare(a.updated_at || ''))[0] || noteRow;
+  }
   const atts = (mem.tables.attempts || [])
-    .filter((a) => a.question_id === q.id)
+    .filter((a) => equivSet.has(a.question_id))
     .sort((a, b) => (b.attempted_at || '').localeCompare(a.attempted_at || ''))
-    .slice(0, 5);
-  const inWrong = (mem.tables.wrong_queue || []).some((w) => w.question_id === q.id && w.status === 'active');
+    .slice(0, 10);
+  const inWrong = (mem.tables.wrong_queue || []).some((w) => equivSet.has(w.question_id) && w.status === 'active');
 
   const item = {
     ...q,
@@ -1323,6 +1352,26 @@ function computeAnalyticsLocal() {
     topicAgg[t].times.push(tSec);
     if (!topicAgg[t].lastSeen || dstr > topicAgg[t].lastSeen) topicAgg[t].lastSeen = dstr;
     if (dstr >= cutoff14) topicAgg[t].covered14 = true;
+  }
+
+  // Propagate merged questionStatus bidirectionally across Siklos/STEP Module <-> canonical STEP groups
+  for (const grp of (mem.equivGroupsList || [])) {
+    const present = grp.map((m) => questionStatus[m]).filter(Boolean);
+    if (!present.length) continue;
+    let latest = present[0];
+    let totalAtt = 0;
+    for (const p of present) {
+      totalAtt += Number(p.attempts || 0);
+      if ((p.last_at || '') >= (latest.last_at || '')) latest = p;
+    }
+    const merged = {
+      outcome: latest.outcome,
+      marks: latest.marks,
+      max_marks: latest.max_marks,
+      attempts: totalAtt,
+      last_at: latest.last_at || '',
+    };
+    for (const m of grp) questionStatus[m] = { ...merged };
   }
 
   for (const da of Object.values(dailyActivity)) da.minutes = Math.round(da.minutes);
@@ -2173,15 +2222,18 @@ function recordAttemptLocal(body) {
     if (ni >= 0) mem.tables.question_notes[ni] = { question_id: qid, key_idea: keyIdea, updated_at: ts };
     else mem.tables.question_notes.push({ question_id: qid, key_idea: keyIdea, updated_at: ts });
   }
+  const equivIds = getEquivIdsLocal(qid);
+  const equivSet = new Set(equivIds);
   const tstr = todayStr();
   for (const d of mem.tables.daily_sets) {
-    if (d.date_str === tstr && d.question_id === qid) d.status = 'done';
+    if (d.date_str === tstr && equivSet.has(d.question_id)) d.status = 'done';
   }
   let wqAction = 'none';
   let targetSun = null;
   if (outcome === 'wrong' || (outcome === 'partial' && (maxMarks ? marksAwarded / maxMarks : 0) < 0.5)) {
     targetSun = sundayIn4WeeksStr();
-    const ex = mem.tables.wrong_queue.find((w) => w.question_id === qid);
+    const ex = mem.tables.wrong_queue.find((w) => equivSet.has(w.question_id) && w.status === 'active')
+      || mem.tables.wrong_queue.find((w) => equivSet.has(w.question_id));
     if (ex) {
       const wasActive = ex.status === 'active';
       ex.status = 'active';
@@ -2190,15 +2242,20 @@ function recordAttemptLocal(body) {
       ex.last_attempt_id = rec.id;
       wqAction = wasActive ? 'pushed_4w_sunday' : 'added';
     } else {
+      const wqTargetId = q.linked_step_id ? equivIds[0] : qid;
       mem.tables.wrong_queue.push({
-        question_id: qid, track: q.track, topic: q.topic, added_at: ts,
+        question_id: wqTargetId, track: q.track, topic: q.topic, added_at: ts,
         scheduled_sunday: targetSun, retry_count: 0, status: 'active', last_attempt_id: rec.id,
       });
       wqAction = 'added';
     }
   } else if (outcome === 'solved' && confidence !== 'blind_guess') {
-    const ex = mem.tables.wrong_queue.find((w) => w.question_id === qid && w.status === 'active');
-    if (ex) { ex.status = 'graduated'; wqAction = 'graduated'; }
+    for (const w of mem.tables.wrong_queue) {
+      if (equivSet.has(w.question_id) && w.status === 'active') {
+        w.status = 'graduated';
+        wqAction = 'graduated';
+      }
+    }
   }
   return {
     ok: true,
@@ -2542,18 +2599,25 @@ async function handleApiLocally(urlStr, opts = {}) {
     const latestOutcome = new Map();
     const latestAt = new Map();
     for (const a of (mem.tables.attempts || [])) {
-      attIds.add(a.question_id);
       const t = a.attempted_at || '';
-      if (!latestAt.has(a.question_id) || t >= latestAt.get(a.question_id)) {
-        latestAt.set(a.question_id, t);
-        latestOutcome.set(a.question_id, a.outcome);
+      for (const eqid of getEquivIdsLocal(a.question_id)) {
+        attIds.add(eqid);
+        if (!latestAt.has(eqid) || t >= latestAt.get(eqid)) {
+          latestAt.set(eqid, t);
+          latestOutcome.set(eqid, a.outcome);
+        }
       }
     }
     const solvedIds = new Set();
     for (const [qid, out] of latestOutcome.entries()) {
       if (out === 'solved') solvedIds.add(qid);
     }
-    const wrongIds = new Set((mem.tables.wrong_queue || []).filter((w) => w.status === 'active').map((w) => w.question_id));
+    const wrongIds = new Set();
+    for (const w of (mem.tables.wrong_queue || [])) {
+      if (w.status === 'active') {
+        for (const eqid of getEquivIdsLocal(w.question_id)) wrongIds.add(eqid);
+      }
+    }
     let bookmarkedIds = new Set();
     if (statusFilter === 'bookmarked') {
       try {
