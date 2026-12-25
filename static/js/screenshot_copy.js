@@ -143,6 +143,7 @@ export async function rasterizeHtmlToPngBlob(
     fontFamily = '"KaTeX_Main","Computer Modern Serif",Georgia,"Times New Roman",serif',
     fontSize = '16px',
     lineHeight = '1.72',
+    extraCss = '',
   } = {},
 ) {
   await ensureHtmlToImage();
@@ -162,13 +163,23 @@ export async function rasterizeHtmlToPngBlob(
     const styleTag = document.createElement('style');
     styleTag.textContent = fontCss + `
       .q-screenshot-stage{background:#ffffff;color:#111827;padding:${padding};font-family:${fontFamily};box-sizing:border-box;}
-      .math-prose{font-family:${fontFamily};font-size:${fontSize};line-height:${lineHeight};color:#111827;}
-      .math-prose p{margin:0 0 10px;}
-      .math-prose p:last-child{margin-bottom:0;}
+      .q-screenshot-stage .math-prose{font-family:${fontFamily};font-size:${fontSize};line-height:${lineHeight};color:#111827;}
+      .q-screenshot-stage .math-prose p{margin:0 0 10px;}
+      .q-screenshot-stage .math-prose p:last-child{margin-bottom:0;}
       .solution-diagram-img{max-width:100%;height:auto;border:none !important;padding:0 !important;}
+      ${extraCss}
     `;
     stage.prepend(styleTag);
     await inlineImagesInside(stage);
+    if (document.fonts?.load) {
+      await Promise.allSettled([
+        document.fonts.load('400 15px KaTeX_Main'),
+        document.fonts.load('700 15px KaTeX_Main'),
+        document.fonts.load('italic 400 15px KaTeX_Main'),
+        document.fonts.load('italic 400 15px KaTeX_Math'),
+        document.fonts.load('400 15px KaTeX_AMS'),
+      ]);
+    }
     await document.fonts?.ready;
     if (!window.htmlToImage?.toBlob) {
       throw new Error('Screenshot library not loaded');

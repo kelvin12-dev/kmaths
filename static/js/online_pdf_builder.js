@@ -491,7 +491,7 @@ function stripStepCitationTag(tex) {
 
 function applyStepSlantedIneq(tex) {
   if (!tex) return '';
-  return String(tex)
+  let s = String(tex)
     .replace(/⩽/g, '$\\leqslant$')
     .replace(/⩾/g, '$\\geqslant$')
     .replace(/≤/g, '$\\leqslant$')
@@ -500,6 +500,9 @@ function applyStepSlantedIneq(tex) {
     .replace(/\\leq(?![a-zA-Z])/g, '\\leqslant')
     .replace(/\\ge(?![a-zA-Z])/g, '\\geqslant')
     .replace(/\\geq(?![a-zA-Z])/g, '\\geqslant');
+  // Use wide official STEP \implies in display equations
+  s = s.replace(/(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\])/g, (m) => m.replace(/\\Rightarrow(?![a-zA-Z])/g, '\\implies'));
+  return s;
 }
 
 function splitStepSubpartsJs(mdText, pat) {
@@ -560,7 +563,10 @@ async function buildStepTypesetPngCanvas(q, qNum) {
 
   let bodyHtml = '';
   const hasStem = Boolean(stem.trim());
-  const cssPartGap = 'margin-top:14px;';
+  // Official STEP 2020/2022 metrics (widthPx=623.33 -> 467.72pt, scale=0.75035 pt/px):
+  // Q num column = 40.7px (30.54pt -> x0=87.23pt), subpart (i) column = 38.4px (28.81pt -> x0=116.04pt)
+  // Stem->(i) clear gap = 19.5px (14.6pt), (i)->(ii) clear gap = 31px (23.3pt)
+  const cssPartGap = 'margin-top:31px;';
   if (!hasStem && romanParts.length > 0) {
     romanParts.forEach((rp, idx) => {
       const sub = splitStepSubpartsJs(rp.body, alphaPat);
@@ -568,21 +574,21 @@ async function buildStepTypesetPngCanvas(q, qNum) {
       let innerHtml = useSub ? (sub.stem.trim() ? mdHtml(sub.stem) : '') : mdHtml(rp.body);
       if (useSub) {
         innerHtml += sub.parts.map((sp, si) => `
-          <div style="margin-top:${(si === 0 && !sub.stem.trim()) ? '0' : '10px'};">
+          <div style="margin-top:${(si === 0 && !sub.stem.trim()) ? '0' : '13px'};">
             ${partRowHtml(`(${sp.lbl})`, mdHtml(sp.body), 0, 38.4)}
           </div>
         `).join('');
       }
       if (idx === 0) {
         bodyHtml += `
-          <div style="display:grid;grid-template-columns:40.6px 38.4px 1fr;align-items:baseline;">
+          <div style="display:grid;grid-template-columns:40.7px 38.4px 1fr;align-items:baseline;">
             <div style="font-weight:700;">${qNum}</div>
             <div style="font-weight:700;">(${rp.lbl})</div>
             <div style="min-width:0;">${innerHtml}</div>
           </div>
         `;
       } else {
-        bodyHtml += `<div style="${cssPartGap}">${partRowHtml(`(${rp.lbl})`, innerHtml, 40.6, 38.4)}</div>`;
+        bodyHtml += `<div style="${cssPartGap}">${partRowHtml(`(${rp.lbl})`, innerHtml, 40.7, 38.4)}</div>`;
       }
     });
   } else {
@@ -594,16 +600,16 @@ async function buildStepTypesetPngCanvas(q, qNum) {
         let innerHtml = useSub ? (sub.stem.trim() ? mdHtml(sub.stem) : '') : mdHtml(rp.body);
         if (useSub) {
           innerHtml += sub.parts.map((sp, si) => `
-            <div style="margin-top:${(si === 0 && !sub.stem.trim()) ? '0' : '10px'};">
+            <div style="margin-top:${(si === 0 && !sub.stem.trim()) ? '0' : '13px'};">
               ${partRowHtml(`(${sp.lbl})`, mdHtml(sp.body), 0, 38.4)}
             </div>
           `).join('');
         }
-        return `<div style="margin-top:${idx === 0 ? '14px' : '14px'};">${partRowHtml(`(${rp.lbl})`, innerHtml, 0, 38.4)}</div>`;
+        return `<div style="margin-top:${idx === 0 ? '19.5px' : '31px'};">${partRowHtml(`(${rp.lbl})`, innerHtml, 0, 38.4)}</div>`;
       }).join('');
     }
     bodyHtml = `
-      <div style="display:grid;grid-template-columns:40.6px 1fr;align-items:baseline;">
+      <div style="display:grid;grid-template-columns:40.7px 1fr;align-items:baseline;">
         <div style="font-weight:700;">${qNum}</div>
         <div style="min-width:0;">${qColHtml}</div>
       </div>
@@ -611,25 +617,66 @@ async function buildStepTypesetPngCanvas(q, qNum) {
   }
 
   const wrapped = `
-    <div class="math-prose step-2022-q" style="color:#000000;text-align:justify;">
-      <style>
-        .step-2022-q p { margin: 0 0 9px; }
-        .step-2022-q p:last-child { margin-bottom: 0; }
-        .step-2022-q .katex-display { margin: 9px 0 !important; }
-      </style>
+    <div class="math-prose step-2022-q">
       ${bodyHtml}
     </div>
   `;
+  const stepCmCss = `
+    .step-2022-q, .step-2022-q p, .step-2022-q div {
+      font-family: 'KaTeX_Main', serif !important;
+      font-size: 14.545px !important;
+      line-height: 1.242 !important;
+      color: #000000 !important;
+      text-rendering: geometricPrecision;
+      font-kerning: normal;
+    }
+    .step-2022-q p {
+      margin: 0 0 8.5px !important;
+      text-align: justify;
+      text-justify: inter-word;
+    }
+    .step-2022-q p:last-child { margin-bottom: 0 !important; }
+    .step-2022-q .katex {
+      font-size: 1.0em !important;
+      line-height: 1.0 !important;
+    }
+    .step-2022-q .katex-display {
+      margin: 14.5px 0 15.5px !important;
+    }
+    .step-2022-q .katex-display > .katex {
+      font-size: 1.0em !important;
+    }
+  `;
   const blob = await rasterizeHtmlToPngBlob(wrapped, {
-    widthPx: 623,
+    widthPx: 623.33,
     pixelRatio: 3.0,
     padding: '2px 0px',
-    fontFamily: '"KaTeX_Main","Computer Modern Serif",Georgia,"Times New Roman",serif',
-    fontSize: '14.55px',
-    lineHeight: '1.25',
+    fontFamily: "'KaTeX_Main', serif",
+    fontSize: '14.545px',
+    lineHeight: '1.242',
+    extraCss: stepCmCss,
   });
   const block = await pngBytesToCanvas(new Uint8Array(await blob.arrayBuffer()));
   return { ...block, isScan: false, isMcq: false, hasBuiltInMarks: true, hasEmbeddedQNum: true };
+}
+
+async function buildStepCmLabelImage(pdfDoc, html, widthPx, fontSizePx, bold = false) {
+  const blob = await rasterizeHtmlToPngBlob(
+    `<div style="font-family:'KaTeX_Main',serif;font-size:${fontSizePx}px;line-height:1.2;font-weight:${bold ? '700' : '400'};color:#000000;">${html}</div>`,
+    {
+      widthPx,
+      pixelRatio: 3.0,
+      padding: '0px',
+      fontFamily: "'KaTeX_Main', serif",
+      fontSize: `${fontSizePx}px`,
+      lineHeight: '1.2',
+      extraCss: `.q-screenshot-stage, .q-screenshot-stage div { font-family:'KaTeX_Main',serif !important; color:#000000 !important; }`,
+    },
+  );
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  const block = await pngBytesToCanvas(bytes);
+  const img = await pdfDoc.embedPng(bytes);
+  return { img, widthPx: block.width / 3.0, heightPx: block.height / 3.0 };
 }
 
 function drawCoverBarcode(page, x0, y0, label, helv, rgb) {
@@ -966,7 +1013,20 @@ function drawStepBlankPage(pdfDoc, fonts) {
   return page;
 }
 
-function drawStepPageHeaderNum(page, pageNum, fonts) {
+async function drawStepPageHeaderNum(pdfDoc, page, pageNum, fonts) {
+  try {
+    const lbl = await buildStepCmLabelImage(pdfDoc, `<div style="text-align:right;">${pageNum}</div>`, 56, 14.545, false);
+    const scale = 0.75035;
+    const drawW = lbl.widthPx * scale;
+    const drawH = lbl.heightPx * scale;
+    page.drawImage(lbl.img, {
+      x: 524.41 - drawW,
+      y: A4_H - 65.7 - 3.2,
+      width: drawW,
+      height: drawH,
+    });
+    return;
+  } catch (_) {}
   const { rgb } = window.PDFLib;
   const s = String(pageNum);
   const w = fonts.times.widthOfTextAtSize(s, 10.91);
@@ -1263,13 +1323,13 @@ export async function generateOnlinePdfBytes(questions, meta = {}) {
   let page = pdfDoc.addPage([A4_W, A4_H]);
   const questionPages = [{ page, pageNum }];
   if (isAqaBoxStyle) drawAqaBoxFrame(page, pageNum, fonts);
-  else drawStepPageHeaderNum(page, pageNum, fonts);
+  else await drawStepPageHeaderNum(pdfDoc, page, pageNum, fonts);
 
-  const pageTopY = (pn) => (isAqaBoxStyle ? (pn === 2 ? 252 * MM : 268 * MM) : (A4_H - 96));
-  const minBotY = isAqaBoxStyle ? 28 * MM : 22 * MM;
+  const pageTopY = (pn) => (isAqaBoxStyle ? (pn === 2 ? 252 * MM : 268 * MM) : (A4_H - 101.65));
+  const minBotY = isAqaBoxStyle ? 28 * MM : 24 * MM;
   let curY = pageTopY(pageNum);
 
-  const newBodyPage = (drawTurnMsg = false) => {
+  const newBodyPage = async (drawTurnMsg = false) => {
     if (isAqaBoxStyle && drawTurnMsg && curY - minBotY > 22 * MM) {
       const turnMsg = 'Turn over for the next question';
       const tw = helvBold.widthOfTextAtSize(turnMsg, 10.5);
@@ -1285,7 +1345,7 @@ export async function generateOnlinePdfBytes(questions, meta = {}) {
     page = pdfDoc.addPage([A4_W, A4_H]);
     questionPages.push({ page, pageNum });
     if (isAqaBoxStyle) drawAqaBoxFrame(page, pageNum, fonts);
-    else drawStepPageHeaderNum(page, pageNum, fonts);
+    else await drawStepPageHeaderNum(pdfDoc, page, pageNum, fonts);
     curY = pageTopY(pageNum);
   };
 
@@ -1313,8 +1373,8 @@ export async function generateOnlinePdfBytes(questions, meta = {}) {
     const qMarks = Number(q.marks || 8);
 
     const rdata = await buildQuestionRenderData(q, isAqaBoxStyle, isStepStyle, qNum);
-    const colLeftX = isAqaBoxStyle ? 36.5 * MM : (rdata.hasEmbeddedQNum ? 56.7 : 87.2);
-    const maxColW = isAqaBoxStyle ? 148 * MM : (rdata.hasEmbeddedQNum ? 467.5 : 437.0);
+    const colLeftX = isAqaBoxStyle ? 36.5 * MM : (rdata.hasEmbeddedQNum ? 56.69 : 87.24);
+    const maxColW = isAqaBoxStyle ? 148 * MM : (rdata.hasEmbeddedQNum ? 467.72 : 437.17);
     const targetW = rdata.isScan
       ? Math.min(maxColW, maxColW * (rdata.widthRatio || 0.94))
       : maxColW;
@@ -1324,7 +1384,7 @@ export async function generateOnlinePdfBytes(questions, meta = {}) {
 
     const minNeededH = isAqaBoxStyle && workingSpace && !rdata.isMcq
       ? Math.min(totalDrawH, 90 * MM) + 34 * MM
-      : Math.min(totalDrawH, 100 * MM) + 12 * MM;
+      : Math.min(totalDrawH, 74 * MM) + 12 * MM;
 
     if (showStepSections) {
       const [, sPfx, sRest] = stepSecInfo(q);
@@ -1332,32 +1392,50 @@ export async function generateOnlinePdfBytes(questions, meta = {}) {
       if (secFull !== lastSection) {
         if (lastSection) {
           if (orderedQuestions.length >= 6) {
-            newBodyPage(false);
+            await newBodyPage(false);
           } else {
-            curY -= 8 * MM;
-            if (curY - (44 + minNeededH) < minBotY) newBodyPage(false);
+            curY -= 10 * MM;
+            if (curY - (44 + minNeededH) < minBotY) await newBodyPage(false);
           }
         }
-        page.drawText(sPfx, { x: 56.7, y: curY - 12, size: 14.34, font: timesBold, color: rgb(0, 0, 0) });
-        page.drawText(sRest, { x: 151.5, y: curY - 12, size: 14.34, font: timesBold, color: rgb(0, 0, 0) });
+        try {
+          const secHtml = `<div style="display:flex;align-items:baseline;"><span style="display:inline-block;width:126.4px;">${sPfx}</span><span>${sRest}</span></div>`;
+          const secLbl = await buildStepCmLabelImage(pdfDoc, secHtml, 560, 19.12, true);
+          const sc = 0.75035;
+          const sh = secLbl.heightPx * sc;
+          page.drawImage(secLbl.img, { x: 56.69, y: curY - sh + 2, width: secLbl.widthPx * sc, height: sh });
+        } catch (_) {
+          page.drawText(sPfx, { x: 56.69, y: curY - 12, size: 14.34, font: timesBold, color: rgb(0, 0, 0) });
+          page.drawText(sRest, { x: 151.5, y: curY - 12, size: 14.34, font: timesBold, color: rgb(0, 0, 0) });
+        }
         curY -= 44;
         lastSection = secFull;
       }
     }
 
     if (curY < pageTopY(pageNum) - 18 * MM && curY - minNeededH < minBotY) {
-      newBodyPage(true);
+      await newBodyPage(true);
     }
 
     // Draw Question Number in clean left gutter (unless STEP canvas already embeds aligned qNum)
     if (!rdata.hasEmbeddedQNum) {
-      page.drawText(String(qNum), {
-        x: isAqaBoxStyle ? 20.5 * MM : 56.7,
-        y: isAqaBoxStyle ? (curY - 4.8 * MM) : (curY - 10.5),
-        size: isAqaBoxStyle ? 11 : 10.91,
-        font: isAqaBoxStyle ? helvBold : timesBold,
-        color: rgb(0, 0, 0),
-      });
+      if (isAqaBoxStyle) {
+        page.drawText(String(qNum), {
+          x: 20.5 * MM,
+          y: curY - 4.8 * MM,
+          size: 11,
+          font: helvBold,
+          color: rgb(0, 0, 0),
+        });
+      } else {
+        try {
+          const qnLbl = await buildStepCmLabelImage(pdfDoc, `${qNum}`, 36, 14.545, true);
+          const sc = 0.75035;
+          page.drawImage(qnLbl.img, { x: 56.69, y: curY - qnLbl.heightPx * sc, width: qnLbl.widthPx * sc, height: qnLbl.heightPx * sc });
+        } catch (_) {
+          page.drawText(String(qNum), { x: 56.69, y: curY - 10.5, size: 10.91, font: timesBold, color: rgb(0, 0, 0) });
+        }
+      }
     }
 
     // Slice rendered canvas across pages (nudge to clean white row on tall math blocks)
@@ -1365,7 +1443,7 @@ export async function generateOnlinePdfBytes(questions, meta = {}) {
     while (srcY < rdata.height) {
       const availPts = curY - minBotY;
       if (availPts < 18 * MM) {
-        newBodyPage(false);
+        await newBodyPage(false);
       }
       const rawNext = Math.min(rdata.height, srcY + Math.max(40, Math.floor((curY - minBotY) / scale)));
       const nextSrcY = rawNext < rdata.height ? findCleanSliceRow(rdata.canvas, rawNext, srcY) : rdata.height;
@@ -1381,7 +1459,7 @@ export async function generateOnlinePdfBytes(questions, meta = {}) {
       curY -= sliceH;
       srcY = nextSrcY;
       if (srcY < rdata.height) {
-        newBodyPage(false);
+        await newBodyPage(false);
       }
     }
 
@@ -1400,7 +1478,7 @@ export async function generateOnlinePdfBytes(questions, meta = {}) {
         for (let li = 0; li < nLines; li++) {
           curY -= 9.15 * MM;
           if (curY < minBotY) {
-            newBodyPage(false);
+            await newBodyPage(false);
             curY -= 9.15 * MM;
           }
           page.drawLine({
@@ -1415,12 +1493,12 @@ export async function generateOnlinePdfBytes(questions, meta = {}) {
         curY -= rdata.isMcq ? 10 * MM : 9 * MM;
       }
     } else {
-      curY -= workingSpace ? 38 * MM : 11 * MM;
+      curY -= workingSpace ? 38 * MM : 18 * MM;
     }
   }
 
   if (isAqaBoxStyle) {
-    if (curY < minBotY + 12 * MM) newBodyPage(false);
+    if (curY < minBotY + 12 * MM) await newBodyPage(false);
     const endTxt = 'END OF QUESTIONS';
     const ew = helvBold.widthOfTextAtSize(endTxt, 10.5);
     page.drawText(endTxt, { x: 102.5 * MM - ew / 2, y: curY - 4 * MM, size: 10.5, font: helvBold, color: rgb(0, 0, 0) });
