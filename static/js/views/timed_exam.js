@@ -320,8 +320,9 @@ export async function renderTimedExamView(container, params = {}) {
         const dUrl = resolveScanUrl(rel.startsWith('diagrams/') ? rel : `diagrams/${rel}`);
         return `<img src="${dUrl}" data-lightbox="${dUrl}" style="max-width:100%;max-height:360px;background:#fff;padding:6px;border-radius:6px;cursor:zoom-in;" />`;
       }).join('');
+      const tbCls = q.source_kind === 'textbook' ? 'q-canvas-alevel q-canvas-aqa-textbook' : '';
       return `
-        <div class="question-canvas latex-mode">
+        <div class="question-canvas latex-mode ${tbCls}">
           <div class="math-prose">${formatMarkdownMath(q.latex_question || q.plain_text || '')}</div>
           ${diags ? `<div class="mt-2 flex wrap gap-2">${diags}</div>` : ''}
         </div>

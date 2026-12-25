@@ -399,6 +399,56 @@ textarea { width: 100%; resize: vertical; }
   font-size: 16.5px;
   line-height: 1.74;
 }
+/* Authentic AQA Sans-Serif Modern Font for Textbook Questions (NOT STEP Serif) */
+.q-canvas-aqa-textbook .math-prose {
+  font-family: Arial, "Helvetica Neue", Helvetica, "Liberation Sans", sans-serif;
+  font-size: 16px;
+  line-height: 1.66;
+  letter-spacing: 0.004em;
+  color: #111827;
+}
+.q-canvas-aqa-textbook .math-prose strong,
+.q-canvas-aqa-textbook .math-prose b {
+  font-weight: 700;
+}
+.q-canvas-aqa-textbook .math-prose .katex {
+  font-size: 1.08em;
+}
+.q-canvas-aqa-textbook .math-prose .katex-display {
+  margin: 12px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 0;
+}
+.q-canvas-aqa-textbook .math-prose .katex .text,
+.q-canvas-aqa-textbook .math-prose .katex .textrm,
+.q-canvas-aqa-textbook .math-prose .katex .mord.text,
+.q-canvas-aqa-textbook .math-prose .katex .mord:not(.mathnormal):not(.mathit):not(.mathcal):not(.mathbb):not(.mathfrak):not(.amsrm) {
+  font-family: "KaTeX_SansSerif", Arial, "Helvetica Neue", Helvetica, sans-serif;
+}
+.q-canvas-aqa-textbook .math-prose .katex .mathbf {
+  font-family: "KaTeX_SansSerif", Arial, "Helvetica Neue", Helvetica, sans-serif;
+  font-weight: 700;
+}
+body[data-theme="dark"] .question-canvas.latex-mode.q-canvas-aqa-textbook .math-prose {
+  color: #F3F4F6;
+}
+.q-card-math.q-canvas-aqa-textbook {
+  font-family: Arial, "Helvetica Neue", Helvetica, "Liberation Sans", sans-serif;
+}
+.q-card-math.q-canvas-aqa-textbook .katex {
+  font-size: 1.05em;
+}
+.q-card-math.q-canvas-aqa-textbook .katex .text,
+.q-card-math.q-canvas-aqa-textbook .katex .textrm,
+.q-card-math.q-canvas-aqa-textbook .katex .mord.text,
+.q-card-math.q-canvas-aqa-textbook .katex .mord:not(.mathnormal):not(.mathit):not(.mathcal):not(.mathbb):not(.mathfrak):not(.amsrm) {
+  font-family: "KaTeX_SansSerif", Arial, "Helvetica Neue", Helvetica, sans-serif;
+}
+.q-card-math.q-canvas-aqa-textbook .katex .mathbf {
+  font-family: "KaTeX_SansSerif", Arial, "Helvetica Neue", Helvetica, sans-serif;
+  font-weight: 700;
+}
 .badge.tb-green { background: #16a34a; color: #fff; border-color: transparent; }
 .badge.tb-blue { background: #004b87; color: #fff; border-color: transparent; }
 .badge.tb-red { background: #c62230; color: #fff; border-color: transparent; }

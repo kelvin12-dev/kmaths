@@ -460,6 +460,19 @@ async function buildAqaTypesetPngCanvas(q) {
       fontFamily: 'Arial,"Helvetica Neue",Helvetica,sans-serif',
       fontSize: '15px',
       lineHeight: '1.55',
+      extraCss: `
+        .q-screenshot-stage .math-prose .katex { font-size: 1.08em; }
+        .q-screenshot-stage .math-prose .katex .text,
+        .q-screenshot-stage .math-prose .katex .textrm,
+        .q-screenshot-stage .math-prose .katex .mord.text,
+        .q-screenshot-stage .math-prose .katex .mord:not(.mathnormal):not(.mathit):not(.mathcal):not(.mathbb):not(.mathfrak):not(.amsrm) {
+          font-family: "KaTeX_SansSerif", Arial, "Helvetica Neue", Helvetica, sans-serif;
+        }
+        .q-screenshot-stage .math-prose .katex .mathbf {
+          font-family: "KaTeX_SansSerif", Arial, "Helvetica Neue", Helvetica, sans-serif;
+          font-weight: 700;
+        }
+      `,
     });
     const block = await pngBytesToCanvas(new Uint8Array(await blob.arrayBuffer()));
     return { ...block, isScan: false, isMcq: true, hasBuiltInMarks: true };
@@ -477,6 +490,19 @@ async function buildAqaTypesetPngCanvas(q) {
     fontFamily: 'Arial,"Helvetica Neue",Helvetica,sans-serif',
     fontSize: '15px',
     lineHeight: '1.58',
+    extraCss: `
+      .q-screenshot-stage .math-prose .katex { font-size: 1.08em; }
+      .q-screenshot-stage .math-prose .katex .text,
+      .q-screenshot-stage .math-prose .katex .textrm,
+      .q-screenshot-stage .math-prose .katex .mord.text,
+      .q-screenshot-stage .math-prose .katex .mord:not(.mathnormal):not(.mathit):not(.mathcal):not(.mathbb):not(.mathfrak):not(.amsrm) {
+        font-family: "KaTeX_SansSerif", Arial, "Helvetica Neue", Helvetica, sans-serif;
+      }
+      .q-screenshot-stage .math-prose .katex .mathbf {
+        font-family: "KaTeX_SansSerif", Arial, "Helvetica Neue", Helvetica, sans-serif;
+        font-weight: 700;
+      }
+    `,
   });
   const block = await pngBytesToCanvas(new Uint8Array(await blob.arrayBuffer()));
   return { ...block, isScan: false, isMcq: false, hasBuiltInMarks: true };
@@ -1377,7 +1403,7 @@ export async function generateOnlinePdfBytes(questions, meta = {}) {
     const qNum = qi + 1;
     const qMarks = Number(q.marks || 8);
 
-    const rdata = await buildQuestionRenderData(q, isAqaBoxStyle, isStepStyle, qNum);
+    const rdata = await buildQuestionRenderData(q, isAqaBoxStyle, isStepStyle || (isAqaBoxStyle && q.source_kind === 'textbook'), qNum);
     const colLeftX = isAqaBoxStyle ? 36.5 * MM : (rdata.hasEmbeddedQNum ? 56.69 : 87.24);
     const maxColW = isAqaBoxStyle ? 148 * MM : (rdata.hasEmbeddedQNum ? 467.72 : 437.17);
     const targetW = rdata.isScan

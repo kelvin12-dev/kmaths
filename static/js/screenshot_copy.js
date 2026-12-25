@@ -178,6 +178,8 @@ export async function rasterizeHtmlToPngBlob(
         document.fonts.load('italic 400 15px KaTeX_Main'),
         document.fonts.load('italic 400 15px KaTeX_Math'),
         document.fonts.load('400 15px KaTeX_AMS'),
+        document.fonts.load('400 15px KaTeX_SansSerif'),
+        document.fonts.load('700 15px KaTeX_SansSerif'),
       ]);
     }
     await document.fonts?.ready;
@@ -208,6 +210,7 @@ export async function renderModernLatexPngBlob(q, { widthPx = 760, pixelRatio = 
   if (q.diagram_images?.length && !qSrc.includes('/api/diagrams/') && !qSrc.includes('data/diagrams/')) {
     qSrc = `${qSrc.trim()}\n\n${q.diagram_images.map((d) => `![Diagram](/api/diagrams/${String(d).replace(/^diagrams\//, '')})`).join('\n\n')}`;
   }
+  const isAqaTb = q?.source_kind === 'textbook';
 
   const innerHtml = `
     ${showHeader ? `
@@ -218,7 +221,27 @@ export async function renderModernLatexPngBlob(q, { widthPx = 760, pixelRatio = 
     ` : ''}
     <div class="math-prose">${formatMarkdownMath(qSrc)}</div>
   `;
-  return rasterizeHtmlToPngBlob(innerHtml, { widthPx, pixelRatio });
+  const aqaExtraCss = isAqaTb ? `
+    .q-screenshot-stage .math-prose .katex { font-size: 1.08em; }
+    .q-screenshot-stage .math-prose .katex .text,
+    .q-screenshot-stage .math-prose .katex .textrm,
+    .q-screenshot-stage .math-prose .katex .mord.text,
+    .q-screenshot-stage .math-prose .katex .mord:not(.mathnormal):not(.mathit):not(.mathcal):not(.mathbb):not(.mathfrak):not(.amsrm) {
+      font-family: "KaTeX_SansSerif", Arial, "Helvetica Neue", Helvetica, sans-serif;
+    }
+    .q-screenshot-stage .math-prose .katex .mathbf {
+      font-family: "KaTeX_SansSerif", Arial, "Helvetica Neue", Helvetica, sans-serif;
+      font-weight: 700;
+    }
+  ` : '';
+  return rasterizeHtmlToPngBlob(innerHtml, isAqaTb ? {
+    widthPx,
+    pixelRatio,
+    fontFamily: 'Arial, "Helvetica Neue", Helvetica, "Liberation Sans", sans-serif',
+    fontSize: '15.5px',
+    lineHeight: '1.64',
+    extraCss: aqaExtraCss,
+  } : { widthPx, pixelRatio });
 }
 
 export async function renderQuestionPngBlob(q, { mode = 'auto' } = {}) {

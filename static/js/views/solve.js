@@ -68,6 +68,9 @@ export async function renderSolveView(container, params = {}) {
   const nextQid = queueIds && queueIdx >= 0 && queueIdx < queueIds.length - 1 ? queueIds[queueIdx + 1] : null;
 
   const hasBothModes = Boolean(scanList.length && q.latex_question);
+  const isTb = q.source_kind === 'textbook';
+  const modernBtnLabel = isTb ? 'AQA Modern Font' : 'Typeset Font';
+  const copyAltModernLabel = isTb ? 'Copy AQA Font' : 'Copy Modern';
   const lastAttempt = q.attempts?.[0];
 
   container.innerHTML = `
@@ -87,9 +90,9 @@ export async function renderSolveView(container, params = {}) {
       </div>
       <div class="flex items-center gap-2 wrap">
         <button type="button" class="star-btn ${starred ? 'starred' : ''}" id="solve-star-btn" title="${starred ? 'Remove bookmark' : 'Bookmark question'}">${starred ? ICONS.starFilled : ICONS.star}</button>
-        ${hasBothModes ? `<button class="btn btn-sm" id="toggle-render-btn">${viewMode === 'image' ? 'Typeset Font' : 'Original Scan'}</button>` : ''}
+        ${hasBothModes ? `<button class="btn btn-sm" id="toggle-render-btn">${viewMode === 'image' ? modernBtnLabel : 'Original Scan'}</button>` : ''}
         <button class="btn btn-sm" id="copy-q-btn" title="Copy PNG screenshot to clipboard">${ICONS.copy} Copy PNG</button>
-        ${hasBothModes ? `<button class="btn btn-sm" id="copy-alt-btn">${ICONS.scan} ${viewMode === 'image' ? 'Copy Modern' : 'Copy Scan'}</button>` : ''}
+        ${hasBothModes ? `<button class="btn btn-sm" id="copy-alt-btn">${ICONS.scan} ${viewMode === 'image' ? copyAltModernLabel : 'Copy Scan'}</button>` : ''}
         <div class="meta-chip" id="stopwatch-display" style="font-variant-numeric:tabular-nums;font-weight:600;">00:00</div>
         <button type="button" class="btn-ghost btn-sm" id="stopwatch-mode-btn" title="Switch between Stopwatch and Target Countdown (~${q.est_minutes || 20}m)">Timer</button>
         <button class="btn btn-sm" id="stopwatch-toggle">Pause</button>
@@ -109,7 +112,7 @@ export async function renderSolveView(container, params = {}) {
         <button class="btn btn-sm" id="fs-pause-btn">Pause</button>
         <button class="btn-ghost btn-sm" id="fs-reset-btn" title="Reset Timer">↺</button>
         <button class="btn btn-sm" id="fs-copy-q-btn">${ICONS.copy} Copy PNG</button>
-        ${hasBothModes ? `<button class="btn btn-sm" id="fs-toggle-render-btn">${viewMode === 'image' ? 'Typeset Font' : 'Original Scan'}</button>` : ''}
+        ${hasBothModes ? `<button class="btn btn-sm" id="fs-toggle-render-btn">${viewMode === 'image' ? modernBtnLabel : 'Original Scan'}</button>` : ''}
         <button class="btn-primary btn-sm" id="fs-exit-btn">✕ Exit Focus (Esc)</button>
       </div>
     </div>
@@ -273,7 +276,9 @@ export async function renderSolveView(container, params = {}) {
 
   const renderQuestionContent = () => {
     const wrap = container.querySelector('#question-display-wrap');
-    const trackClass = (q.track === 'alevel_maths' || q.track === 'alevel_fm') ? 'q-canvas-alevel' : 'q-canvas-step';
+    const trackClass = q.source_kind === 'textbook'
+      ? 'q-canvas-alevel q-canvas-aqa-textbook'
+      : ((q.track === 'alevel_maths' || q.track === 'alevel_fm') ? 'q-canvas-alevel' : 'q-canvas-step');
     if (viewMode === 'image' && scanList.length) {
       wrap.innerHTML = `
         <div class="question-canvas ${trackClass}" style="display:flex;flex-direction:column;gap:10px;">
@@ -637,8 +642,8 @@ export async function renderSolveView(container, params = {}) {
 
   const flipRenderMode = () => {
     viewMode = viewMode === 'image' ? 'modern_latex' : 'image';
-    const nextLbl = viewMode === 'image' ? 'Typeset Font' : 'Original Scan';
-    const altLbl = viewMode === 'image' ? `${ICONS.scan} Copy Modern` : `${ICONS.scan} Copy Scan`;
+    const nextLbl = viewMode === 'image' ? modernBtnLabel : 'Original Scan';
+    const altLbl = viewMode === 'image' ? `${ICONS.scan} ${copyAltModernLabel}` : `${ICONS.scan} Copy Scan`;
     const b1 = container.querySelector('#toggle-render-btn');
     const b2 = container.querySelector('#fs-toggle-render-btn');
     const b3 = container.querySelector('#copy-alt-btn');
@@ -758,7 +763,9 @@ export async function renderSolveView(container, params = {}) {
         </div>
       `;
     } else if (hasLatex) {
-      const trackClass = (q.track === 'alevel_maths' || q.track === 'alevel_fm') ? 'q-canvas-alevel' : 'q-canvas-step';
+      const trackClass = q.source_kind === 'textbook'
+      ? 'q-canvas-alevel q-canvas-aqa-textbook'
+      : ((q.track === 'alevel_maths' || q.track === 'alevel_fm') ? 'q-canvas-alevel' : 'q-canvas-step');
       html += `<div class="question-canvas latex-mode ${trackClass}"><div class="math-prose">${formatMarkdownMath(q.latex_solution)}</div></div>`;
     }
 

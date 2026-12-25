@@ -25,23 +25,33 @@ function cleanTbTitle(q) {
 }
 
 function exSortKey(exName) {
-  const s = String(exName || '').toUpperCase();
-  const m = /^(EXERCISE|MIXED PRACTICE)\s+(\d+)([A-Z]?)/.exec(s);
+  const s = String(exName || '').toUpperCase().replace(/\s+/g, ' ').trim();
+  const m = /^(EXERCISE|MIXED PRACTICE)\s+(\d+)([A-Z]?)$/.exec(s);
   if (m) return [0, Number(m[2]), m[1] === 'MIXED PRACTICE' ? 1 : 0, m[3] || '', s];
-  const mc = /^CROSS-TOPIC REVIEW EXERCISE\s+(\d+)/.exec(s);
+  const mc = /^CROSS-TOPIC REVIEW(?: EXERCISE)?\s+(\d+)$/.exec(s);
   if (mc) return [1, Number(mc[1]), 0, '', s];
-  return [2, 0, 0, '', s];
+  return [2, 999, 0, '', s];
 }
 
-function compareExerciseNames(a, b) {
-  const ka = exSortKey(a);
-  const kb = exSortKey(b);
+function compareSortTuples(ka, kb) {
   for (let i = 0; i < 4; i++) {
     if (ka[i] < kb[i]) return -1;
     if (ka[i] > kb[i]) return 1;
   }
   return String(ka[4]).localeCompare(String(kb[4]));
 }
+
+function compareExerciseNames(a, b) {
+  return compareSortTuples(exSortKey(a), exSortKey(b));
+}
+
+const TB_BOOK_RANK = {
+  fm_book1: 0,
+  fm_book2: 1,
+  further_stats: 2,
+  y13_maths: 3,
+  y12_maths: 4,
+};
 
 export async function renderTextbooksView(container, params = {}) {
   const res = await api('/api/textbooks');
@@ -62,6 +72,7 @@ export async function renderTextbooksView(container, params = {}) {
       searchQ: '',
       pageLimit: 80,
       showExamples: false,
+      viewMode: 'image',
       selectedIds: new Set(),
     };
   }
@@ -80,6 +91,7 @@ export async function renderTextbooksView(container, params = {}) {
   let searchQ = st.searchQ || '';
   let pageLimit = st.pageLimit || 80;
   let showExamples = Boolean(st.showExamples);
+  let viewMode = st.viewMode === 'modern_latex' ? 'modern_latex' : 'image';
   const selectedIds = st.selectedIds;
 
   const syncSaved = () => {
@@ -90,6 +102,7 @@ export async function renderTextbooksView(container, params = {}) {
     st.searchQ = searchQ;
     st.pageLimit = pageLimit;
     st.showExamples = showExamples;
+    st.viewMode = viewMode;
     saveViewStates();
   };
 
@@ -122,12 +135,18 @@ export async function renderTextbooksView(container, params = {}) {
       </div>
 
       <div class="flex items-center justify-between wrap gap-2 mt-2">
-        <div class="tabs" id="tb-color-tabs">
-          <button class="tab-btn ${colorFilter === '' ? 'active' : ''}" data-tb-col="">All Levels</button>
-          <button class="tab-btn ${colorFilter === 'green' ? 'active' : ''}" data-tb-col="green"><span class="color-dot dot-green"></span> Green</button>
-          <button class="tab-btn ${colorFilter === 'blue' ? 'active' : ''}" data-tb-col="blue"><span class="color-dot dot-blue"></span> Blue</button>
-          <button class="tab-btn ${colorFilter === 'red' ? 'active' : ''}" data-tb-col="red"><span class="color-dot dot-red"></span> Red</button>
-          <button class="tab-btn ${colorFilter === 'purple' ? 'active' : ''}" data-tb-col="purple"><span class="color-dot dot-purple"></span> Purple</button>
+        <div class="flex items-center gap-2 wrap">
+          <div class="tabs" id="tb-color-tabs">
+            <button class="tab-btn ${colorFilter === '' ? 'active' : ''}" data-tb-col="">All Levels</button>
+            <button class="tab-btn ${colorFilter === 'green' ? 'active' : ''}" data-tb-col="green"><span class="color-dot dot-green"></span> Green</button>
+            <button class="tab-btn ${colorFilter === 'blue' ? 'active' : ''}" data-tb-col="blue"><span class="color-dot dot-blue"></span> Blue</button>
+            <button class="tab-btn ${colorFilter === 'red' ? 'active' : ''}" data-tb-col="red"><span class="color-dot dot-red"></span> Red</button>
+            <button class="tab-btn ${colorFilter === 'purple' ? 'active' : ''}" data-tb-col="purple"><span class="color-dot dot-purple"></span> Purple</button>
+          </div>
+          <div class="tabs" id="tb-view-tabs" title="Switch textbook card previews between Original Scans and AQA Modern Font">
+            <button class="tab-btn ${viewMode === 'image' ? 'active' : ''}" data-tb-view="image">Original Scans</button>
+            <button class="tab-btn ${viewMode === 'modern_latex' ? 'active' : ''}" data-tb-view="modern_latex">AQA Modern Font</button>
+          </div>
         </div>
         <span class="muted" id="tb-count-lbl" style="font-size:12.5px;"></span>
       </div>
@@ -196,11 +215,13 @@ export async function renderTextbooksView(container, params = {}) {
     if (!exSet.has(exerciseName)) exerciseName = '';
 
     const chKeys = Array.from(byChapter.keys()).sort((a, b) => {
+      const minA = Array.from(byChapter.get(a)).map(exSortKey).sort(compareSortTuples)[0] || [2, 999, 0, '', a];
+      const minB = Array.from(byChapter.get(b)).map(exSortKey).sort(compareSortTuples)[0] || [2, 999, 0, '', b];
+      const cmp = compareSortTuples(minA, minB);
+      if (cmp !== 0) return cmp;
       const na = /^Ch\s+(\d+)/i.exec(a);
       const nb = /^Ch\s+(\d+)/i.exec(b);
       if (na && nb) return Number(na[1]) - Number(nb[1]);
-      if (na) return -1;
-      if (nb) return 1;
       return a.localeCompare(b);
     });
 
@@ -265,6 +286,13 @@ export async function renderTextbooksView(container, params = {}) {
         if (!hay.includes(ql)) return false;
       }
       return true;
+    }).sort((a, b) => {
+      const brA = TB_BOOK_RANK[a.book_id] ?? 9;
+      const brB = TB_BOOK_RANK[b.book_id] ?? 9;
+      if (brA !== brB) return brA - brB;
+      const ec = compareExerciseNames(a.exercise_name, b.exercise_name);
+      if (ec !== 0) return ec;
+      return Number(a.question_number || 0) - Number(b.question_number || 0);
     });
 
     const shown = filtered.slice(0, pageLimit);
@@ -385,11 +413,11 @@ export async function renderTextbooksView(container, params = {}) {
                 <div class="flex gap-1" style="flex-shrink:0;" data-stop="1">
                   ${q.chapter_pdf ? `<a class="btn-ghost btn-sm" href="${escHtml(resolveScanUrl(q.chapter_pdf))}" target="_blank" title="Open Topic Textbook PDF">${ICONS.book}</a>` : ''}
                   <button class="btn-ghost btn-sm" data-copy-mode="image" data-copy-qid="${escHtml(q.id)}" title="Copy Original Textbook Scan PNG">${ICONS.copy} Copy</button>
-                  ${q.latex_question ? `<button class="btn-ghost btn-sm" data-copy-mode="modern_latex" data-copy-qid="${escHtml(q.id)}" title="Copy Modern Font PNG">${ICONS.scan} Text</button>` : ''}
+                  ${q.latex_question ? `<button class="btn-ghost btn-sm" data-copy-mode="modern_latex" data-copy-qid="${escHtml(q.id)}" title="Copy AQA Modern Font PNG">${ICONS.scan} AQA Font</button>` : ''}
                 </div>
               </div>
               ${subLine ? `<div class="muted mt-1" style="font-size:12px;">${escHtml(spoilerSafe ? bookLbl : subLine)}</div>` : ''}
-              ${renderQuestionPreviewHtml(q)}
+              ${renderQuestionPreviewHtml(q, viewMode)}
             </div>
           `;
         }).join('')}
@@ -478,6 +506,14 @@ export async function renderTextbooksView(container, params = {}) {
       pageLimit = 80;
       syncSaved();
       container.querySelectorAll('[data-tb-col]').forEach((b) => b.classList.toggle('active', b === btn));
+      renderResults();
+    });
+  });
+  container.querySelectorAll('[data-tb-view]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      viewMode = btn.dataset.tbView === 'modern_latex' ? 'modern_latex' : 'image';
+      syncSaved();
+      container.querySelectorAll('[data-tb-view]').forEach((b) => b.classList.toggle('active', b === btn));
       renderResults();
     });
   });

@@ -474,12 +474,16 @@ export function safeMathSnippet(src, maxLen = 185) {
   return out.length < s.length ? `${out.trim()}…` : out;
 }
 
-export function renderQuestionPreviewHtml(q) {
+export function renderQuestionPreviewHtml(q, forceMode = '') {
   if (!q) return '';
-  if (q.render_mode !== 'image' && (q.latex_question || '').trim()) {
-    const snip = safeMathSnippet(q.latex_question, 195);
+  const wantLatex = forceMode === 'modern_latex'
+    ? Boolean((q.latex_question || '').trim())
+    : (forceMode !== 'image' && q.render_mode !== 'image' && (q.latex_question || '').trim());
+  if (wantLatex) {
+    const snip = safeMathSnippet(q.latex_question, forceMode === 'modern_latex' ? 280 : 195);
     if (snip) {
-      return `<div class="q-card-math math-prose">${formatMarkdownMath(snip)}</div>`;
+      const tbCls = q.source_kind === 'textbook' ? 'q-canvas-aqa-textbook' : '';
+      return `<div class="q-card-math math-prose ${tbCls}">${formatMarkdownMath(snip)}</div>`;
     }
   }
   const scans = getQuestionScans(q);
