@@ -9,6 +9,7 @@ import {
   navigate,
   openImageLightbox,
   openPdfExportModal,
+  openQuestionInSolve,
   renderMathIn,
   renderQuestionPreviewHtml,
   resolveScanUrl,
@@ -22,6 +23,8 @@ function moduleSortKey(m) {
   const f = /^fnd_a(\d+)$/.exec(m.id || '');
   if (f) return [0, Number(f[1]), m.title || ''];
   if (m.id === 'fnd_pure1') return [1, 0, m.title || ''];
+  if (m.id === 'fnd_mech1') return [1, 1, m.title || ''];
+  if (m.id === 'fnd_stats1') return [1, 2, m.title || ''];
   if (m.id === 'fnd_trig_reduction') return [2, 0, m.title || ''];
   if (m.id === 'fnd_misc') return [3, 0, m.title || ''];
   return [4, 0, m.title || ''];
@@ -285,6 +288,7 @@ export async function renderSiklosView(container, params = {}) {
     const ref = (q.siklos_refs || [])[0];
     const hasPM = Boolean(ref?.post_mortem);
     const hasHint = Boolean(q.hints?.length || ref?.comment);
+    const hasSol = Boolean(q.solution_images?.length || q.latex_solution || q.solution_crops?.length);
     const ordPrefix = orderNum != null ? `Q${orderNum} · ` : '';
     const spoilerSafe = state.bootstrap?.settings?.spoiler_safe === 'true';
     const checked = selectedIds.has(q.id);
@@ -297,7 +301,8 @@ export async function renderSiklosView(container, params = {}) {
             </label>
             <span class="badge blue">${escHtml(ordPrefix)}${escHtml(q.paper || 'STEP')}</span>
             ${spoilerSafe ? '' : `<span class="badge">${escHtml(diffLabel(q.difficulty || 3))}</span>`}
-            ${hasHint ? '<span class="badge ok">Hints</span>' : ''}
+            ${hasSol ? '<span class="badge ok">Solution ✓</span>' : ''}
+            ${hasHint ? '<span class="badge">Hints</span>' : ''}
             ${hasPM ? '<span class="badge warn">Post-Mortem</span>' : ''}
           </div>
           <div class="flex gap-1" data-stop="1">
@@ -396,7 +401,8 @@ export async function renderSiklosView(container, params = {}) {
     resultsWrap.querySelectorAll('[data-open-qid]').forEach((card) => {
       card.addEventListener('click', () => {
         syncSaved();
-        navigate('solve', { qid: card.dataset.openQid, sourceMode: 'siklos' });
+        const qQueue = visibleQuestions.map((x) => x.id);
+        openQuestionInSolve(card.dataset.openQid, { sourceMode: 'siklos', queueIds: qQueue.length > 1 ? qQueue : null });
       });
     });
   };
@@ -426,14 +432,16 @@ export async function renderSiklosView(container, params = {}) {
             const hasModNotes = Boolean((m.notes_images && m.notes_images.length) || (m.notes_text || '').trim());
             const topicNames = Array.from(new Set(qs.map((q) => q.topic_info?.name).filter(Boolean))).slice(0, 3);
             const hasRefs = qs.some((q) => q.hints?.length || (q.siklos_refs || []).some((r) => r.post_mortem));
+            const allHaveSols = qs.length > 0 && qs.every((q) => q.solution_images?.length || q.latex_solution || q.solution_crops?.length);
             return `
               <div class="card card-hover" data-open-mod="${escHtml(m.id)}">
                 <div class="flex items-center justify-between gap-2">
                   <div class="badge-row">
                     <span class="badge blue">${escHtml(m.level_label || activeTab.toUpperCase())} · #${idx + 1}</span>
                     <span class="badge">${qs.length} Qs</span>
-                    ${hasModNotes ? '<span class="badge ok">Topic Notes</span>' : ''}
-                    ${hasRefs ? '<span class="badge warn">Hints / Solutions</span>' : ''}
+                    ${allHaveSols ? '<span class="badge ok">Solutions ✓</span>' : ''}
+                    ${hasModNotes ? '<span class="badge">Topic Notes</span>' : ''}
+                    ${hasRefs ? '<span class="badge warn">Hints</span>' : ''}
                   </div>
                 </div>
                 <div class="mt-2" style="font-weight:700;font-size:15.5px;">${escHtml(m.title)}</div>

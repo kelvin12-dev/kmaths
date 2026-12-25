@@ -714,14 +714,22 @@ export async function renderSolveView(container, params = {}) {
         cachedOfficialSols = [];
       }
     }
-    const officialSources = cachedOfficialSols || [];
-    const hasOfficial = officialSources.length > 0 || (q.solution_images?.length > 0);
+    const fetchedOfficial = Array.isArray(cachedOfficialSols) ? cachedOfficialSols : [];
+    const extraSolImages = (q.solution_images || []).map((rel) => resolveScanUrl(rel));
+    const officialSources = [];
+    if (extraSolImages.length) {
+      const modLbl = String(q.paper || '').startsWith('Foundation A')
+        ? 'Cambridge STEP Support — Hints & Partial Solutions'
+        : (q.source_kind === 'siklos_or_module' ? 'Official Book / Module Worked Solution' : 'Official Worked Solution Scan');
+      officialSources.push({ label: modLbl, images: extraSolImages, pdf_rel: '' });
+    }
+    for (const s of fetchedOfficial) {
+      if (s && Array.isArray(s.images) && s.images.length) officialSources.push(s);
+    }
+    const hasOfficial = officialSources.length > 0;
     const hasLatex = Boolean(q.latex_solution);
     if (!hasOfficial && hasLatex) solActiveTab = 'latex';
-    const extraSolImages = (q.solution_images || []).map((rel) => resolveScanUrl(rel));
-    if (!officialSources.length && extraSolImages.length) {
-      officialSources.push({ label: 'Official Book / Module Worked Solution Scan', images: extraSolImages, pdf_rel: '' });
-    }
+    if (activeSourceIdx >= officialSources.length) activeSourceIdx = 0;
 
     let html = '';
     if (hasOfficial && hasLatex) {

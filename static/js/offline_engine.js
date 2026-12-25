@@ -2673,7 +2673,9 @@ async function handleApiLocally(urlStr, opts = {}) {
         mem.solCropsIndex = {};
       }
     }
-    const rawSources = mem.solCropsIndex?.[qid] || [];
+    const qObj = mem.qMap?.get(qid);
+    const linkedId = qObj?.linked_step_id || '';
+    const rawSources = (mem.solCropsIndex?.[qid]?.length ? mem.solCropsIndex[qid] : (linkedId ? (mem.solCropsIndex?.[linkedId] || []) : []));
     const sources = rawSources.map((src) => ({
       ...src,
       images: (src.images || []).map((im) => `${BASE_URL}data/solution_crops/${String(im).replace(/^\/+/, '')}`),
