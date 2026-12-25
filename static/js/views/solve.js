@@ -6,6 +6,7 @@ import {
   formatMarkdownMath,
   getQuestionScans,
   ICONS,
+  isAqaQuestion,
   isBookmarked,
   navigate,
   navigateBack,
@@ -68,10 +69,15 @@ export async function renderSolveView(container, params = {}) {
   const nextQid = queueIds && queueIdx >= 0 && queueIdx < queueIds.length - 1 ? queueIds[queueIdx + 1] : null;
 
   const hasBothModes = Boolean(scanList.length && q.latex_question);
-  const isTb = q.source_kind === 'textbook';
-  const modernBtnLabel = isTb ? 'AQA Modern Font' : 'Typeset Font';
-  const copyAltModernLabel = isTb ? 'Copy AQA Font' : 'Copy Modern';
+  const isAqa = isAqaQuestion(q);
+  const modernBtnLabel = isAqa ? 'AQA Modern Font' : 'Typeset Font';
+  const copyAltModernLabel = isAqa ? 'Copy AQA Font' : 'Copy Modern';
   const lastAttempt = q.attempts?.[0];
+  const linkedStepLabel = (() => {
+    const lid = q.linked_step_id || '';
+    const m = /^step_(\d)_(\d{4})_q(\d+)$/i.exec(lid);
+    return m ? `${m[2]} STEP ${m[1]} Q${Number(m[3])}` : lid;
+  })();
 
   container.innerHTML = `
     <div class="flex items-center justify-between wrap gap-2 mb-2">
@@ -86,6 +92,7 @@ export async function renderSolveView(container, params = {}) {
         ` : ''}
         <span class="badge blue">${escHtml(trackLabel(q.track))}</span>
         <span class="badge">${escHtml(q.board || '')}</span>
+        ${q.linked_step_id ? `<button type="button" class="badge ok" id="solve-linked-step-btn" style="cursor:pointer;border:none;" title="Attempts here automatically count on the canonical STEP past paper in your Progress Matrix">✓ Linked: ${escHtml(linkedStepLabel)} · Counts in Matrix</button>` : ''}
         <span id="solve-spoiler-slot" class="inline-flex items-center gap-2 wrap"></span>
       </div>
       <div class="flex items-center gap-2 wrap">
@@ -276,7 +283,7 @@ export async function renderSolveView(container, params = {}) {
 
   const renderQuestionContent = () => {
     const wrap = container.querySelector('#question-display-wrap');
-    const trackClass = q.source_kind === 'textbook'
+    const trackClass = isAqa
       ? 'q-canvas-alevel q-canvas-aqa-textbook'
       : ((q.track === 'alevel_maths' || q.track === 'alevel_fm') ? 'q-canvas-alevel' : 'q-canvas-step');
     if (viewMode === 'image' && scanList.length) {
@@ -628,6 +635,18 @@ export async function renderSolveView(container, params = {}) {
     }, 800);
   });
   container.querySelector('#fs-exit-btn')?.addEventListener('click', () => setFullScreen(false));
+
+  container.querySelector('#solve-linked-step-btn')?.addEventListener('click', () => {
+    if (!q.linked_step_id) return;
+    setFullScreen(false);
+    document.removeEventListener('keydown', onFsKeyDown);
+    if (timerVisHandler) {
+      document.removeEventListener('visibilitychange', timerVisHandler);
+      timerVisHandler = null;
+    }
+    clearInterval(timerInterval);
+    navigate('solve', { qid: q.linked_step_id, sourceMode: 'linked_step' });
+  });
 
   container.querySelector('#solve-back-btn').addEventListener('click', () => {
     setFullScreen(false);

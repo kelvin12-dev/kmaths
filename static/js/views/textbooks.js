@@ -72,11 +72,16 @@ export async function renderTextbooksView(container, params = {}) {
       searchQ: '',
       pageLimit: 80,
       showExamples: false,
-      viewMode: 'image',
+      viewMode: 'modern_latex',
+      aqaFontDefaultApplied: true,
       selectedIds: new Set(),
     };
   }
   const st = state.textbooksState;
+  if (!st.aqaFontDefaultApplied) {
+    st.viewMode = 'modern_latex';
+    st.aqaFontDefaultApplied = true;
+  }
   if (!(st.selectedIds instanceof Set)) {
     st.selectedIds = new Set(Array.isArray(st.selectedIds) ? st.selectedIds : []);
   }
@@ -91,7 +96,7 @@ export async function renderTextbooksView(container, params = {}) {
   let searchQ = st.searchQ || '';
   let pageLimit = st.pageLimit || 80;
   let showExamples = Boolean(st.showExamples);
-  let viewMode = st.viewMode === 'modern_latex' ? 'modern_latex' : 'image';
+  let viewMode = st.viewMode === 'image' ? 'image' : 'modern_latex';
   const selectedIds = st.selectedIds;
 
   const syncSaved = () => {

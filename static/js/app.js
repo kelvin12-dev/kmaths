@@ -474,6 +474,13 @@ export function safeMathSnippet(src, maxLen = 185) {
   return out.length < s.length ? `${out.trim()}…` : out;
 }
 
+export function isAqaQuestion(q) {
+  if (!q) return false;
+  if (q.source_kind === 'textbook') return true;
+  const b = String(q.board || '').toUpperCase();
+  return b === 'AQA' || b.includes('OXFORDAQA') || b.startsWith('AQA ');
+}
+
 export function renderQuestionPreviewHtml(q, forceMode = '') {
   if (!q) return '';
   const wantLatex = forceMode === 'modern_latex'
@@ -482,7 +489,7 @@ export function renderQuestionPreviewHtml(q, forceMode = '') {
   if (wantLatex) {
     const snip = safeMathSnippet(q.latex_question, forceMode === 'modern_latex' ? 280 : 195);
     if (snip) {
-      const tbCls = q.source_kind === 'textbook' ? 'q-canvas-aqa-textbook' : '';
+      const tbCls = isAqaQuestion(q) ? 'q-canvas-aqa-textbook' : '';
       return `<div class="q-card-math math-prose ${tbCls}">${formatMarkdownMath(snip)}</div>`;
     }
   }

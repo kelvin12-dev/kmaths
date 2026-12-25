@@ -1,4 +1,4 @@
-import { api, downloadBlobFile, escHtml, formatMarkdownMath, ICONS, navigate, openImageLightbox, openReportQuestionModal, refreshBootstrap, renderMathIn, resolveScanUrl, state, toast, trackLabel } from '../app.js';
+import { api, downloadBlobFile, escHtml, formatMarkdownMath, ICONS, isAqaQuestion, navigate, openImageLightbox, openReportQuestionModal, refreshBootstrap, renderMathIn, resolveScanUrl, state, toast, trackLabel } from '../app.js';
 import { copyQuestionScreenshot } from '../screenshot_copy.js';
 
 let examTimer = null;
@@ -320,7 +320,7 @@ export async function renderTimedExamView(container, params = {}) {
         const dUrl = resolveScanUrl(rel.startsWith('diagrams/') ? rel : `diagrams/${rel}`);
         return `<img src="${dUrl}" data-lightbox="${dUrl}" style="max-width:100%;max-height:360px;background:#fff;padding:6px;border-radius:6px;cursor:zoom-in;" />`;
       }).join('');
-      const tbCls = q.source_kind === 'textbook' ? 'q-canvas-alevel q-canvas-aqa-textbook' : '';
+      const tbCls = isAqaQuestion(q) ? 'q-canvas-alevel q-canvas-aqa-textbook' : '';
       return `
         <div class="question-canvas latex-mode ${tbCls}">
           <div class="math-prose">${formatMarkdownMath(q.latex_question || q.plain_text || '')}</div>

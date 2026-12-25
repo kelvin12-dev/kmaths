@@ -1,7 +1,7 @@
 // Renders any question (Original Scan PNGs OR Modern Font KaTeX + Diagrams)
 // into a crisp Retina PNG Blob and copies it straight to the system clipboard.
 
-import { escHtml, formatMarkdownMath, getQuestionScans, openImageLightbox, renderMathIn, resolveScanUrl, toast } from './app.js';
+import { escHtml, formatMarkdownMath, getQuestionScans, isAqaQuestion, openImageLightbox, renderMathIn, resolveScanUrl, toast } from './app.js';
 import { isStaticOrigin } from './offline_engine.js';
 
 const BASE_URL = new URL('../../', import.meta.url).toString();
@@ -210,7 +210,7 @@ export async function renderModernLatexPngBlob(q, { widthPx = 760, pixelRatio = 
   if (q.diagram_images?.length && !qSrc.includes('/api/diagrams/') && !qSrc.includes('data/diagrams/')) {
     qSrc = `${qSrc.trim()}\n\n${q.diagram_images.map((d) => `![Diagram](/api/diagrams/${String(d).replace(/^diagrams\//, '')})`).join('\n\n')}`;
   }
-  const isAqaTb = q?.source_kind === 'textbook';
+  const isAqaTb = isAqaQuestion(q);
 
   const innerHtml = `
     ${showHeader ? `
