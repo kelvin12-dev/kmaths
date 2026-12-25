@@ -244,10 +244,10 @@ export async function renderSiklosView(container, params = {}) {
         topicMap.set(q.topic, cur);
       }
     }
-    const topicList = Array.from(topicMap.values()).sort((a, b) => a.name.localeCompare(b.name));
-    if (topicFilter && !topicMap.has(topicFilter)) topicFilter = '';
-
     const isApmWithTopics = activeTab === 'siklos_apm' && getApmSections().length > 0;
+    const topicList = Array.from(topicMap.values()).sort((a, b) => a.name.localeCompare(b.name));
+    if (!isApmWithTopics && topicFilter && !topicMap.has(topicFilter)) topicFilter = '';
+
     if (isApmWithTopics) {
       const sections = getApmSections();
       const validIds = new Set(getAllApmTopicsFlat().map((t) => t.id));
