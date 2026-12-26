@@ -1,5 +1,5 @@
 // kmaths Service Worker: offline app-shell + static data + diagram caching
-const CACHE_NAME = 'kmaths-pwa-20261226225125';
+const CACHE_NAME = 'kmaths-pwa-20261226230314';
 
 const APP_SHELL_REL = [
   '',
@@ -12,7 +12,6 @@ const APP_SHELL_REL = [
   'static/js/offline_engine.js',
   'static/js/screenshot_copy.js',
   'static/js/online_pdf_builder.js',
-  'static/js/step_vector_print.js',
   'static/js/views/today.js',
   'static/js/views/solve.js',
   'static/js/views/sunday.js',
@@ -135,6 +134,6 @@ self.addEventListener('fetch', (event) => {
     || p.endsWith('/api/siklos-modules')
     || p.endsWith('/api/textbooks')
   ) {
-    event.respondWith(networkFirst(req, 4500));
+    event.respondWith(networkFirst(req, 2600));
   }
 });

@@ -27,8 +27,6 @@ const AVATAR_PALETTE = [
   '#4338ca',
 ];
 
-import { buildStepVectorPaperHtml, openStepVectorPdfExporter } from './step_vector_print.js?v=20261226225125';
-
 const BASE_URL = new URL('../../', import.meta.url).toString();
 const rawFetch = window.fetch.bind(window);
 
@@ -620,11 +618,11 @@ function startStaticImageObserver() {
         }
         return;
       }
-      const { toast } = await import('./app.js?v=20261226225125');
+      const { toast } = await import('./app.js');
       toast('Official PDF file is not available in static archive.');
     } catch (err) {
       try {
-        const { toast } = await import('./app.js?v=20261226225125');
+        const { toast } = await import('./app.js');
         toast(err?.message || 'Could not open PDF.');
       } catch (_) {}
     } finally {
@@ -1814,11 +1812,6 @@ function buildPrintablePaperHtml(questions, meta = {}) {
   let cover;
   let body;
 
-  const isStepModern = (String(meta.pdf_format || '').toLowerCase() === 'step_modern')
-    || (String(meta.pdf_format || '').toLowerCase() !== 'aqa' && ['step', 'aea', 'interview', 'cambridge_ia'].includes(ptype));
-  if (isStepModern) {
-    return buildStepVectorPaperHtml(questions, { ...meta, paper_type: ptype }, BASE_URL);
-  }
   if (isAqa) {
     const lv = ptype === 'mixed_all' ? 'kmaths' : 'A-level';
     const subj = ptype === 'alevel_fm' ? 'FURTHER MATHEMATICS' : (ptype === 'mixed_all' ? 'MATHEMATICS &amp; STEP' : 'MATHEMATICS');
@@ -3031,8 +3024,6 @@ async function handleApiLocally(urlStr, opts = {}) {
 
   if (path === '/api/pdf/generate-paper' && method === 'POST') {
     const body = await parseBody(opts);
-    const useVectorPrint = Boolean(body.vector_print || window.__kmathsNextPdfVectorPrint);
-    window.__kmathsNextPdfVectorPrint = false;
     let spec;
     if (body.question_ids?.length) {
       const qs = body.question_ids.map((id) => enrichQuestion(mem.qMap.get(id))).filter(Boolean);
@@ -3055,31 +3046,22 @@ async function handleApiLocally(urlStr, opts = {}) {
     if (!spec.questions?.length) {
       return jsonResp({ error: 'No matching questions found for this paper.' }, 404);
     }
+    const { generateOnlinePdfBytes } = await import('./online_pdf_builder.js');
     const slRaw = body.step_levels;
     const singleLvl = Array.isArray(slRaw) && slRaw.length === 1 ? slRaw[0] : '';
     const qPapers = Array.from(new Set(spec.questions.map((q) => q.paper).filter((p) => ['STEP 1', 'STEP 2', 'STEP 3'].includes(p))));
     const effStepLvl = singleLvl || (qPapers.length === 1 ? qPapers[0] : (body.step_level || spec.step_level));
-    const exportMeta = {
+    const pdfBytes = await generateOnlinePdfBytes(spec.questions, {
       ...spec,
       working_space: body.working_space,
       include_solutions: body.include_solutions,
       step_level: effStepLvl,
       paper_type: body.paper_type || spec.paper_type,
       pdf_format: body.pdf_format || 'auto',
-      pdf_filename: body.pdf_filename || '',
       subject_heading: body.subject_heading || '',
       level_heading: body.level_heading || '',
       preserve_order: Boolean(body.question_ids?.length),
-    };
-    if (useVectorPrint) {
-      await openStepVectorPdfExporter(spec.questions, exportMeta, { autoPrint: true });
-      return new Response(JSON.stringify({ ok: true, vector_print: true }), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json', 'X-Kmaths-Vector-Print': '1' },
-      });
-    }
-    const { generateOnlinePdfBytes } = await import('./online_pdf_builder.js?v=20261226225125');
-    const pdfBytes = await generateOnlinePdfBytes(spec.questions, exportMeta);
+    });
     return new Response(new Blob([pdfBytes], { type: 'application/pdf' }), {
       status: 200,
       headers: { 'Content-Type': 'application/pdf' },
@@ -3088,22 +3070,12 @@ async function handleApiLocally(urlStr, opts = {}) {
 
   if (path === '/api/pdf/worksheet' && method === 'POST') {
     const body = await parseBody(opts);
-    const useVectorPrint = Boolean(body.vector_print || window.__kmathsNextPdfVectorPrint);
-    window.__kmathsNextPdfVectorPrint = false;
     const qs = (body.question_ids || []).map((id) => enrichQuestion(mem.qMap.get(id))).filter(Boolean);
     if (!qs.length) {
       return jsonResp({ error: 'No questions found for worksheet PDF.' }, 404);
     }
-    const exportMeta = { title: body.title || 'kmaths Worksheet', ...body, preserve_order: true };
-    if (useVectorPrint) {
-      await openStepVectorPdfExporter(qs, exportMeta, { autoPrint: true });
-      return new Response(JSON.stringify({ ok: true, vector_print: true }), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json', 'X-Kmaths-Vector-Print': '1' },
-      });
-    }
-    const { generateOnlinePdfBytes } = await import('./online_pdf_builder.js?v=20261226225125');
-    const pdfBytes = await generateOnlinePdfBytes(qs, exportMeta);
+    const { generateOnlinePdfBytes } = await import('./online_pdf_builder.js');
+    const pdfBytes = await generateOnlinePdfBytes(qs, { title: body.title || 'kmaths Worksheet', ...body, preserve_order: true });
     return new Response(new Blob([pdfBytes], { type: 'application/pdf' }), {
       status: 200,
       headers: { 'Content-Type': 'application/pdf' },
@@ -4054,7 +4026,7 @@ async function registerServiceWorker() {
   try {
     const swUrl = isStaticOrigin() ? `${BASE_URL}sw.js` : '/sw.js';
     const scopeUrl = isStaticOrigin() ? BASE_URL : '/';
-    const reg = await navigator.serviceWorker.register(swUrl, { scope: scopeUrl, updateViaCache: 'none' });
+    const reg = await navigator.serviceWorker.register(swUrl, { scope: scopeUrl });
     reg.update().catch(() => {});
   } catch (_) {}
 }
