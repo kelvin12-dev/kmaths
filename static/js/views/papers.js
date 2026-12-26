@@ -452,7 +452,7 @@ export async function renderPapersView(container, params = {}) {
         else if (genOpts.paper_type === 'aea') genOpts.num_questions = 7;
         else if (genOpts.paper_type === 'interview') genOpts.num_questions = 5;
         genOpts.target_marks = genOpts.paper_type === 'step' ? 120 : 100;
-        genOpts.working_space = (genOpts.paper_type === 'alevel_maths' || genOpts.paper_type === 'alevel_fm');
+        genOpts.working_space = ['alevel_maths', 'alevel_fm', 'mixed_all'].includes(genOpts.paper_type);
         genOpts.pdf_format = ['step', 'aea', 'interview'].includes(genOpts.paper_type) ? 'step_modern' : 'aqa';
         genOpts.subject_heading = genOpts.paper_type === 'alevel_fm'
           ? 'FURTHER MATHEMATICS'
@@ -856,7 +856,7 @@ export async function renderPapersView(container, params = {}) {
               defaultFileName: p.title.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, ''),
               defaultFormat: isStep ? 'step_modern' : 'aqa',
               defaultSubject: isFm ? 'FURTHER MATHEMATICS' : 'MATHEMATICS',
-              defaultWorkingSpace: p.track === 'alevel_maths' || p.track === 'alevel_fm',
+              defaultWorkingSpace: !['step', 'aea', 'interview', 'cambridge_ia'].includes(p.track),
               onDownload: async (opts) => {
                 const resPdf = await fetch('/api/pdf/worksheet', {
                   method: 'POST',

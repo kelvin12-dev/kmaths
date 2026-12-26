@@ -99,7 +99,7 @@ export async function renderExploreView(container, params = {}) {
       defaultFileName: isFm ? 'further_maths_worksheet' : (isStep ? 'step_worksheet' : 'kmaths_worksheet'),
       defaultFormat: isStep ? 'step_modern' : 'aqa',
       defaultSubject: isFm ? 'FURTHER MATHEMATICS' : 'MATHEMATICS',
-      defaultWorkingSpace: filters.track === 'alevel_maths' || filters.track === 'alevel_fm',
+      defaultWorkingSpace: !isStep,
       maxQuestions: defaultCount ? ids.length : 0,
       onSitOnline: (opts) => {
         const finalIds = opts.count ? ids.slice(0, opts.count) : ids;

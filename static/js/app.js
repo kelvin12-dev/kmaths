@@ -623,12 +623,15 @@ export function openPdfExportModal({
   defaultFileName = 'kmaths_worksheet',
   defaultFormat = 'auto',
   defaultSubject = 'MATHEMATICS',
-  defaultWorkingSpace = false,
+  defaultWorkingSpace = null,
   maxQuestions = 0,
   onDownload,
   onSitOnline = null,
 }) {
   const safeName = String(defaultFileName || 'kmaths_worksheet').replace(/\.pdf$/i, '');
+  const effWorkingSpace = (defaultWorkingSpace !== null && defaultWorkingSpace !== undefined)
+    ? Boolean(defaultWorkingSpace)
+    : (defaultFormat !== 'step_modern');
   openModal('Generate PDF Paper / Worksheet', `
     <div class="grid-2" style="gap:10px;">
       <div>
@@ -667,7 +670,7 @@ export function openPdfExportModal({
     ` : ''}
     <div class="flex gap-3 wrap mt-3" style="font-size:13px;">
       <label><input type="checkbox" id="km-pdf-sols" checked /> Include Worked Solutions / References</label>
-      <label><input type="checkbox" id="km-pdf-space" ${defaultWorkingSpace ? 'checked' : ''} /> Add Blank Working Space</label>
+      <label><input type="checkbox" id="km-pdf-space" ${effWorkingSpace ? 'checked' : ''} /> Add Lined Answer Space (Sized to Solution + Extra)</label>
     </div>
     <div class="mt-3 flex justify-between items-center wrap gap-2">
       <span class="muted" style="font-size:12px;">Switch freely between AQA Box Format &amp; STEP Modern Font</span>
@@ -695,6 +698,14 @@ export function openPdfExportModal({
       count: countEl ? Math.max(1, Number(countEl.value || 8)) : null,
     };
   };
+
+  let userToggledSpace = false;
+  const spaceEl = document.getElementById('km-pdf-space');
+  const fmtSel = document.getElementById('km-pdf-format');
+  spaceEl?.addEventListener('change', () => { userToggledSpace = true; });
+  fmtSel?.addEventListener('change', () => {
+    if (!userToggledSpace && spaceEl) spaceEl.checked = (fmtSel.value !== 'step_modern');
+  });
 
   if (onSitOnline) {
     document.getElementById('km-pdf-online-btn')?.addEventListener('click', () => {

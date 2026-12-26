@@ -1311,6 +1311,68 @@ async function buildQuestionRenderData(q, isAqaBoxStyle, preferModernLatex = fal
   }
 }
 
+function estimateFromLatexSol(lsol) {
+  let s = String(lsol || '').trim();
+  if (!s) return 0;
+  const altRe = /(?:^|\n)\s*(?:#+\s*|\*\*)?(?:alternative\s+method|alt\s+method|method\s*2|way\s*2)\b/im;
+  const mAlt = altRe.exec(s);
+  if (mAlt && mAlt.index >= 140) {
+    s = s.slice(0, mAlt.index).trim();
+  }
+  s = s.replace(/\((?:condone|accept|allow|awrt|can be implied|do not allow|oe\b|isw\b|ft\b|pi\b)[^)]{0,140}\)/gi, '');
+  const linesOut = [];
+  let partHdrs = 0;
+  for (const ln of s.split(/\r?\n/)) {
+    const st = ln.trim();
+    if (!st || st === '---') continue;
+    if (/^\*\*(?:Official Mark Scheme|Solution Steps)\b/i.test(st)) continue;
+    if (/^\*\*Part\b/i.test(st)) {
+      partHdrs += 1;
+      continue;
+    }
+    linesOut.push(st);
+  }
+  if (!linesOut.length) return 0;
+  const cleanBody = linesOut.join('\n');
+  const matrices = (cleanBody.match(/\\begin\{(?:[pbvV]?matrix|array|cases)\}/g) || []).length;
+  const rawBreaks = (cleanBody.match(/\\\\/g) || []).length;
+  const alignBreaks = Math.max(0, rawBreaks - matrices * 2);
+  const tallOps = (cleanBody.match(/\\(?:d?c?frac|int|sum|prod|sqrt|lim)\b/g) || []).length;
+  const stripped = cleanBody
+    .replace(/\*\*[MABEd]\d+[A-Za-z]*\*\*/g, '')
+    .replace(/\\[a-zA-Z]+/g, 'xx');
+  const charLines = stripped.length / 44.0;
+  const stepLines = linesOut.length * 2.0 + alignBreaks * 1.45;
+  return Math.max(stepLines, charLines) + tallOps * 0.65 + matrices * 2.8 + partHdrs * 1.5;
+}
+
+function estimateQuestionAnswerLines(q) {
+  const qSrc = String(q.latex_question || q.plain_text || '').trim();
+  const qFull = `${q.latex_question || ''} ${q.plain_text || ''}`;
+  if (/Circle your answer\.?/i.test(qFull)) return 0;
+
+  const stored = Number(q.answer_lines || 0);
+  const lsolRaw = estimateFromLatexSol(q.latex_solution || '');
+  const solWithExtra = lsolRaw > 0 ? Math.ceil(lsolRaw * 1.45 + 6) : 0;
+
+  const nSub = (qSrc.match(/(?:^|\n)\s*(?:\*\*)?\((?:[a-h]|i{1,3}|iv|v|vi)\)(?:\*\*)?\s+/gi) || []).length;
+  const qTallBonus = Math.min(
+    8,
+    (qSrc.match(/\\begin\{[pbvV]?matrix\}|\\int\b|\\sum\b|induction|differential equation/gi) || []).length * 2,
+  );
+  const subBase = nSub >= 2 ? (nSub * 8 + 4 + qTallBonus) : (8 + qTallBonus);
+
+  const marks = Number(q.marks || 8);
+  let dyn;
+  if (q.source_kind === 'textbook' && (solWithExtra > 0 || stored > 0)) {
+    dyn = Math.max(14, subBase, solWithExtra, Math.round(marks * 2.8));
+  } else {
+    const markBase = (marks <= 1 ? 8 : (marks === 2 ? 13 : Math.round(marks * 4.5) + 4)) + qTallBonus;
+    dyn = Math.max(markBase, subBase, solWithExtra);
+  }
+  return Math.min(90, Math.max(stored, Math.round(dyn)));
+}
+
 export async function generateOnlinePdfBytes(questions, meta = {}) {
   const PDFLib = await ensurePdfLib();
   const { PDFDocument, StandardFonts, rgb } = PDFLib;
@@ -1324,7 +1386,8 @@ export async function generateOnlinePdfBytes(questions, meta = {}) {
   const fonts = { helv, helvBold, helvObl, times, timesBold };
 
   const paperType = meta.paper_type || 'alevel_maths';
-  const workingSpace = Boolean(meta.working_space);
+  const defaultWs = !['step', 'aea', 'interview', 'cambridge_ia'].includes(paperType);
+  const workingSpace = meta.working_space !== undefined ? Boolean(meta.working_space) : defaultWs;
   const includeSolutions = Boolean(meta.include_solutions);
   const pdfFormat = String(meta.pdf_format || 'auto').toLowerCase();
   const isStepStyle = (pdfFormat === 'step_modern')
@@ -1505,7 +1568,7 @@ export async function generateOnlinePdfBytes(questions, meta = {}) {
         page.drawText(mLabel, { x: 184.5 * MM - mw, y: curY, size: 10, font: helvBold, color: rgb(0, 0, 0) });
       }
       if (workingSpace && !rdata.isMcq) {
-        const nLines = Math.min(18, Math.max(5, Math.round(qMarks * 2.1)));
+        const nLines = estimateQuestionAnswerLines(q);
         for (let li = 0; li < nLines; li++) {
           curY -= 9.15 * MM;
           if (curY < minBotY) {
@@ -1523,8 +1586,24 @@ export async function generateOnlinePdfBytes(questions, meta = {}) {
       } else {
         curY -= rdata.isMcq ? 10 * MM : 9 * MM;
       }
+    } else if (workingSpace && !rdata.isMcq) {
+      const nLines = estimateQuestionAnswerLines(q);
+      for (let li = 0; li < nLines; li++) {
+        curY -= 9.15 * MM;
+        if (curY < minBotY) {
+          await newBodyPage(false);
+          curY -= 9.15 * MM;
+        }
+        page.drawLine({
+          start: { x: 87.24, y: curY },
+          end: { x: A4_W - 25 * MM, y: curY },
+          thickness: 0.32,
+          color: rgb(0.62, 0.62, 0.62),
+        });
+      }
+      curY -= 8 * MM;
     } else {
-      curY -= workingSpace ? 38 * MM : 18 * MM;
+      curY -= 18 * MM;
     }
   }
 
@@ -1534,7 +1613,30 @@ export async function generateOnlinePdfBytes(questions, meta = {}) {
     const ew = helvBold.widthOfTextAtSize(endTxt, 10.5);
     page.drawText(endTxt, { x: 102.5 * MM - ew / 2, y: curY - 4 * MM, size: 10.5, font: helvBold, color: rgb(0, 0, 0) });
 
-    // Draw page footers across all question pages, suppressing "Turn over" on the final question page
+    if (workingSpace && orderedQuestions.length >= 3) {
+      const nExtraPages = orderedQuestions.length <= 5 ? 1 : 2;
+      for (let ep = 0; ep < nExtraPages; ep++) {
+        await newBodyPage(false);
+        page.drawText('Additional page, if required.', {
+          x: 36.5 * MM, y: curY - 3 * MM, size: 9.5, font: helvBold, color: rgb(0, 0, 0),
+        });
+        page.drawText('Write the question numbers in the left-hand margin.', {
+          x: 36.5 * MM, y: curY - 7.2 * MM, size: 9.5, font: helvBold, color: rgb(0, 0, 0),
+        });
+        curY -= 10 * MM;
+        while (curY - 9.15 * MM >= minBotY + 3 * MM) {
+          curY -= 9.15 * MM;
+          page.drawLine({
+            start: { x: 36.5 * MM, y: curY },
+            end: { x: 184.5 * MM, y: curY },
+            thickness: 0.36,
+            color: rgb(0.45, 0.45, 0.45),
+          });
+        }
+      }
+    }
+
+    // Draw page footers across all question pages, suppressing "Turn over" on the final question/additional page
     for (let pi = 0; pi < questionPages.length; pi++) {
       const qp = questionPages[pi];
       drawAqaBoxFooter(qp.page, qp.pageNum, fonts, shortCode, pi < questionPages.length - 1);

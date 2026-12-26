@@ -711,7 +711,7 @@ export async function renderTimedExamView(container, params = {}) {
             set_name: exam.set_name || 'Set A',
             duration_label: exam.duration_label || '2 hours',
             include_solutions: true,
-            working_space: exam.paper_type === 'alevel_maths' || exam.paper_type === 'alevel_fm',
+            working_space: !['step', 'aea', 'interview', 'cambridge_ia'].includes(exam.paper_type),
           }),
         });
         if (!res.ok) throw new Error('Failed to download paper PDF.');

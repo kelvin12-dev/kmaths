@@ -1850,7 +1850,7 @@ function buildPrintablePaperHtml(questions, meta = {}) {
     body = `<div class="allq">Answer <b>all</b> questions in the spaces provided.</div><hr class="thin">` + questions.map((q, i) => {
       const n = Number(q.marks || 8);
       const scans = (q.full_scan_images && q.full_scan_images.length) ? q.full_scan_images : [];
-      const useCrop = !scans.length && q.crop_images?.length && (q.render_mode === 'image' || !q.latex_question);
+      const useCrop = !scans.length && q.crop_images?.length && (Boolean(q.pdf_scan_only) || !q.latex_question);
       const list = scans.length ? scans : (useCrop ? q.crop_images : []);
       let content;
       if (list.length) {
@@ -1865,7 +1865,7 @@ function buildPrintablePaperHtml(questions, meta = {}) {
         content = _printMdToHtml(src, true);
         if (!/marks?\]<\/span>\s*(<\/p>)?\s*$/.test(content)) content += `<div class="mkr">[${n} mark${n === 1 ? '' : 's'}]</div>`;
       }
-      const lines = working ? `<div class="wk">${'<div class="wl"></div>'.repeat(Math.min(14, Math.max(6, n + 2)))}</div>` : '<div style="height:10mm"></div>';
+      const lines = working ? `<div class="wk">${'<div class="wl"></div>'.repeat(Math.min(90, Number(q.answer_lines) || Math.max(12, Math.round(n * 4.5) + 4)))}</div>` : '<div style="height:10mm"></div>';
       return `<div class="q"><div class="qn">${i + 1}</div><div class="qb">${content}</div></div>${lines}`;
     }).join('') + '<div class="endq">END OF QUESTIONS</div>';
     css = `
