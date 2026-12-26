@@ -39,7 +39,7 @@ const KATEX_FONTS = [
 ];
 
 let _fontCssPromise = null;
-async function getEmbeddedKatexCss() {
+export async function getEmbeddedKatexCss() {
   if (_fontCssPromise) return _fontCssPromise;
   _fontCssPromise = (async () => {
     const cssRes = await fetch(`${BASE_URL}static/vendor/katex/katex.min.css`).then((r) => (r.ok ? r.text() : '')).catch(() => '');
@@ -63,6 +63,22 @@ async function getEmbeddedKatexCss() {
     return faceBlocks.join('\n') + '\n' + strippedCss;
   })();
   return _fontCssPromise;
+}
+
+let _svgFontWarmupPromise = null;
+export async function warmUpSvgFonts(fontCss) {
+  if (_svgFontWarmupPromise) return _svgFontWarmupPromise;
+  _svgFontWarmupPromise = (async () => {
+    try {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="60" height="30"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><style>${fontCss}</style><span style="font-family:'KaTeX_Main',serif;font-weight:400;">a</span><span style="font-family:'KaTeX_Main',serif;font-weight:700;">b</span><span style="font-family:'KaTeX_Main',serif;font-style:italic;">c</span><span style="font-family:'KaTeX_Math',serif;font-style:italic;">x</span><span style="font-family:'KaTeX_AMS',serif;">\u2a7d</span></div></foreignObject></svg>`;
+      const im = new Image();
+      im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      if (im.decode) await im.decode().catch(() => {});
+      else await new Promise((r) => { im.onload = r; im.onerror = r; });
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    } catch (_) {}
+  })();
+  return _svgFontWarmupPromise;
 }
 
 async function blobToDataUrl(blob) {
@@ -192,6 +208,7 @@ export async function rasterizeHtmlToPngBlob(
       ]);
     }
     await document.fonts?.ready;
+    await warmUpSvgFonts(fontCss);
     if (!window.htmlToImage?.toBlob) {
       throw new Error('Screenshot library not loaded');
     }

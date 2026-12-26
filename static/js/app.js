@@ -676,6 +676,7 @@ export function openPdfExportModal({
       <span class="muted" style="font-size:12px;">Switch freely between AQA Box Format &amp; STEP Modern Font</span>
       <div class="flex gap-2">
         ${onSitOnline ? '<button type="button" class="btn" id="km-pdf-online-btn">Do Online Instead</button>' : ''}
+        ${isStaticOrigin() ? `<button type="button" class="btn ${defaultFormat === 'step_modern' ? '' : 'hidden'}" id="km-pdf-vector-btn" title="Instant true-vector Computer Modern PDF via Print → Save as PDF">Vector PDF (Instant)</button>` : ''}
         <button type="button" class="btn-primary" id="km-pdf-dl-btn">Download PDF</button>
       </div>
     </div>
@@ -702,9 +703,26 @@ export function openPdfExportModal({
   let userToggledSpace = false;
   const spaceEl = document.getElementById('km-pdf-space');
   const fmtSel = document.getElementById('km-pdf-format');
+  const vecBtn = document.getElementById('km-pdf-vector-btn');
   spaceEl?.addEventListener('change', () => { userToggledSpace = true; });
   fmtSel?.addEventListener('change', () => {
     if (!userToggledSpace && spaceEl) spaceEl.checked = (fmtSel.value !== 'step_modern');
+    if (vecBtn) vecBtn.classList.toggle('hidden', fmtSel.value !== 'step_modern');
+  });
+  vecBtn?.addEventListener('click', async () => {
+    vecBtn.disabled = true;
+    const orig = vecBtn.textContent;
+    vecBtn.textContent = 'Opening Vector Preview...';
+    try {
+      window.__kmathsNextPdfVectorPrint = true;
+      await onDownload(readOpts());
+      closeModal();
+    } catch (err) {
+      window.__kmathsNextPdfVectorPrint = false;
+      toast(err?.message || 'Could not open vector PDF preview.');
+      vecBtn.disabled = false;
+      vecBtn.textContent = orig;
+    }
   });
 
   if (onSitOnline) {
@@ -730,7 +748,9 @@ export function openPdfExportModal({
 }
 
 export function downloadBlobFile(blob, filename) {
-  if (!blob || blob.size < 64) throw new Error('Generated file was empty.');
+  if (!blob) throw new Error('Generated file was empty.');
+  if (blob.type && blob.type.includes('application/json')) return;
+  if (blob.size < 64) throw new Error('Generated file was empty.');
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.style.display = 'none';
