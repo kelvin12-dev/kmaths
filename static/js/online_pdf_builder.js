@@ -1253,7 +1253,7 @@ async function buildQuestionRenderData(q, isAqaBoxStyle, preferModernLatex = fal
   const preferScan = scans.length > 0 && (
     !hasLatexQ
     || needsDiagScan
-    || (!preferModernLatex && q.render_mode === 'image')
+    || (!preferModernLatex && Boolean(q.pdf_scan_only))
   );
 
   if (preferScan) {

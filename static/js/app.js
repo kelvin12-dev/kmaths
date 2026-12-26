@@ -474,28 +474,18 @@ export function safeMathSnippet(src, maxLen = 185) {
   return out.length < s.length ? `${out.trim()}…` : out;
 }
 
-export function isAqaQuestion(q) {
-  if (!q) return false;
-  if (q.source_kind === 'textbook') return true;
-  const b = String(q.board || '').toUpperCase();
-  return b === 'AQA' || b.includes('OXFORDAQA') || b.startsWith('AQA ');
-}
-
 export function renderQuestionPreviewHtml(q, forceMode = '') {
   if (!q) return '';
-  const wantLatex = forceMode === 'modern_latex'
-    ? Boolean((q.latex_question || '').trim())
-    : (forceMode !== 'image' && q.render_mode !== 'image' && (q.latex_question || '').trim());
-  if (wantLatex) {
+  const scans = getQuestionScans(q);
+  if (forceMode !== 'modern_latex' && scans.length > 0) {
+    return `<div class="q-card-scan-thumb"><img src="${escHtml(resolveScanUrl(scans[0]))}" alt="${escHtml(q.title || 'Question preview')}" loading="lazy" /></div>`;
+  }
+  const hasLatex = Boolean((q.latex_question || '').trim());
+  if (hasLatex) {
     const snip = safeMathSnippet(q.latex_question, forceMode === 'modern_latex' ? 280 : 195);
     if (snip) {
-      const tbCls = isAqaQuestion(q) ? 'q-canvas-aqa-textbook' : '';
-      return `<div class="q-card-math math-prose ${tbCls}">${formatMarkdownMath(snip)}</div>`;
+      return `<div class="q-card-math math-prose">${formatMarkdownMath(snip)}</div>`;
     }
-  }
-  const scans = getQuestionScans(q);
-  if (scans.length > 0) {
-    return `<div class="q-card-scan-thumb"><img src="${escHtml(resolveScanUrl(scans[0]))}" alt="${escHtml(q.title || 'Question preview')}" loading="lazy" /></div>`;
   }
   const plain = safeMathSnippet(q.plain_text || '', 170);
   return plain ? `<div class="muted mt-2" style="font-size:12.5px;line-height:1.5;">${escHtml(plain)}</div>` : '';
