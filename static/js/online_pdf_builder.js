@@ -1,15 +1,15 @@
 // Client-side A4 binary PDF generator for GitHub Pages / offline PWA parity.
 // Matches authentic official AQA 7357 / 7367 and Cambridge STEP Computer Modern exam layouts 1:1.
 
-import { formatMarkdownMath, getQuestionScans, renderMathIn, resolveScanUrl } from './app.js';
-import { isStaticOrigin } from './offline_engine.js';
-import { getEmbeddedKatexCss, rasterizeHtmlToPngBlob, renderMarkdownToPngBytes, warmUpSvgFonts } from './screenshot_copy.js';
+import { formatMarkdownMath, getQuestionScans, renderMathIn, resolveScanUrl } from './app.js?v=20261226225125';
+import { isStaticOrigin } from './offline_engine.js?v=20261226225125';
+import { getEmbeddedKatexCss, rasterizeHtmlToPngBlob, renderMarkdownToPngBytes, warmUpSvgFonts } from './screenshot_copy.js?v=20261226225125';
 import {
   ensureStepFontsLoaded,
   normalizeStepQuestionHtml,
   rewriteStepAssetUrl,
   rewriteStepDiagramLinksInMarkdown,
-} from './step_vector_print.js';
+} from './step_vector_print.js?v=20261226225125';
 
 const BASE_URL = new URL('../../', import.meta.url).toString();
 const MM = 72 / 25.4; // 2.83464567 pt per mm

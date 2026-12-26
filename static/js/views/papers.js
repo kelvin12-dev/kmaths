@@ -1,5 +1,5 @@
-import { api, bindPrivateResourceHubEvents, diffLabel, downloadBlobFile, escHtml, getCascadingOptions, mountMultiTopicCombobox, navigate, openPdfExportModal, renderPrivateResourceHubHtml, state, toast, trackLabel } from '../app.js';
-import { isStaticOrigin } from '../offline_engine.js';
+import { api, bindPrivateResourceHubEvents, diffLabel, downloadBlobFile, escHtml, getCascadingOptions, mountMultiTopicCombobox, navigate, openPdfExportModal, renderPrivateResourceHubHtml, state, toast, trackLabel } from '../app.js?v=20261226225125';
+import { isStaticOrigin } from '../offline_engine.js?v=20261226225125';
 
 export async function renderPapersView(container, params = {}) {
   const papersRes = await api('/api/papers');

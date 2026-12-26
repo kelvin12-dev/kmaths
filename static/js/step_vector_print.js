@@ -1,8 +1,8 @@
 // Near-instant (<0.4s) 1:1 Official 2022 STEP 3 Vector Print-to-PDF Engine
 // Zero SVG <foreignObject> font bugs, zero bitmap rasterization, zero 404s under /kmaths/.
 
-import { escHtml, formatMarkdownMath } from './app.js';
-import { isStaticOrigin } from './offline_engine.js';
+import { escHtml, formatMarkdownMath } from './app.js?v=20261226225125';
+import { isStaticOrigin } from './offline_engine.js?v=20261226225125';
 
 const BASE_URL = new URL('../../', import.meta.url).toString();
 const MM_TO_PT = 72 / 25.4;
@@ -1179,7 +1179,7 @@ export async function openStepVectorPdfExporter(questions, meta = {}, { autoPrin
       if (typeof onDirectPdf === 'function') {
         await onDirectPdf();
       } else {
-        const { generateOnlinePdfBytes } = await import('./online_pdf_builder.js');
+        const { generateOnlinePdfBytes } = await import('./online_pdf_builder.js?v=20261226225125');
         const bytes = await generateOnlinePdfBytes(questions, { ...meta, pdf_format: 'step_modern', pdf_filename: safeFile });
         const blob = new Blob([bytes], { type: 'application/pdf' });
         const url = URL.createObjectURL(blob);

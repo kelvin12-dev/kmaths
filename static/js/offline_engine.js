@@ -27,7 +27,7 @@ const AVATAR_PALETTE = [
   '#4338ca',
 ];
 
-import { buildStepVectorPaperHtml, openStepVectorPdfExporter } from './step_vector_print.js';
+import { buildStepVectorPaperHtml, openStepVectorPdfExporter } from './step_vector_print.js?v=20261226225125';
 
 const BASE_URL = new URL('../../', import.meta.url).toString();
 const rawFetch = window.fetch.bind(window);
@@ -620,11 +620,11 @@ function startStaticImageObserver() {
         }
         return;
       }
-      const { toast } = await import('./app.js');
+      const { toast } = await import('./app.js?v=20261226225125');
       toast('Official PDF file is not available in static archive.');
     } catch (err) {
       try {
-        const { toast } = await import('./app.js');
+        const { toast } = await import('./app.js?v=20261226225125');
         toast(err?.message || 'Could not open PDF.');
       } catch (_) {}
     } finally {
@@ -3078,7 +3078,7 @@ async function handleApiLocally(urlStr, opts = {}) {
         headers: { 'Content-Type': 'application/json', 'X-Kmaths-Vector-Print': '1' },
       });
     }
-    const { generateOnlinePdfBytes } = await import('./online_pdf_builder.js');
+    const { generateOnlinePdfBytes } = await import('./online_pdf_builder.js?v=20261226225125');
     const pdfBytes = await generateOnlinePdfBytes(spec.questions, exportMeta);
     return new Response(new Blob([pdfBytes], { type: 'application/pdf' }), {
       status: 200,
@@ -3102,7 +3102,7 @@ async function handleApiLocally(urlStr, opts = {}) {
         headers: { 'Content-Type': 'application/json', 'X-Kmaths-Vector-Print': '1' },
       });
     }
-    const { generateOnlinePdfBytes } = await import('./online_pdf_builder.js');
+    const { generateOnlinePdfBytes } = await import('./online_pdf_builder.js?v=20261226225125');
     const pdfBytes = await generateOnlinePdfBytes(qs, exportMeta);
     return new Response(new Blob([pdfBytes], { type: 'application/pdf' }), {
       status: 200,

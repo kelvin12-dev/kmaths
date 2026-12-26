@@ -1,19 +1,19 @@
 // Main SPA router, global state, KaTeX renderer, and UI helpers
 
-import { renderTodayView } from './views/today.js';
-import { renderSolveView } from './views/solve.js';
-import { renderSundayView } from './views/sunday.js';
-import { renderCompletedView } from './views/completed.js';
-import { renderFlashcardsView } from './views/flashcards.js';
-import { renderExploreView } from './views/explore.js';
-import { renderSiklosView } from './views/siklos.js';
-import { renderTextbooksView } from './views/textbooks.js';
-import { renderInterviewsView } from './views/interviews.js';
-import { renderPapersView } from './views/papers.js';
-import { renderTimedExamView } from './views/timed_exam.js';
-import { renderAnalyticsView } from './views/analytics.js';
-import { renderToolsView } from './views/tools.js';
-import { initPlumiShell } from './plumi_widgets.js';
+import { renderTodayView } from './views/today.js?v=20261226225125';
+import { renderSolveView } from './views/solve.js?v=20261226225125';
+import { renderSundayView } from './views/sunday.js?v=20261226225125';
+import { renderCompletedView } from './views/completed.js?v=20261226225125';
+import { renderFlashcardsView } from './views/flashcards.js?v=20261226225125';
+import { renderExploreView } from './views/explore.js?v=20261226225125';
+import { renderSiklosView } from './views/siklos.js?v=20261226225125';
+import { renderTextbooksView } from './views/textbooks.js?v=20261226225125';
+import { renderInterviewsView } from './views/interviews.js?v=20261226225125';
+import { renderPapersView } from './views/papers.js?v=20261226225125';
+import { renderTimedExamView } from './views/timed_exam.js?v=20261226225125';
+import { renderAnalyticsView } from './views/analytics.js?v=20261226225125';
+import { renderToolsView } from './views/tools.js?v=20261226225125';
+import { initPlumiShell } from './plumi_widgets.js?v=20261226225125';
 import {
   broadcastLocalSync,
   cacheOfflineSchoolPack,
@@ -31,7 +31,7 @@ import {
   pullCloudGist,
   pushCloudGist,
   syncWithPcNow,
-} from './offline_engine.js';
+} from './offline_engine.js?v=20261226225125';
 
 export const state = {
   bootstrap: null,
