@@ -5,6 +5,7 @@ import {
   downloadBlobFile,
   escHtml,
   getCascadingOptions,
+  getQuestionScans,
   ICONS,
   isBookmarked,
   mountTopicCombobox,
@@ -223,7 +224,7 @@ export async function renderExploreView(container, params = {}) {
               <div class="muted mt-1" style="font-size:12px;">${spoilerSafe ? escHtml(q.board || '') : `${escHtml(q.topic_info?.name || q.topic)} · ${escHtml(q.board || '')}`}</div>
               ${renderQuestionPreviewHtml(q)}
               <div class="mt-2 flex justify-between items-center gap-2">
-                <span class="muted" style="font-size:11.5px;">${q.render_mode === 'image' ? 'Original Scan' : 'Typeset Font'}</span>
+                <span class="muted" style="font-size:11.5px;">${getQuestionScans(q).length ? 'Original Scan' : 'Typeset Font'}</span>
                 <div class="flex items-center gap-1" data-stop="1">
                   <button type="button" class="star-btn ${starred ? 'starred' : ''}" data-exp-star="${escHtml(q.id)}" title="${starred ? 'Remove bookmark' : 'Bookmark question'}">${starred ? ICONS.starFilled : ICONS.star}</button>
                   <button class="btn-ghost btn-sm" data-exp-copy="${escHtml(q.id)}" title="Copy PNG screenshot">${ICONS.copy} Copy</button>
@@ -268,7 +269,7 @@ export async function renderExploreView(container, params = {}) {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         const item = res.items.find((x) => x.id === btn.dataset.expCopy);
-        if (item) copyQuestionScreenshot(item, { mode: item.render_mode || 'modern_latex' });
+        if (item) copyQuestionScreenshot(item, { mode: 'auto' });
       });
     });
 

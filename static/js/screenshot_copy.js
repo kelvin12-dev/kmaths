@@ -1,7 +1,7 @@
 // Renders any question (Original Scan PNGs OR Modern Font KaTeX + Diagrams)
 // into a crisp Retina PNG Blob and copies it straight to the system clipboard.
 
-import { escHtml, formatMarkdownMath, getQuestionScans, isAqaQuestion, openImageLightbox, renderMathIn, resolveScanUrl, toast } from './app.js';
+import { escHtml, formatMarkdownMath, getQuestionScans, openImageLightbox, renderMathIn, resolveScanUrl, toast } from './app.js';
 import { isStaticOrigin } from './offline_engine.js';
 
 const BASE_URL = new URL('../../', import.meta.url).toString();
@@ -210,8 +210,6 @@ export async function renderModernLatexPngBlob(q, { widthPx = 760, pixelRatio = 
   if (q.diagram_images?.length && !qSrc.includes('/api/diagrams/') && !qSrc.includes('data/diagrams/')) {
     qSrc = `${qSrc.trim()}\n\n${q.diagram_images.map((d) => `![Diagram](/api/diagrams/${String(d).replace(/^diagrams\//, '')})`).join('\n\n')}`;
   }
-  const isAqaTb = isAqaQuestion(q);
-
   const innerHtml = `
     ${showHeader ? `
       <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #e5e7eb;">
@@ -221,32 +219,12 @@ export async function renderModernLatexPngBlob(q, { widthPx = 760, pixelRatio = 
     ` : ''}
     <div class="math-prose">${formatMarkdownMath(qSrc)}</div>
   `;
-  const aqaExtraCss = isAqaTb ? `
-    .q-screenshot-stage .math-prose .katex { font-size: 1.08em; }
-    .q-screenshot-stage .math-prose .katex .text,
-    .q-screenshot-stage .math-prose .katex .textrm,
-    .q-screenshot-stage .math-prose .katex .mord.text,
-    .q-screenshot-stage .math-prose .katex .mord:not(.mathnormal):not(.mathit):not(.mathcal):not(.mathbb):not(.mathfrak):not(.amsrm) {
-      font-family: "KaTeX_SansSerif", Arial, "Helvetica Neue", Helvetica, sans-serif;
-    }
-    .q-screenshot-stage .math-prose .katex .mathbf {
-      font-family: "KaTeX_SansSerif", Arial, "Helvetica Neue", Helvetica, sans-serif;
-      font-weight: 700;
-    }
-  ` : '';
-  return rasterizeHtmlToPngBlob(innerHtml, isAqaTb ? {
-    widthPx,
-    pixelRatio,
-    fontFamily: 'Arial, "Helvetica Neue", Helvetica, "Liberation Sans", sans-serif',
-    fontSize: '15.5px',
-    lineHeight: '1.64',
-    extraCss: aqaExtraCss,
-  } : { widthPx, pixelRatio });
+  return rasterizeHtmlToPngBlob(innerHtml, { widthPx, pixelRatio });
 }
 
 export async function renderQuestionPngBlob(q, { mode = 'auto' } = {}) {
   const scans = getQuestionScans(q);
-  const wantImage = mode === 'image' || (mode === 'auto' && ((q.render_mode === 'image' && scans.length) || !q.latex_question));
+  const wantImage = mode === 'image' || (mode === 'auto' && scans.length > 0);
   if (wantImage && scans.length) {
     return renderScanPngBlob(q);
   }

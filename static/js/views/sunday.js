@@ -1,4 +1,4 @@
-import { api, diffLabel, downloadBlobFile, escHtml, ICONS, navigate, refreshBootstrap, renderMathIn, renderQuestionPreviewHtml, saveViewStates, state, toast, trackLabel } from '../app.js';
+import { api, diffLabel, downloadBlobFile, escHtml, ICONS, navigate, openPdfExportModal, refreshBootstrap, renderMathIn, renderQuestionPreviewHtml, saveViewStates, state, toast, trackLabel } from '../app.js';
 import { copyQuestionScreenshot } from '../screenshot_copy.js';
 
 export async function renderSundayView(container, params = {}) {
@@ -86,6 +86,21 @@ export async function renderSundayView(container, params = {}) {
                 <div class="mt-2" style="font-weight:600;">${escHtml(q.title)}</div>
                 <div class="muted mt-1" style="font-size:12.5px;">${spoilerSafe ? 'Topic hidden (Spoiler-Safe)' : `Topic: ${escHtml(q.topic_info?.name || q.topic)}`}</div>
                 ${renderQuestionPreviewHtml(q)}
+                ${(() => {
+                  const pdfLinks = [];
+                  if (q.crop_meta?.pdf_rel) {
+                    pdfLinks.push(`<a class="btn-ghost btn-sm" href="/api/source-pdf?rel=${encodeURIComponent(q.crop_meta.pdf_rel)}" target="_blank" rel="noopener">Source PDF ↗</a>`);
+                  }
+                  const seenPdfs = new Set(q.crop_meta?.pdf_rel ? [String(q.crop_meta.pdf_rel)] : []);
+                  for (const sp of (q.solution_pdfs || [])) {
+                    const rel = sp?.pdf_rel ? String(sp.pdf_rel) : '';
+                    if (rel && !seenPdfs.has(rel)) {
+                      seenPdfs.add(rel);
+                      pdfLinks.push(`<a class="btn-ghost btn-sm" href="/api/source-pdf?rel=${encodeURIComponent(rel)}" target="_blank" rel="noopener">${escHtml(sp.label || 'Worked Solutions')} ↗</a>`);
+                    }
+                  }
+                  return pdfLinks.length ? `<div class="mt-2 flex gap-1 wrap">${pdfLinks.join('')}</div>` : '';
+                })()}
                 <div class="mt-2">
                   <label style="font-size:11.5px;font-weight:600;">Notes / What Tripped You Up</label>
                   <textarea rows="2" class="mt-1" data-wb-note="${escHtml(q.id)}" placeholder="Add reminder or mistake note...">${escHtml(q.user_note || '')}</textarea>
@@ -124,37 +139,52 @@ export async function renderSundayView(container, params = {}) {
       });
     });
 
-    container.querySelector('#wb-export-pdf-btn')?.addEventListener('click', async (e) => {
-      const btn = e.currentTarget;
-      const orig = btn.textContent;
-      btn.disabled = true;
-      btn.textContent = 'Generating PDF...';
-      try {
-        const qids = list.map((x) => x.question.id);
-        const today = new Date().toISOString().slice(0, 10);
-        const res = await fetch('/api/pdf/worksheet', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            question_ids: qids,
-            title: 'Wrong Bank Review Paper',
-            subtitle: `kmaths Wrong Bank (${activeTab.toUpperCase()})`,
-            set_name: 'Wrong Bank Review',
-            paper_date: today,
-            include_solutions: true,
-          }),
-        });
-        if (!res.ok) throw new Error('Could not generate Wrong Bank PDF.');
-        const blob = await res.blob();
-        if (!blob || blob.size < 100) throw new Error('Generated PDF was empty.');
-        downloadBlobFile(blob, `kmaths_wrong_bank_${activeTab}.pdf`);
-        toast('Wrong Bank PDF downloaded.');
-      } catch (err) {
-        toast(err?.message || 'Could not generate Wrong Bank PDF.');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = orig;
-      }
+    container.querySelector('#wb-export-pdf-btn')?.addEventListener('click', () => {
+      const qids = list.map((x) => x.question.id);
+      const tracks = new Set(list.map((x) => x.question?.track).filter(Boolean));
+      const inferredType = activeTab === 'step' || (tracks.size === 1 && tracks.has('step'))
+        ? 'step'
+        : (activeTab === 'alevel_fm' || (tracks.size === 1 && tracks.has('alevel_fm'))
+          ? 'alevel_fm'
+          : (activeTab === 'alevel_maths' || (tracks.size === 1 && tracks.has('alevel_maths'))
+            ? 'alevel_maths'
+            : 'mixed_all'));
+      const isStep = inferredType === 'step';
+      const defaultSubject = inferredType === 'alevel_fm'
+        ? 'FURTHER MATHEMATICS'
+        : (isStep ? 'STEP MATHEMATICS' : 'MATHEMATICS');
+      openPdfExportModal({
+        title: 'Wrong Bank Review Paper',
+        subtitle: `kmaths Wrong Bank (${activeTab.toUpperCase()})`,
+        defaultFileName: `kmaths_wrong_bank_${activeTab}`,
+        defaultFormat: isStep ? 'step_modern' : 'aqa',
+        defaultSubject,
+        defaultWorkingSpace: !isStep,
+        onDownload: async (opts) => {
+          const today = new Date().toISOString().slice(0, 10);
+          const res = await fetch('/api/pdf/worksheet', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              question_ids: qids,
+              paper_type: inferredType,
+              title: opts.title,
+              subtitle: opts.subtitle,
+              pdf_format: opts.pdf_format,
+              subject_heading: opts.subject_heading,
+              set_name: 'Wrong Bank Review',
+              paper_date: today,
+              include_solutions: opts.include_solutions,
+              working_space: opts.working_space,
+            }),
+          });
+          if (!res.ok) throw new Error('Could not generate Wrong Bank PDF.');
+          const blob = await res.blob();
+          if (!blob || blob.size < 100) throw new Error('Generated PDF was empty.');
+          downloadBlobFile(blob, `${opts.pdf_filename || `kmaths_wrong_bank_${activeTab}`}.pdf`);
+          toast('Wrong Bank PDF downloaded.');
+        },
+      });
     });
 
     container.querySelectorAll('[data-wb-copy]').forEach((b) => {

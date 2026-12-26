@@ -514,6 +514,42 @@ function rewriteTextAssetPaths(text) {
     .replace(/\/api\/topic-pdf\//g, `${BASE_URL}data/topic_pdfs/`);
 }
 
+function resolveSourcePdfUrl(rel) {
+  const norm = (s) => String(s || '').replace(/\\/g, '/').replace(/^\/+/, '').trim();
+  const key = norm(rel);
+  if (!key) return '';
+  if (!mem.sourcePdfMap) return '';
+  let mapped = mem.sourcePdfMap[key];
+  if (!mapped) {
+    const low = key.toLowerCase();
+    for (const [k, v] of Object.entries(mem.sourcePdfMap)) {
+      if (norm(k).toLowerCase() === low) {
+        mapped = v;
+        break;
+      }
+    }
+  }
+  if (!mapped) return '';
+  if (/^https?:\/\//i.test(mapped)) return mapped;
+  return `${BASE_URL}${String(mapped).replace(/^\/+/, '')}`;
+}
+
+async function ensureSourcePdfMapLoaded() {
+  if (mem.sourcePdfMap && mem.sourcePdfMapLoaded) return mem.sourcePdfMap;
+  try {
+    const mapRes = await rawFetch(`${BASE_URL}data/source_pdfs_map.json`);
+    if (mapRes.ok) {
+      mem.sourcePdfMap = await mapRes.json();
+      mem.sourcePdfMapLoaded = true;
+    } else if (!mem.sourcePdfMap) {
+      mem.sourcePdfMap = {};
+    }
+  } catch (_) {
+    if (!mem.sourcePdfMap) mem.sourcePdfMap = {};
+  }
+  return mem.sourcePdfMap;
+}
+
 let _imgObserverStarted = false;
 function startStaticImageObserver() {
   if (_imgObserverStarted || !isStaticOrigin()) return;
@@ -533,6 +569,15 @@ function startStaticImageObserver() {
       const href = el.getAttribute('href') || '';
       if (href === '/board' || href.startsWith('/board?') || href.startsWith('/api/topic-pdf/')) {
         el.setAttribute('href', rewriteApiAssetPath(href));
+      } else if (href.startsWith('/api/source-pdf')) {
+        const qIdx = href.indexOf('?');
+        const sp = new URLSearchParams(qIdx >= 0 ? href.slice(qIdx + 1) : '');
+        const resolved = resolveSourcePdfUrl(sp.get('rel') || '');
+        if (resolved) {
+          el.setAttribute('href', resolved);
+          el.setAttribute('target', '_blank');
+          el.setAttribute('rel', 'noopener');
+        }
       }
     }
   };
@@ -540,6 +585,7 @@ function startStaticImageObserver() {
     fixEl(root);
     root?.querySelectorAll?.('img, a')?.forEach(fixEl);
   };
+  mem.scanStaticDom = scanSubtree;
   scanSubtree(document.body);
   document.addEventListener('click', async (e) => {
     const a = e.target?.closest?.('a[href^="/api/source-pdf"]');
@@ -552,26 +598,19 @@ function startStaticImageObserver() {
     try {
       const qIdx = href.indexOf('?');
       const sp = new URLSearchParams(qIdx >= 0 ? href.slice(qIdx + 1) : '');
-      const normRel = (s) => String(s || '').replace(/\\/g, '/').trim();
-      const rel = normRel(sp.get('rel') || '');
-      await ensureCatalogLoaded();
-
-      if (!mem.sourcePdfMap) {
-        try {
-          const mapRes = await rawFetch(`${BASE_URL}data/source_pdfs_map.json`);
-          mem.sourcePdfMap = mapRes.ok ? await mapRes.json() : {};
-        } catch (_) {
-          mem.sourcePdfMap = {};
-        }
-      }
-      const mappedStatic = mem.sourcePdfMap?.[rel];
-      if (mappedStatic) {
-        const pdfUrl = `${BASE_URL}${String(mappedStatic).replace(/^\/+/, '')}`;
+      const rel = String(sp.get('rel') || '').replace(/\\/g, '/').trim();
+      await ensureSourcePdfMapLoaded();
+      const pdfUrl = resolveSourcePdfUrl(rel);
+      if (pdfUrl) {
+        a.setAttribute('href', pdfUrl);
+        a.setAttribute('target', '_blank');
+        a.setAttribute('rel', 'noopener');
         const win = window.open(pdfUrl, '_blank', 'noopener');
         if (!win) {
           const link = document.createElement('a');
           link.href = pdfUrl;
           link.target = '_blank';
+          link.rel = 'noopener';
           link.download = rel.split('/').pop() || 'paper.pdf';
           document.body.appendChild(link);
           link.click();
@@ -579,61 +618,12 @@ function startStaticImageObserver() {
         }
         return;
       }
-
-      a.textContent = 'Building PDF...';
-      const matchedPaper = (mem.papers || []).find(
-        (p) => normRel(p.pdf_rel) === rel || (p.aux_pdfs || []).some((x) => normRel(x.pdf_rel) === rel),
-      );
-      if (matchedPaper?.question_ids?.length) {
-        const isSol = (matchedPaper.aux_pdfs || []).some((x) => normRel(x.pdf_rel) === rel);
-        const qs = matchedPaper.question_ids.map((id) => enrichQuestion(mem.qMap.get(id))).filter(Boolean);
-        const { generateOnlinePdfBytes } = await import('./online_pdf_builder.js');
-        const { downloadBlobFile } = await import('./app.js');
-        const pdfBytes = await generateOnlinePdfBytes(qs, {
-          title: matchedPaper.title || 'Past Paper',
-          subtitle: isSol ? 'Questions & Official Worked Solutions' : 'Past Exam Paper',
-          paper_type: matchedPaper.track || 'step',
-          board: matchedPaper.board || 'Any',
-          set_name: String(matchedPaper.year || 'Archive'),
-          duration_label: matchedPaper.track === 'step' ? '3 hours' : '2 hours',
-          include_solutions: isSol,
-          working_space: matchedPaper.track === 'alevel_maths' || matchedPaper.track === 'alevel_fm',
-        });
-        const fname = `${(matchedPaper.id || 'paper').replace(/[^a-z0-9_-]+/gi, '_')}${isSol ? '_solutions' : ''}.pdf`;
-        downloadBlobFile(new Blob([pdfBytes], { type: 'application/pdf' }), fname);
-        return;
-      }
-      const catalogMatches = mem.catalog
-        .filter((q) => normRel(q.crop_meta?.pdf_rel) === rel || (q.solution_pdfs || []).some((s) => normRel(s.pdf_rel) === rel))
-        .sort((a, b) => Number(a.question_number || 0) - Number(b.question_number || 0));
-      if (catalogMatches.length) {
-        const isSol = catalogMatches.some((q) => (q.solution_pdfs || []).some((s) => normRel(s.pdf_rel) === rel))
-          || /\b(?:sol|solution|report|hints?)\b/i.test(rel);
-        const qs = catalogMatches.map(enrichQuestion);
-        const firstQ = qs[0] || {};
-        const { generateOnlinePdfBytes } = await import('./online_pdf_builder.js');
-        const { downloadBlobFile } = await import('./app.js');
-        const pdfBytes = await generateOnlinePdfBytes(qs, {
-          title: firstQ.module || firstQ.paper || 'kmaths Practice Set',
-          subtitle: isSol ? 'Questions & Official Worked Solutions' : 'Practice Question Set',
-          paper_type: firstQ.track || 'step',
-          board: firstQ.board || 'Any',
-          set_name: String(firstQ.year || 'Archive'),
-          duration_label: '2 hours',
-          include_solutions: isSol,
-          working_space: firstQ.track === 'alevel_maths' || firstQ.track === 'alevel_fm',
-        });
-        const baseName = rel.split('/').pop()?.replace(/\.pdf$/i, '') || 'kmaths_set';
-        const fname = `${baseName.replace(/[^a-z0-9_-]+/gi, '_')}${isSol ? '_solutions' : ''}.pdf`;
-        downloadBlobFile(new Blob([pdfBytes], { type: 'application/pdf' }), fname);
-        return;
-      }
       const { toast } = await import('./app.js');
-      toast('This standalone archive builds PDFs for indexed question sets; full textbook source booklets require the local PC server.');
+      toast('Official PDF file is not available in static archive.');
     } catch (err) {
       try {
         const { toast } = await import('./app.js');
-        toast(err?.message || 'Could not build offline PDF.');
+        toast(err?.message || 'Could not open PDF.');
       } catch (_) {}
     } finally {
       a.style.pointerEvents = '';
@@ -854,13 +844,14 @@ function enrichQuestion(q) {
     .slice(0, 10);
   const inWrong = (mem.tables.wrong_queue || []).some((w) => equivSet.has(w.question_id) && w.status === 'active');
 
+  const hasScan = Boolean((q.full_scan_images || []).length || (q.crop_images || []).length);
   const item = {
     ...q,
     latex_question: rewriteTextAssetPaths(q.latex_question),
     latex_solution: rewriteTextAssetPaths(q.latex_solution),
     effective_crop_images: (q.crop_images || []).map((c) => c),
     effective_latex: rewriteTextAssetPaths(ovr?.latex_override || q.latex_question || ''),
-    render_mode: ovr?.render_mode_override || q.render_mode || (q.latex_question ? 'modern_latex' : 'image'),
+    render_mode: ovr?.render_mode_override || (hasScan ? 'image' : (q.latex_question ? 'modern_latex' : 'image')),
     crop_verified: ovr ? Boolean(ovr.verified) : !q.needs_crop_review,
     user_note: noteRow?.key_idea || '',
     attempts: atts,
@@ -4110,6 +4101,9 @@ export async function initOfflineEngine() {
 
       const creds = getCloudCreds();
       const catPromise = ensureCatalogLoaded().catch(() => {});
+      ensureSourcePdfMapLoaded().then(() => {
+        if (typeof mem.scanStaticDom === 'function') mem.scanStaticDom(document.body);
+      }).catch(() => {});
       if (creds) {
         // Pull latest PC state with short 1.8s timeout so UI boots fast & synced
         await Promise.race([

@@ -62,7 +62,7 @@ function renderQuestionCard(slot, track, isSide = false) {
         ${renderQuestionPreviewHtml(q)}
       </div>
       <div class="mt-3 flex items-center justify-between">
-        <span class="muted" style="font-size:11.5px;">${q.render_mode === 'image' ? 'Original Scan' : 'Typeset Math'}</span>
+        <span class="muted" style="font-size:11.5px;">${getQuestionScans(q).length ? 'Original Scan' : 'Typeset Math'}</span>
         <span style="color:var(--accent);font-size:13px;font-weight:600;">${isDone ? 'Review →' : 'Solve →'}</span>
       </div>
     </div>

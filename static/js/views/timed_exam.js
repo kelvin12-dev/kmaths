@@ -1,4 +1,4 @@
-import { api, downloadBlobFile, escHtml, formatMarkdownMath, ICONS, isAqaQuestion, navigate, openImageLightbox, openReportQuestionModal, refreshBootstrap, renderMathIn, resolveScanUrl, state, toast, trackLabel } from '../app.js';
+import { api, downloadBlobFile, escHtml, formatMarkdownMath, ICONS, navigate, openImageLightbox, openReportQuestionModal, refreshBootstrap, renderMathIn, resolveScanUrl, state, toast, trackLabel } from '../app.js';
 import { copyQuestionScreenshot } from '../screenshot_copy.js';
 
 let examTimer = null;
@@ -184,8 +184,7 @@ export async function renderTimedExamView(container, params = {}) {
   const getDefaultMode = (q) => {
     if (viewModes[q.id]) return viewModes[q.id];
     const hasScan = Boolean(getScanImg(q));
-    if (q.render_mode === 'image' && hasScan) return 'image';
-    return q.latex_question ? 'latex' : (hasScan ? 'image' : 'latex');
+    return hasScan ? 'image' : 'latex';
   };
 
   const setFullscreen = (on) => {
@@ -320,9 +319,8 @@ export async function renderTimedExamView(container, params = {}) {
         const dUrl = resolveScanUrl(rel.startsWith('diagrams/') ? rel : `diagrams/${rel}`);
         return `<img src="${dUrl}" data-lightbox="${dUrl}" style="max-width:100%;max-height:360px;background:#fff;padding:6px;border-radius:6px;cursor:zoom-in;" />`;
       }).join('');
-      const tbCls = isAqaQuestion(q) ? 'q-canvas-alevel q-canvas-aqa-textbook' : '';
       return `
-        <div class="question-canvas latex-mode ${tbCls}">
+        <div class="question-canvas latex-mode q-canvas-step">
           <div class="math-prose">${formatMarkdownMath(q.latex_question || q.plain_text || '')}</div>
           ${diags ? `<div class="mt-2 flex wrap gap-2">${diags}</div>` : ''}
         </div>
@@ -420,7 +418,7 @@ export async function renderTimedExamView(container, params = {}) {
                 <button class="btn btn-sm" id="te-flag-btn">${flaggedSet.has(q.id) ? '⚑ Flagged' : 'Flag'}</button>
                 <button class="btn btn-sm" id="te-report-btn" title="Report bad scan or wrong question">${ICONS.flag} Report</button>
                 <button class="btn btn-sm" id="te-copy-q-btn" title="Copy PNG screenshot of question">${ICONS.copy} Copy</button>
-                ${hasBothModes ? `<button class="btn btn-sm" id="te-toggle-mode">${curMode === 'image' ? 'View Modern Font' : 'View Original Scan'}</button>` : ''}
+                ${hasBothModes ? `<button class="btn btn-sm" id="te-toggle-mode">${curMode === 'image' ? 'View Typeset Font' : 'View Original Scan'}</button>` : ''}
               </div>
             </div>
             <div style="font-weight:600;font-size:14.5px;margin-bottom:8px;">${escHtml(q.title)}</div>

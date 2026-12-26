@@ -6,7 +6,6 @@ import {
   formatMarkdownMath,
   getQuestionScans,
   ICONS,
-  isAqaQuestion,
   isBookmarked,
   navigate,
   navigateBack,
@@ -57,7 +56,7 @@ export async function renderSolveView(container, params = {}) {
   const targetSec = Math.max(60, Number(q.est_minutes || 20) * 60);
   const getElapsedSec = () => Math.max(0, Math.floor((accumulatedMs + (running ? (Date.now() - runStartedAt) : 0)) / 1000));
   const scanList = getQuestionScans(q);
-  let viewMode = q.render_mode === 'image' && scanList.length ? 'image' : (q.latex_question ? 'modern_latex' : 'image');
+  let viewMode = scanList.length ? 'image' : (q.latex_question ? 'modern_latex' : 'image');
   let revealedHints = 0;
   let spoilerSafe = state.bootstrap?.settings?.spoiler_safe === 'true';
   let spoilerRevealed = false;
@@ -69,9 +68,8 @@ export async function renderSolveView(container, params = {}) {
   const nextQid = queueIds && queueIdx >= 0 && queueIdx < queueIds.length - 1 ? queueIds[queueIdx + 1] : null;
 
   const hasBothModes = Boolean(scanList.length && q.latex_question);
-  const isAqa = isAqaQuestion(q);
-  const modernBtnLabel = isAqa ? 'AQA Modern Font' : 'Typeset Font';
-  const copyAltModernLabel = isAqa ? 'Copy AQA Font' : 'Copy Modern';
+  const modernBtnLabel = 'Typeset Font';
+  const copyAltModernLabel = 'Copy Modern';
   const lastAttempt = q.attempts?.[0];
   const linkedStepLabel = (() => {
     const lid = q.linked_step_id || '';
@@ -283,9 +281,7 @@ export async function renderSolveView(container, params = {}) {
 
   const renderQuestionContent = () => {
     const wrap = container.querySelector('#question-display-wrap');
-    const trackClass = isAqa
-      ? 'q-canvas-alevel q-canvas-aqa-textbook'
-      : ((q.track === 'alevel_maths' || q.track === 'alevel_fm') ? 'q-canvas-alevel' : 'q-canvas-step');
+    const trackClass = 'q-canvas-step';
     if (viewMode === 'image' && scanList.length) {
       wrap.innerHTML = `
         <div class="question-canvas ${trackClass}" style="display:flex;flex-direction:column;gap:10px;">
@@ -782,9 +778,7 @@ export async function renderSolveView(container, params = {}) {
         </div>
       `;
     } else if (hasLatex) {
-      const trackClass = q.source_kind === 'textbook'
-      ? 'q-canvas-alevel q-canvas-aqa-textbook'
-      : ((q.track === 'alevel_maths' || q.track === 'alevel_fm') ? 'q-canvas-alevel' : 'q-canvas-step');
+      const trackClass = 'q-canvas-step';
       html += `<div class="question-canvas latex-mode ${trackClass}"><div class="math-prose">${formatMarkdownMath(q.latex_solution)}</div></div>`;
     }
 

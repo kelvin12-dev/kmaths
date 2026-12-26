@@ -72,15 +72,15 @@ export async function renderTextbooksView(container, params = {}) {
       searchQ: '',
       pageLimit: 80,
       showExamples: false,
-      viewMode: 'modern_latex',
-      aqaFontDefaultApplied: true,
+      viewMode: 'image',
+      originalScanDefaultV3: true,
       selectedIds: new Set(),
     };
   }
   const st = state.textbooksState;
-  if (!st.aqaFontDefaultApplied) {
-    st.viewMode = 'modern_latex';
-    st.aqaFontDefaultApplied = true;
+  if (!st.originalScanDefaultV3) {
+    st.viewMode = 'image';
+    st.originalScanDefaultV3 = true;
   }
   if (!(st.selectedIds instanceof Set)) {
     st.selectedIds = new Set(Array.isArray(st.selectedIds) ? st.selectedIds : []);
@@ -148,9 +148,9 @@ export async function renderTextbooksView(container, params = {}) {
             <button class="tab-btn ${colorFilter === 'red' ? 'active' : ''}" data-tb-col="red"><span class="color-dot dot-red"></span> Red</button>
             <button class="tab-btn ${colorFilter === 'purple' ? 'active' : ''}" data-tb-col="purple"><span class="color-dot dot-purple"></span> Purple</button>
           </div>
-          <div class="tabs" id="tb-view-tabs" title="Switch textbook card previews between Original Scans and AQA Modern Font">
+          <div class="tabs" id="tb-view-tabs" title="Switch textbook card previews between Original Scans and Typeset Font">
             <button class="tab-btn ${viewMode === 'image' ? 'active' : ''}" data-tb-view="image">Original Scans</button>
-            <button class="tab-btn ${viewMode === 'modern_latex' ? 'active' : ''}" data-tb-view="modern_latex">AQA Modern Font</button>
+            <button class="tab-btn ${viewMode === 'modern_latex' ? 'active' : ''}" data-tb-view="modern_latex">Typeset Font</button>
           </div>
         </div>
         <span class="muted" id="tb-count-lbl" style="font-size:12.5px;"></span>
@@ -418,7 +418,7 @@ export async function renderTextbooksView(container, params = {}) {
                 <div class="flex gap-1" style="flex-shrink:0;" data-stop="1">
                   ${q.chapter_pdf ? `<a class="btn-ghost btn-sm" href="${escHtml(resolveScanUrl(q.chapter_pdf))}" target="_blank" title="Open Topic Textbook PDF">${ICONS.book}</a>` : ''}
                   <button class="btn-ghost btn-sm" data-copy-mode="image" data-copy-qid="${escHtml(q.id)}" title="Copy Original Textbook Scan PNG">${ICONS.copy} Copy</button>
-                  ${q.latex_question ? `<button class="btn-ghost btn-sm" data-copy-mode="modern_latex" data-copy-qid="${escHtml(q.id)}" title="Copy AQA Modern Font PNG">${ICONS.scan} AQA Font</button>` : ''}
+                  ${q.latex_question ? `<button class="btn-ghost btn-sm" data-copy-mode="modern_latex" data-copy-qid="${escHtml(q.id)}" title="Copy Typeset Font PNG">${ICONS.scan} Modern</button>` : ''}
                 </div>
               </div>
               ${subLine ? `<div class="muted mt-1" style="font-size:12px;">${escHtml(spoilerSafe ? bookLbl : subLine)}</div>` : ''}
