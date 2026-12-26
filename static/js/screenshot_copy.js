@@ -23,12 +23,19 @@ const KATEX_FONTS = [
   ['KaTeX_Math', 'italic', '400', 'KaTeX_Math-Italic.woff2'],
   ['KaTeX_Math', 'italic', '700', 'KaTeX_Math-BoldItalic.woff2'],
   ['KaTeX_AMS', 'normal', '400', 'KaTeX_AMS-Regular.woff2'],
+  ['KaTeX_Caligraphic', 'normal', '400', 'KaTeX_Caligraphic-Regular.woff2'],
+  ['KaTeX_Caligraphic', 'normal', '700', 'KaTeX_Caligraphic-Bold.woff2'],
+  ['KaTeX_Fraktur', 'normal', '400', 'KaTeX_Fraktur-Regular.woff2'],
+  ['KaTeX_Fraktur', 'normal', '700', 'KaTeX_Fraktur-Bold.woff2'],
+  ['KaTeX_Script', 'normal', '400', 'KaTeX_Script-Regular.woff2'],
+  ['KaTeX_Typewriter', 'normal', '400', 'KaTeX_Typewriter-Regular.woff2'],
   ['KaTeX_Size1', 'normal', '400', 'KaTeX_Size1-Regular.woff2'],
   ['KaTeX_Size2', 'normal', '400', 'KaTeX_Size2-Regular.woff2'],
   ['KaTeX_Size3', 'normal', '400', 'KaTeX_Size3-Regular.woff2'],
   ['KaTeX_Size4', 'normal', '400', 'KaTeX_Size4-Regular.woff2'],
   ['KaTeX_SansSerif', 'normal', '400', 'KaTeX_SansSerif-Regular.woff2'],
   ['KaTeX_SansSerif', 'normal', '700', 'KaTeX_SansSerif-Bold.woff2'],
+  ['KaTeX_SansSerif', 'italic', '400', 'KaTeX_SansSerif-Italic.woff2'],
 ];
 
 let _fontCssPromise = null;
@@ -176,7 +183,9 @@ export async function rasterizeHtmlToPngBlob(
         document.fonts.load('400 15px KaTeX_Main'),
         document.fonts.load('700 15px KaTeX_Main'),
         document.fonts.load('italic 400 15px KaTeX_Main'),
+        document.fonts.load('bold italic 700 15px KaTeX_Main'),
         document.fonts.load('italic 400 15px KaTeX_Math'),
+        document.fonts.load('bold italic 700 15px KaTeX_Math'),
         document.fonts.load('400 15px KaTeX_AMS'),
         document.fonts.load('400 15px KaTeX_SansSerif'),
         document.fonts.load('700 15px KaTeX_SansSerif'),
@@ -191,6 +200,7 @@ export async function rasterizeHtmlToPngBlob(
       backgroundColor: '#ffffff',
       width: widthPx,
       cacheBust: false,
+      fontEmbedCSS: fontCss,
     });
     if (!blob) throw new Error('Failed to rasterize question screenshot');
     return blob;

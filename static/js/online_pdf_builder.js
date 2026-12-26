@@ -554,6 +554,183 @@ function splitStepSubpartsJs(mdText, pat) {
   return { stem: restore(stemLines), parts: parts.map((p) => ({ lbl: p.lbl, body: restore(p.lines) })) };
 }
 
+function replaceTopLevelStepFracJs(expr) {
+  let s = String(expr || '').replace(/\\frac\s*\{\s*(\d{1,2})\s*\}\s*\{\s*(\d{1,2})\s*\}/g, '\\tfrac{$1}{$2}');
+  let out = '';
+  let i = 0;
+  let depth = 0;
+  const trigPrefixRe = /(?:\\sin|\\cos|\\tan|\\cot|\\sec|\\csc|\\arcsin|\\arccos|\\arctan)(?:\^\{?-1\}?)?\s*(?:\\left)?\(\s*$/;
+  const n = s.length;
+  while (i < n) {
+    const ch = s[i];
+    if (ch === '\\' && i + 1 < n) {
+      if (s.startsWith('\\frac', i) && (i + 5 >= n || !/[a-zA-Z]/.test(s[i + 5]))) {
+        if (depth === 0 && !trigPrefixRe.test(out)) {
+          out += '\\dfrac';
+        } else {
+          out += '\\frac';
+        }
+        i += 5;
+        continue;
+      }
+      out += s.slice(i, i + 2);
+      i += 2;
+      continue;
+    }
+    if (ch === '{') depth += 1;
+    else if (ch === '}') depth = Math.max(0, depth - 1);
+    out += ch;
+    i += 1;
+  }
+  return out;
+}
+
+function uprightIntDifferentialJs(inner) {
+  if (!inner.includes('\\int')) return inner;
+  return inner.replace(
+    /([\s}\])])d([xytuvwzrs]|\\theta|\\phi|\\varphi|\\alpha)(?![a-zA-Z])/g,
+    '$1\\,\\mathrm{d}$2',
+  );
+}
+
+function promoteStepInlineMathJs(inner) {
+  let s = String(inner || '').trim();
+  if (!s) return s;
+  s = s
+    .replace(/\\leq(?![a-zA-Z])|\\le(?![a-zA-Z])/g, '\\leqslant')
+    .replace(/\\geq(?![a-zA-Z])|\\ge(?![a-zA-Z])/g, '\\geqslant')
+    .replace(/[⩽≤]/g, '\\leqslant ')
+    .replace(/[⩾≥]/g, '\\geqslant ');
+  s = uprightIntDifferentialJs(s);
+  s = replaceTopLevelStepFracJs(s);
+  let hasBigOp = false;
+  let depth = 0;
+  const bigOps = ['\\sum', '\\prod', '\\lim', '\\bigcup', '\\bigcap', '\\int'];
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (ch === '\\' && i + 1 < s.length) {
+      if (depth === 0) {
+        for (const op of bigOps) {
+          if (s.startsWith(op, i) && (i + op.length >= s.length || !/[a-zA-Z]/.test(s[i + op.length]))) {
+            hasBigOp = true;
+            break;
+          }
+        }
+      }
+      if (hasBigOp) break;
+      i += 1;
+      continue;
+    }
+    if (ch === '{') depth += 1;
+    else if (ch === '}') depth = Math.max(0, depth - 1);
+  }
+  if (hasBigOp && !/^(?:\\displaystyle|\\textstyle)(?![a-zA-Z])/.test(s)) {
+    s = `\\displaystyle ${s}`;
+  }
+  return s;
+}
+
+function normalizeStepDisplayMathJs(inner) {
+  let s = String(inner || '').trim();
+  if (!s) return s;
+  s = s
+    .replace(/\\leq(?![a-zA-Z])|\\le(?![a-zA-Z])/g, '\\leqslant')
+    .replace(/\\geq(?![a-zA-Z])|\\ge(?![a-zA-Z])/g, '\\geqslant')
+    .replace(/[⩽≤]/g, '\\leqslant ')
+    .replace(/[⩾≥]/g, '\\geqslant ')
+    .replace(/\\Rightarrow(?![a-zA-Z])/g, '\\implies');
+  s = uprightIntDifferentialJs(s);
+  s = s.replace(
+    /(?:\\quad|\\qquad|\\hfill)[ \t]*\((\*+|\dagger|\ddagger|\d+)\)\s*([.,]?)\s*$/,
+    (_, tag, punct) => `${punct} \\tag{${tag}}`,
+  );
+  s = s
+    .replace(/\\tag\{\s*\\?\*\s*\}/g, '\\tag{$\\ast$}')
+    .replace(/\\tag\{\s*\\?\*\\?\*\s*\}/g, '\\tag{$\\ast\\ast$}');
+  if (!s.includes('\\begin{')) {
+    s = s.replace(/(?<!\\,)(?<!\\ )(?<!\.)\s*,\s*(\\(?:quad|qquad))/g, '\\,, $1');
+    s = s.replace(
+      /(?<!\\,)(?<!\\ )(?<!\\cdots)(?<!\\ldots)(?<!\\dots)(?<!\.)\s*([.,])(\s*(?:\\tag\{[^}]*\})?\s*)$/,
+      '\\,$1$2',
+    );
+  }
+  return s;
+}
+
+function normalizeStepProseAndMathJs(mdText, isStem = false) {
+  if (!mdText) return '';
+  let s = String(mdText).trim();
+  const dispStash = [];
+  s = s.replace(/[ \t]*\n*[ \t]*(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\])[ \t]*\n*[ \t]*/g, (_, rawBlk) => {
+    const inner = rawBlk.slice(2, -2);
+    dispStash.push(`$$${normalizeStepDisplayMathJs(inner)}$$`);
+    return `\n@@STDISP${dispStash.length - 1}@@\n`;
+  });
+  const inlStash = [];
+  s = s.replace(/(?<!\\)\$(?!\$)(?:\\.|[^$\\])+\$|\\\([\s\S]*?\\\)/g, (rawI) => {
+    const inner = rawI.startsWith('\\(') ? rawI.slice(2, -2) : rawI.slice(1, -1);
+    inlStash.push(`$${promoteStepInlineMathJs(inner)}$`);
+    return `@@STINL${inlStash.length - 1}@@`;
+  });
+  s = s
+    .replace(/\((\*+)\)/g, (_, stars) => `$(${stars})$`)
+    .replace(/[⩽≤]/g, '$\\leqslant$')
+    .replace(/[⩾≥]/g, '$\\geqslant$');
+
+  const visLen = (lineStr) => lineStr
+    .replace(/@@STINL(\d+)@@/g, (_, idx) => inlStash[Number(idx)])
+    .replace(/\$/g, '')
+    .replace(/\\[a-zA-Z]+\s*/g, 'x')
+    .replace(/[{}*]/g, '')
+    .trim().length;
+
+  const rawParas = s.split(/\n{2,}/);
+  const outParas = [];
+  for (const rp of rawParas) {
+    const lines = rp.split(/\r?\n/).map((ln) => ln.trim()).filter(Boolean);
+    if (!lines.length) continue;
+    let curBuf = [];
+    for (let ln of lines) {
+      if (/^@@STDISP\d+@@$/.test(ln)) {
+        curBuf.push(ln);
+        continue;
+      }
+      if (isStem && /^You may assume that\b.*\.$/.test(ln) && !ln.startsWith('*')) {
+        ln = `*${ln}*`;
+      }
+      if (curBuf.length) {
+        const prevLn = curBuf[curBuf.length - 1];
+        if (!/^@@STDISP\d+@@$/.test(prevLn)) {
+          const prevCheck = prevLn.replace(/@@STINL(\d+)@@/g, (_, idx) => inlStash[Number(idx)]).trim();
+          const nxtCheck = ln.replace(/@@STINL(\d+)@@/g, (_, idx) => inlStash[Number(idx)]).trimStart();
+          if (/[.?!]\$?$/.test(prevCheck) && visLen(prevLn) <= 70 && /^(?:[A-Z]|\$[A-Z])/.test(nxtCheck)) {
+            outParas.push(curBuf.join(' '));
+            curBuf = [ln];
+            continue;
+          }
+        }
+      }
+      curBuf.push(ln);
+    }
+    if (curBuf.length) {
+      let joined = '';
+      for (const tok of curBuf) {
+        if (/^@@STDISP\d+@@$/.test(tok)) {
+          joined += `\n${tok}\n`;
+        } else {
+          if (joined && !joined.endsWith('\n')) joined += ' ';
+          joined += tok;
+        }
+      }
+      outParas.push(joined.trim());
+    }
+  }
+  let res = outParas.join('\n\n');
+  res = res.replace(/@@STINL(\d+)@@/g, (_, idx) => inlStash[Number(idx)]);
+  res = res.replace(/@@STDISP(\d+)@@/g, (_, idx) => dispStash[Number(idx)]);
+  return res;
+}
+
 async function buildStepTypesetPngCanvas(q, qNum) {
   let raw = stripStepCitationTag(q.latex_question || q.plain_text || q.title || '');
   if (q.diagram_images?.length && !raw.includes('/api/diagrams/') && !raw.includes('data/diagrams/')) {
@@ -576,16 +753,15 @@ async function buildStepTypesetPngCanvas(q, qNum) {
     }
   }
 
-  const mdHtml = (md) => {
-    // Collapse single line breaks directly adjacent to $$...$$ so formatMarkdownMath doesn't emit extra <br> around display math blocks
-    const cleanMd = applyStepSlantedIneq(md)
+  const mdHtml = (md, isStem = false) => {
+    const norm = normalizeStepProseAndMathJs(md, isStem)
       .replace(/[ \t]*\n[ \t]*(\$\$[\s\S]*?\$\$)/g, ' $1')
       .replace(/(\$\$[\s\S]*?\$\$)[ \t]*\n[ \t]*(?!\n)/g, '$1 ');
-    const htmlStr = formatMarkdownMath(cleanMd);
+    const htmlStr = formatMarkdownMath(norm).replace(/<br\s*\/?>/gi, ' ');
     return htmlStr.replace(/(?<!\$)\$(?!\$)((?:\\.|[^$\\])+?)\$([.,;:!?])/g, '<span style="white-space:nowrap;">$$$1$$$2</span>');
   };
-  const partRowHtml = (lblHtml, contentHtml, leftPadPx, lblWidthPx) => `
-    <div style="display:grid;grid-template-columns:${lblWidthPx}px 1fr;align-items:baseline;margin-left:${leftPadPx}px;">
+  const partRowHtml = (lblHtml, contentHtml, leftPadPx, lblWidthPx, indentPx = 0) => `
+    <div style="display:grid;grid-template-columns:${lblWidthPx}px 1fr;align-items:baseline;margin-left:${leftPadPx}px;--step-indent:${indentPx}px;">
       <div style="font-weight:700;">${lblHtml}</div>
       <div style="min-width:0;">${contentHtml}</div>
     </div>
@@ -593,10 +769,10 @@ async function buildStepTypesetPngCanvas(q, qNum) {
 
   let bodyHtml = '';
   const hasStem = Boolean(stem.trim());
-  // Official STEP 2020/2022 metrics (widthPx=623.33 -> 467.72pt, scale=0.75035 pt/px):
-  // Q num column = 40.7px (30.54pt -> x0=87.23pt), subpart (i) column = 38.4px (28.81pt -> x0=116.04pt)
-  // Stem->(i) clear gap = 19.5px (14.6pt), (i)->(ii) clear gap = 31px (23.3pt)
-  const cssPartGap = 'margin-top:31px;';
+  // Exact 2022 STEP 3 metrics (widthPx=623.08 -> 467.53pt, scale=0.75035 pt/px):
+  // Q num column = 40.69px (30.53pt -> x0=87.20pt), subpart (i)/(a) column = 38.37px (28.79pt -> x0=115.99pt / 144.78pt)
+  // Stem->(i) = 16.0px (12.0pt), (i)->(ii) = 29.5px (22.13pt), (a)->(b) = 21.3px (16.0pt)
+  const cssPartGap = 'margin-top:29.5px;';
   if (!hasStem && romanParts.length > 0) {
     romanParts.forEach((rp, idx) => {
       const sub = splitStepSubpartsJs(rp.body, alphaPat);
@@ -604,25 +780,25 @@ async function buildStepTypesetPngCanvas(q, qNum) {
       let innerHtml = useSub ? (sub.stem.trim() ? mdHtml(sub.stem) : '') : mdHtml(rp.body);
       if (useSub) {
         innerHtml += sub.parts.map((sp, si) => `
-          <div style="margin-top:${(si === 0 && !sub.stem.trim()) ? '0' : '13px'};">
-            ${partRowHtml(`(${sp.lbl})`, mdHtml(sp.body), 0, 38.4)}
+          <div style="margin-top:${(si === 0 && !sub.stem.trim()) ? '0' : (si === 0 ? '14.5px' : '21.3px')};">
+            ${partRowHtml(`(${sp.lbl})`, mdHtml(sp.body), 0, 38.37, 117.43)}
           </div>
         `).join('');
       }
       if (idx === 0) {
         bodyHtml += `
-          <div style="display:grid;grid-template-columns:40.7px 38.4px 1fr;align-items:baseline;">
+          <div style="display:grid;grid-template-columns:40.69px 38.37px 1fr;align-items:baseline;--step-indent:79.06px;">
             <div style="font-weight:700;">${qNum}</div>
             <div style="font-weight:700;">(${rp.lbl})</div>
             <div style="min-width:0;">${innerHtml}</div>
           </div>
         `;
       } else {
-        bodyHtml += `<div style="${cssPartGap}">${partRowHtml(`(${rp.lbl})`, innerHtml, 40.7, 38.4)}</div>`;
+        bodyHtml += `<div style="${cssPartGap}">${partRowHtml(`(${rp.lbl})`, innerHtml, 40.69, 38.37, 79.06)}</div>`;
       }
     });
   } else {
-    let qColHtml = hasStem ? mdHtml(stem) : '';
+    let qColHtml = hasStem ? mdHtml(stem, true) : '';
     if (romanParts.length > 0) {
       qColHtml += romanParts.map((rp, idx) => {
         const sub = splitStepSubpartsJs(rp.body, alphaPat);
@@ -630,16 +806,16 @@ async function buildStepTypesetPngCanvas(q, qNum) {
         let innerHtml = useSub ? (sub.stem.trim() ? mdHtml(sub.stem) : '') : mdHtml(rp.body);
         if (useSub) {
           innerHtml += sub.parts.map((sp, si) => `
-            <div style="margin-top:${(si === 0 && !sub.stem.trim()) ? '0' : '13px'};">
-              ${partRowHtml(`(${sp.lbl})`, mdHtml(sp.body), 0, 38.4)}
+            <div style="margin-top:${(si === 0 && !sub.stem.trim()) ? '0' : (si === 0 ? '14.5px' : '21.3px')};">
+              ${partRowHtml(`(${sp.lbl})`, mdHtml(sp.body), 0, 38.37, 117.43)}
             </div>
           `).join('');
         }
-        return `<div style="margin-top:${idx === 0 ? '19.5px' : '31px'};">${partRowHtml(`(${rp.lbl})`, innerHtml, 0, 38.4)}</div>`;
+        return `<div style="margin-top:${idx === 0 ? '16.0px' : '29.5px'};">${partRowHtml(`(${rp.lbl})`, innerHtml, 0, 38.37, 79.06)}</div>`;
       }).join('');
     }
     bodyHtml = `
-      <div style="display:grid;grid-template-columns:40.7px 1fr;align-items:baseline;">
+      <div style="display:grid;grid-template-columns:40.69px 1fr;align-items:baseline;--step-indent:40.69px;">
         <div style="font-weight:700;">${qNum}</div>
         <div style="min-width:0;">${qColHtml}</div>
       </div>
@@ -654,16 +830,18 @@ async function buildStepTypesetPngCanvas(q, qNum) {
   const stepCmCss = `
     .step-2022-q, .step-2022-q p, .step-2022-q div {
       font-family: 'KaTeX_Main', serif !important;
-      font-size: 14.545px !important;
+      font-size: 14.532px !important;
       line-height: 1.242 !important;
       color: #000000 !important;
-      word-spacing: -0.025em;
+      word-spacing: normal;
       text-rendering: geometricPrecision;
       font-kerning: normal;
     }
     .step-2022-q p {
-      margin: 0 0 8.5px !important;
-      text-align: left;
+      margin: 0 0 10.6px !important;
+      text-align: justify !important;
+      text-align-last: left !important;
+      hyphens: none !important;
     }
     .step-2022-q p:last-child { margin-bottom: 0 !important; }
     .step-2022-q .katex {
@@ -672,18 +850,37 @@ async function buildStepTypesetPngCanvas(q, qNum) {
       word-spacing: normal;
     }
     .step-2022-q .katex-display {
-      margin: 14.5px 0 15.5px !important;
+      display: block !important;
+      width: calc(100% + var(--step-indent, 0px)) !important;
+      margin: 13.5px 0 14.5px calc(-1 * var(--step-indent, 0px)) !important;
+      text-align: center !important;
+      text-align-last: center !important;
     }
     .step-2022-q .katex-display > .katex {
+      display: block !important;
+      width: 100% !important;
+      text-align: center !important;
+      text-align-last: center !important;
       font-size: 1.0em !important;
+    }
+    .step-2022-q .katex-display > .katex > .katex-html {
+      display: block !important;
+      position: relative !important;
+      width: 100% !important;
+      text-align: center !important;
+      text-align-last: center !important;
+    }
+    .step-2022-q .katex-display > .katex > .katex-html > .tag {
+      position: absolute !important;
+      right: 0 !important;
     }
   `;
   const blob = await rasterizeHtmlToPngBlob(wrapped, {
-    widthPx: 623.33,
-    pixelRatio: 3.0,
-    padding: '2px 0px',
+    widthPx: 623.08,
+    pixelRatio: 3.5,
+    padding: '1px 0px',
     fontFamily: "'KaTeX_Main', serif",
-    fontSize: '14.545px',
+    fontSize: '14.532px',
     lineHeight: '1.242',
     extraCss: stepCmCss,
   });
@@ -1420,7 +1617,7 @@ export async function generateOnlinePdfBytes(questions, meta = {}) {
   else await drawStepPageHeaderNum(pdfDoc, page, pageNum, fonts);
 
   const pageTopY = (pn) => (isAqaBoxStyle ? (pn === 2 ? 252 * MM : 268 * MM) : (A4_H - 101.65));
-  const minBotY = isAqaBoxStyle ? 28 * MM : 24 * MM;
+  const minBotY = isAqaBoxStyle ? 28 * MM : 22 * MM;
   let curY = pageTopY(pageNum);
 
   const newBodyPage = async (drawTurnMsg = false) => {
@@ -1467,8 +1664,8 @@ export async function generateOnlinePdfBytes(questions, meta = {}) {
     const qMarks = Number(q.marks || 8);
 
     const rdata = await buildQuestionRenderData(q, isAqaBoxStyle, isStepStyle || (isAqaBoxStyle && q.source_kind === 'textbook'), qNum);
-    const colLeftX = isAqaBoxStyle ? 36.5 * MM : (rdata.hasEmbeddedQNum ? 56.69 : 87.24);
-    const maxColW = isAqaBoxStyle ? 148 * MM : (rdata.hasEmbeddedQNum ? 467.72 : 437.17);
+    const colLeftX = isAqaBoxStyle ? 36.5 * MM : (rdata.hasEmbeddedQNum ? 56.67 : 87.20);
+    const maxColW = isAqaBoxStyle ? 148 * MM : (rdata.hasEmbeddedQNum ? 467.53 : 437.00);
     const targetW = rdata.isScan
       ? Math.min(maxColW, maxColW * (rdata.widthRatio || 0.94))
       : maxColW;
@@ -1493,16 +1690,16 @@ export async function generateOnlinePdfBytes(questions, meta = {}) {
           }
         }
         try {
-          const secHtml = `<div style="display:flex;align-items:baseline;"><span style="display:inline-block;width:126.4px;">${sPfx}</span><span>${sRest}</span></div>`;
-          const secLbl = await buildStepCmLabelImage(pdfDoc, secHtml, 560, 19.12, true);
+          const secHtml = `<div style="display:flex;align-items:baseline;"><span style="display:inline-block;width:126.34px;">${sPfx}</span><span>${sRest}</span></div>`;
+          const secLbl = await buildStepCmLabelImage(pdfDoc, secHtml, 560, 19.11, true);
           const sc = 0.75035;
           const sh = secLbl.heightPx * sc;
-          page.drawImage(secLbl.img, { x: 56.69, y: curY - sh + 2, width: secLbl.widthPx * sc, height: sh });
+          page.drawImage(secLbl.img, { x: 56.67, y: (curY + 5.6) - sh, width: secLbl.widthPx * sc, height: sh });
         } catch (_) {
-          page.drawText(sPfx, { x: 56.69, y: curY - 12, size: 14.34, font: timesBold, color: rgb(0, 0, 0) });
-          page.drawText(sRest, { x: 151.5, y: curY - 12, size: 14.34, font: timesBold, color: rgb(0, 0, 0) });
+          page.drawText(sPfx, { x: 56.67, y: curY - 8.4, size: 14.34, font: timesBold, color: rgb(0, 0, 0) });
+          page.drawText(sRest, { x: 151.47, y: curY - 8.4, size: 14.34, font: timesBold, color: rgb(0, 0, 0) });
         }
-        curY -= 44;
+        curY = A4_H - 155.78;
         lastSection = secFull;
       }
     }
@@ -1603,7 +1800,7 @@ export async function generateOnlinePdfBytes(questions, meta = {}) {
       }
       curY -= 8 * MM;
     } else {
-      curY -= 18 * MM;
+      curY -= 53.8;
     }
   }
 
