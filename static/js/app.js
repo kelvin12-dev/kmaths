@@ -1,19 +1,19 @@
 // Main SPA router, global state, KaTeX renderer, and UI helpers
 
-import { renderTodayView } from './views/today.js';
-import { renderSolveView } from './views/solve.js';
-import { renderSundayView } from './views/sunday.js';
-import { renderCompletedView } from './views/completed.js';
-import { renderFlashcardsView } from './views/flashcards.js';
-import { renderExploreView } from './views/explore.js';
-import { renderSiklosView } from './views/siklos.js';
-import { renderTextbooksView } from './views/textbooks.js';
-import { renderInterviewsView } from './views/interviews.js';
-import { renderPapersView } from './views/papers.js';
-import { renderTimedExamView } from './views/timed_exam.js';
-import { renderAnalyticsView } from './views/analytics.js';
-import { renderToolsView } from './views/tools.js';
-import { initPlumiShell } from './plumi_widgets.js';
+import { renderTodayView } from './views/today.js?v=20261226232528';
+import { renderSolveView } from './views/solve.js?v=20261226232528';
+import { renderSundayView } from './views/sunday.js?v=20261226232528';
+import { renderCompletedView } from './views/completed.js?v=20261226232528';
+import { renderFlashcardsView } from './views/flashcards.js?v=20261226232528';
+import { renderExploreView } from './views/explore.js?v=20261226232528';
+import { renderSiklosView } from './views/siklos.js?v=20261226232528';
+import { renderTextbooksView } from './views/textbooks.js?v=20261226232528';
+import { renderInterviewsView } from './views/interviews.js?v=20261226232528';
+import { renderPapersView } from './views/papers.js?v=20261226232528';
+import { renderTimedExamView } from './views/timed_exam.js?v=20261226232528';
+import { renderAnalyticsView } from './views/analytics.js?v=20261226232528';
+import { renderToolsView } from './views/tools.js?v=20261226232528';
+import { initPlumiShell } from './plumi_widgets.js?v=20261226232528';
 import {
   broadcastLocalSync,
   cacheOfflineSchoolPack,
@@ -31,7 +31,7 @@ import {
   pullCloudGist,
   pushCloudGist,
   syncWithPcNow,
-} from './offline_engine.js';
+} from './offline_engine.js?v=20261226232528';
 
 export const state = {
   bootstrap: null,
@@ -676,6 +676,7 @@ export function openPdfExportModal({
       <span class="muted" style="font-size:12px;">Switch freely between AQA Box Format &amp; STEP Modern Font</span>
       <div class="flex gap-2">
         ${onSitOnline ? '<button type="button" class="btn" id="km-pdf-online-btn">Do Online Instead</button>' : ''}
+        ${isStaticOrigin() ? `<button type="button" class="btn ${defaultFormat === 'step_modern' ? '' : 'hidden'}" id="km-pdf-vector-btn" title="Instant true-vector Computer Modern PDF via Print → Save as PDF">Vector PDF (Instant)</button>` : ''}
         <button type="button" class="btn-primary" id="km-pdf-dl-btn">Download PDF</button>
       </div>
     </div>
@@ -702,9 +703,26 @@ export function openPdfExportModal({
   let userToggledSpace = false;
   const spaceEl = document.getElementById('km-pdf-space');
   const fmtSel = document.getElementById('km-pdf-format');
+  const vecBtn = document.getElementById('km-pdf-vector-btn');
   spaceEl?.addEventListener('change', () => { userToggledSpace = true; });
   fmtSel?.addEventListener('change', () => {
     if (!userToggledSpace && spaceEl) spaceEl.checked = (fmtSel.value !== 'step_modern');
+    if (vecBtn) vecBtn.classList.toggle('hidden', fmtSel.value !== 'step_modern');
+  });
+  vecBtn?.addEventListener('click', async () => {
+    vecBtn.disabled = true;
+    const orig = vecBtn.textContent;
+    vecBtn.textContent = 'Opening Vector Preview...';
+    try {
+      window.__kmathsNextPdfVectorPrint = true;
+      await onDownload(readOpts());
+      closeModal();
+    } catch (err) {
+      window.__kmathsNextPdfVectorPrint = false;
+      toast(err?.message || 'Could not open vector PDF preview.');
+      vecBtn.disabled = false;
+      vecBtn.textContent = orig;
+    }
   });
 
   if (onSitOnline) {
@@ -730,7 +748,9 @@ export function openPdfExportModal({
 }
 
 export function downloadBlobFile(blob, filename) {
-  if (!blob || blob.size < 64) throw new Error('Generated file was empty.');
+  if (!blob) throw new Error('Generated file was empty.');
+  if (blob.type && blob.type.includes('application/json')) return;
+  if (blob.size < 64) throw new Error('Generated file was empty.');
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.style.display = 'none';

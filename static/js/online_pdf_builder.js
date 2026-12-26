@@ -1,9 +1,15 @@
 // Client-side A4 binary PDF generator for GitHub Pages / offline PWA parity.
 // Matches authentic official AQA 7357 / 7367 and Cambridge STEP Computer Modern exam layouts 1:1.
 
-import { formatMarkdownMath, getQuestionScans, resolveScanUrl } from './app.js';
-import { isStaticOrigin } from './offline_engine.js';
-import { rasterizeHtmlToPngBlob, renderMarkdownToPngBytes } from './screenshot_copy.js';
+import { formatMarkdownMath, getQuestionScans, renderMathIn, resolveScanUrl } from './app.js?v=20261226232528';
+import { isStaticOrigin } from './offline_engine.js?v=20261226232528';
+import { getEmbeddedKatexCss, rasterizeHtmlToPngBlob, renderMarkdownToPngBytes, warmUpSvgFonts } from './screenshot_copy.js?v=20261226232528';
+import {
+  ensureStepFontsLoaded,
+  normalizeStepQuestionHtml,
+  rewriteStepAssetUrl,
+  rewriteStepDiagramLinksInMarkdown,
+} from './step_vector_print.js?v=20261226232528';
 
 const BASE_URL = new URL('../../', import.meta.url).toString();
 const MM = 72 / 25.4; // 2.83464567 pt per mm
@@ -731,180 +737,242 @@ function normalizeStepProseAndMathJs(mdText, isStem = false) {
   return res;
 }
 
-async function buildStepTypesetPngCanvas(q, qNum) {
-  let raw = stripStepCitationTag(q.latex_question || q.plain_text || q.title || '');
-  if (q.diagram_images?.length && !raw.includes('/api/diagrams/') && !raw.includes('data/diagrams/')) {
-    raw = `${raw}\n\n${q.diagram_images.map((d) => `![Diagram](/api/diagrams/${String(d).replace(/^diagrams\//, '')})`).join('\n\n')}`;
+const STEP_CM_CSS_FOR_SVG = `
+  *, *::before, *::after { box-sizing: border-box; }
+  .step-svg-root {
+    margin: 0;
+    padding: 1px 0;
+    background: #ffffff;
+    color: #000000;
+    font-family: 'KaTeX_Main', serif;
+    font-size: 14.532px;
+    line-height: 1.242;
+    width: 623.08px;
   }
-  // Break inline Roman parts after punctuation onto separate lines cleanly
-  raw = raw.replace(
-    /(?<=[\.\?!\$\}\)])[ \t]+(?=(?:\*\*|\{\\bfseries\s*)?\((?:i|ii|iii|iv|v|vi|vii|viii)\)(?:\*\*|\})?[ \t]+[A-Za-z\$\\])/g,
-    '\n\n',
-  );
-  const romanPat = /^\s*(?:\*\*|\{\\bfseries\s*)?\(((?:i|ii|iii|iv|v|vi|vii|viii))\)(?:\*\*|\})?\s+/;
-  const alphaPat = /^\s*(?:\*\*|\{\\bfseries\s*)?\(([a-f])\)(?:\*\*|\})?\s+/;
-
-  let { stem, parts: romanParts } = splitStepSubpartsJs(raw, romanPat);
-  if (!romanParts.length) {
-    const cand = splitStepSubpartsJs(raw, alphaPat);
-    if (cand.parts.length && cand.parts[0].lbl === 'a') {
-      stem = cand.stem;
-      romanParts = cand.parts;
-    }
+  .step-2022-q, .step-2022-q p, .step-2022-q div {
+    font-family: 'KaTeX_Main', serif !important;
+    font-size: 14.532px !important;
+    line-height: 1.242 !important;
+    color: #000000 !important;
+    word-spacing: normal;
+    text-rendering: geometricPrecision;
+    font-kerning: normal;
   }
+  .step-qnum, .step-plbl {
+    font-family: 'KaTeX_Main', serif !important;
+    font-size: 14.532px !important;
+    font-weight: 700 !important;
+    line-height: 1.242 !important;
+  }
+  .step-2022-q p {
+    margin: 0 0 10.6px !important;
+    text-align: justify !important;
+    text-align-last: left !important;
+    hyphens: none !important;
+  }
+  .step-2022-q p:last-child { margin-bottom: 0 !important; }
+  .step-2022-q .katex {
+    font-size: 1.0em !important;
+    line-height: 1.0 !important;
+    word-spacing: normal;
+  }
+  .step-2022-q .katex-display {
+    display: block !important;
+    width: calc(100% + var(--step-indent, 0px)) !important;
+    margin: 13.5px 0 14.5px calc(-1 * var(--step-indent, 0px)) !important;
+    text-align: center !important;
+    text-align-last: center !important;
+  }
+  .step-2022-q .katex-display > .katex {
+    display: block !important;
+    width: 100% !important;
+    text-align: center !important;
+    text-align-last: center !important;
+    font-size: 1.0em !important;
+  }
+  .step-2022-q .katex-display > .katex > .katex-html {
+    display: block !important;
+    position: relative !important;
+    width: 100% !important;
+    text-align: center !important;
+    text-align-last: center !important;
+  }
+  .step-2022-q .katex-display > .katex > .katex-html > .tag {
+    position: absolute !important;
+    right: 0 !important;
+  }
+  .step-diag-wrap {
+    margin: 13px 0;
+    text-align: center;
+  }
+  .step-diag-img {
+    max-width: 72%;
+    max-height: 286px;
+    width: auto;
+    height: auto;
+    display: inline-block;
+    border: none !important;
+    padding: 0 !important;
+    background: #fff;
+  }
+`;
 
-  const mdHtml = (md, isStem = false) => {
-    const norm = normalizeStepProseAndMathJs(md, isStem)
-      .replace(/[ \t]*\n[ \t]*(\$\$[\s\S]*?\$\$)/g, ' $1')
-      .replace(/(\$\$[\s\S]*?\$\$)[ \t]*\n[ \t]*(?!\n)/g, '$1 ');
-    const htmlStr = formatMarkdownMath(norm).replace(/<br\s*\/?>/gi, ' ');
-    return htmlStr.replace(/(?<!\$)\$(?!\$)((?:\\.|[^$\\])+?)\$([.,;:!?])/g, '<span style="white-space:nowrap;">$$$1$$$2</span>');
-  };
-  const partRowHtml = (lblHtml, contentHtml, leftPadPx, lblWidthPx, indentPx = 0) => `
-    <div style="display:grid;grid-template-columns:${lblWidthPx}px 1fr;align-items:baseline;margin-left:${leftPadPx}px;--step-indent:${indentPx}px;">
-      <div style="font-weight:700;">${lblHtml}</div>
-      <div style="min-width:0;">${contentHtml}</div>
-    </div>
-  `;
+// Direct HTML5 2D <canvas> renderer for Computer Modern labels (page numbers & Section headers).
+// Runs in ~0.2ms directly against document.fonts with zero SVG <foreignObject> overhead!
+async function renderStepCmCanvasLabel(pdfDoc, text, fontSizePx, bold = false, rightAlign = false, minWidthPx = 0) {
+  await ensureStepFontsLoaded();
+  const dpr = 3.0;
+  const probe = document.createElement('canvas').getContext('2d');
+  const fontSpec = `${bold ? '700' : '400'} ${fontSizePx}px "KaTeX_Main", serif`;
+  probe.font = fontSpec;
+  const metrics = probe.measureText(String(text));
+  const wPx = Math.max(minWidthPx, Math.ceil(metrics.width + 4));
+  const hPx = Math.ceil(fontSizePx * 1.28);
+  const c = document.createElement('canvas');
+  c.width = Math.ceil(wPx * dpr);
+  c.height = Math.ceil(hPx * dpr);
+  const ctx = c.getContext('2d');
+  ctx.scale(dpr, dpr);
+  ctx.fillStyle = '#000000';
+  ctx.font = fontSpec;
+  ctx.textBaseline = 'top';
+  ctx.textAlign = rightAlign ? 'right' : 'left';
+  ctx.fillText(String(text), rightAlign ? (wPx - 1) : 1, Math.round(fontSizePx * 0.08));
+  const blob = await new Promise((res) => c.toBlob(res, 'image/png'));
+  const img = await pdfDoc.embedPng(new Uint8Array(await blob.arrayBuffer()));
+  return { img, widthPx: wPx, heightPx: hPx };
+}
 
-  let bodyHtml = '';
-  const hasStem = Boolean(stem.trim());
-  // Exact 2022 STEP 3 metrics (widthPx=623.08 -> 467.53pt, scale=0.75035 pt/px):
-  // Q num column = 40.69px (30.53pt -> x0=87.20pt), subpart (i)/(a) column = 38.37px (28.79pt -> x0=115.99pt / 144.78pt)
-  // Stem->(i) = 16.0px (12.0pt), (i)->(ii) = 29.5px (22.13pt), (a)->(b) = 21.3px (16.0pt)
-  const cssPartGap = 'margin-top:29.5px;';
-  if (!hasStem && romanParts.length > 0) {
-    romanParts.forEach((rp, idx) => {
-      const sub = splitStepSubpartsJs(rp.body, alphaPat);
-      const useSub = sub.parts.length && sub.parts[0].lbl === 'a' && !'abcdef'.includes(rp.lbl);
-      let innerHtml = useSub ? (sub.stem.trim() ? mdHtml(sub.stem) : '') : mdHtml(rp.body);
-      if (useSub) {
-        innerHtml += sub.parts.map((sp, si) => `
-          <div style="margin-top:${(si === 0 && !sub.stem.trim()) ? '0' : (si === 0 ? '14.5px' : '21.3px')};">
-            ${partRowHtml(`(${sp.lbl})`, mdHtml(sp.body), 0, 38.37, 117.43)}
-          </div>
-        `).join('');
-      }
-      if (idx === 0) {
-        bodyHtml += `
-          <div style="display:grid;grid-template-columns:40.69px 38.37px 1fr;align-items:baseline;--step-indent:79.06px;">
-            <div style="font-weight:700;">${qNum}</div>
-            <div style="font-weight:700;">(${rp.lbl})</div>
-            <div style="min-width:0;">${innerHtml}</div>
-          </div>
-        `;
-      } else {
-        bodyHtml += `<div style="${cssPartGap}">${partRowHtml(`(${rp.lbl})`, innerHtml, 40.69, 38.37, 79.06)}</div>`;
-      }
+async function inlineImagesForSvg(container) {
+  const imgs = Array.from(container.querySelectorAll('img'));
+  await Promise.all(imgs.map(async (im) => {
+    const src = im.getAttribute('src') || '';
+    if (!src || src.startsWith('data:')) return;
+    try {
+      const res = await fetch(rewriteStepAssetUrl(staticAwareUrl(src), BASE_URL));
+      if (!res.ok) return;
+      const blob = await res.blob();
+      const dataUrl = await new Promise((resolve, reject) => {
+        const fr = new FileReader();
+        fr.onload = () => resolve(fr.result);
+        fr.onerror = () => reject(fr.error);
+        fr.readAsDataURL(blob);
+      });
+      im.setAttribute('src', dataUrl);
+      if (im.decode) await im.decode().catch(() => {});
+    } catch (_) {}
+  }));
+}
+
+// Fast direct <svg><foreignObject> batch rasterizer for STEP questions.
+// Bypasses html-to-image's slow getComputedStyle loop & font-size Math.floor() bug!
+async function rasterizeStepBatchToCanvases(entries, { widthPx = 623.08, pixelRatio = 2.6 } = {}) {
+  if (!entries.length) return [];
+  await ensureStepFontsLoaded();
+  const fontCss = await getEmbeddedKatexCss();
+  await warmUpSvgFonts(fontCss);
+
+  const serializer = new XMLSerializer();
+  const results = new Array(entries.length);
+  const CHUNK_SIZE = 3; // Keeps canvas height safely below WebKit/iPad 16.7M pixel limit
+
+  for (let start = 0; start < entries.length; start += CHUNK_SIZE) {
+    const chunk = entries.slice(start, start + CHUNK_SIZE);
+    const host = document.createElement('div');
+    host.style.cssText = 'position:fixed;left:-14000px;top:0;width:' + widthPx + 'px;background:#ffffff;pointer-events:none;';
+    const wrapper = document.createElement('div');
+    wrapper.className = 'step-svg-root';
+    wrapper.style.width = `${widthPx}px`;
+    const styleEl = document.createElement('style');
+    styleEl.textContent = STEP_CM_CSS_FOR_SVG;
+    wrapper.appendChild(styleEl);
+
+    const blocks = chunk.map((ent, idx) => {
+      const box = document.createElement('div');
+      box.className = 'step-batch-item';
+      box.style.cssText = `width:${widthPx}px;padding:1px 0;${idx > 0 ? 'margin-top:24px;' : ''}`;
+      box.innerHTML = ent.html;
+      wrapper.appendChild(box);
+      return box;
     });
-  } else {
-    let qColHtml = hasStem ? mdHtml(stem, true) : '';
-    if (romanParts.length > 0) {
-      qColHtml += romanParts.map((rp, idx) => {
-        const sub = splitStepSubpartsJs(rp.body, alphaPat);
-        const useSub = sub.parts.length && sub.parts[0].lbl === 'a' && !'abcdef'.includes(rp.lbl);
-        let innerHtml = useSub ? (sub.stem.trim() ? mdHtml(sub.stem) : '') : mdHtml(rp.body);
-        if (useSub) {
-          innerHtml += sub.parts.map((sp, si) => `
-            <div style="margin-top:${(si === 0 && !sub.stem.trim()) ? '0' : (si === 0 ? '14.5px' : '21.3px')};">
-              ${partRowHtml(`(${sp.lbl})`, mdHtml(sp.body), 0, 38.37, 117.43)}
-            </div>
-          `).join('');
-        }
-        return `<div style="margin-top:${idx === 0 ? '16.0px' : '29.5px'};">${partRowHtml(`(${rp.lbl})`, innerHtml, 0, 38.37, 79.06)}</div>`;
-      }).join('');
-    }
-    bodyHtml = `
-      <div style="display:grid;grid-template-columns:40.69px 1fr;align-items:baseline;--step-indent:40.69px;">
-        <div style="font-weight:700;">${qNum}</div>
-        <div style="min-width:0;">${qColHtml}</div>
-      </div>
-    `;
-  }
+    host.appendChild(wrapper);
+    document.body.appendChild(host);
 
-  const wrapped = `
-    <div class="math-prose step-2022-q">
-      ${bodyHtml}
-    </div>
-  `;
-  const stepCmCss = `
-    .step-2022-q, .step-2022-q p, .step-2022-q div {
-      font-family: 'KaTeX_Main', serif !important;
-      font-size: 14.532px !important;
-      line-height: 1.242 !important;
-      color: #000000 !important;
-      word-spacing: normal;
-      text-rendering: geometricPrecision;
-      font-kerning: normal;
+    let totalH = 0;
+    let boxesPx = [];
+    let serialized = '';
+    try {
+      renderMathIn(wrapper);
+      await inlineImagesForSvg(wrapper);
+      const rootRect = wrapper.getBoundingClientRect();
+      totalH = Math.ceil(rootRect.height + 4);
+      boxesPx = blocks.map((b) => {
+        const r = b.getBoundingClientRect();
+        return {
+          y: Math.max(0, Math.floor((r.top - rootRect.top) * pixelRatio)),
+          h: Math.max(20, Math.ceil((r.height + 2) * pixelRatio)),
+        };
+      });
+      const cloneRoot = wrapper.cloneNode(true);
+      cloneRoot.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
+      const styleClone = cloneRoot.querySelector('style');
+      if (styleClone) styleClone.textContent = fontCss + '\n' + STEP_CM_CSS_FOR_SVG;
+      serialized = serializer.serializeToString(cloneRoot);
+    } finally {
+      host.remove();
     }
-    .step-2022-q p {
-      margin: 0 0 10.6px !important;
-      text-align: justify !important;
-      text-align-last: left !important;
-      hyphens: none !important;
+
+    const svgW = Math.ceil(widthPx);
+    const svgH = Math.max(40, totalH);
+    const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}"><foreignObject x="0" y="0" width="100%" height="100%">${serialized}</foreignObject></svg>`;
+    const svgUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+
+    const img = new Image();
+    img.src = svgUrl;
+    if (img.decode) await img.decode();
+    else await new Promise((res, rej) => { img.onload = res; img.onerror = rej; });
+
+    const sheetCanvas = document.createElement('canvas');
+    sheetCanvas.width = Math.ceil(svgW * pixelRatio);
+    sheetCanvas.height = Math.ceil(svgH * pixelRatio);
+    const sctx = sheetCanvas.getContext('2d');
+    sctx.fillStyle = '#ffffff';
+    sctx.fillRect(0, 0, sheetCanvas.width, sheetCanvas.height);
+    sctx.scale(pixelRatio, pixelRatio);
+    sctx.drawImage(img, 0, 0, svgW, svgH);
+
+    for (let bi = 0; bi < chunk.length; bi++) {
+      const box = boxesPx[bi];
+      const ch = Math.min(box.h, sheetCanvas.height - box.y);
+      const itemC = document.createElement('canvas');
+      itemC.width = sheetCanvas.width;
+      itemC.height = Math.max(1, ch);
+      itemC.getContext('2d').drawImage(sheetCanvas, 0, box.y, sheetCanvas.width, itemC.height, 0, 0, sheetCanvas.width, itemC.height);
+      results[start + bi] = {
+        canvas: itemC,
+        width: itemC.width,
+        height: itemC.height,
+        widthRatio: 0.98,
+        isScan: false,
+        isMcq: false,
+        hasBuiltInMarks: true,
+        hasEmbeddedQNum: true,
+      };
     }
-    .step-2022-q p:last-child { margin-bottom: 0 !important; }
-    .step-2022-q .katex {
-      font-size: 1.0em !important;
-      line-height: 1.0 !important;
-      word-spacing: normal;
-    }
-    .step-2022-q .katex-display {
-      display: block !important;
-      width: calc(100% + var(--step-indent, 0px)) !important;
-      margin: 13.5px 0 14.5px calc(-1 * var(--step-indent, 0px)) !important;
-      text-align: center !important;
-      text-align-last: center !important;
-    }
-    .step-2022-q .katex-display > .katex {
-      display: block !important;
-      width: 100% !important;
-      text-align: center !important;
-      text-align-last: center !important;
-      font-size: 1.0em !important;
-    }
-    .step-2022-q .katex-display > .katex > .katex-html {
-      display: block !important;
-      position: relative !important;
-      width: 100% !important;
-      text-align: center !important;
-      text-align-last: center !important;
-    }
-    .step-2022-q .katex-display > .katex > .katex-html > .tag {
-      position: absolute !important;
-      right: 0 !important;
-    }
-  `;
-  const blob = await rasterizeHtmlToPngBlob(wrapped, {
-    widthPx: 623.08,
-    pixelRatio: 3.5,
-    padding: '1px 0px',
-    fontFamily: "'KaTeX_Main', serif",
-    fontSize: '14.532px',
-    lineHeight: '1.242',
-    extraCss: stepCmCss,
-  });
-  const block = await pngBytesToCanvas(new Uint8Array(await blob.arrayBuffer()));
-  return { ...block, isScan: false, isMcq: false, hasBuiltInMarks: true, hasEmbeddedQNum: true };
+  }
+  return results;
+}
+
+async function buildStepTypesetPngCanvas(q, qNum) {
+  const html = normalizeStepQuestionHtml(q, qNum, BASE_URL, { units: 'px' });
+  const [res] = await rasterizeStepBatchToCanvases([{ html }], { widthPx: 623.08, pixelRatio: 2.6 });
+  return res;
 }
 
 async function buildStepCmLabelImage(pdfDoc, html, widthPx, fontSizePx, bold = false) {
-  const blob = await rasterizeHtmlToPngBlob(
-    `<div style="font-family:'KaTeX_Main',serif;font-size:${fontSizePx}px;line-height:1.2;font-weight:${bold ? '700' : '400'};color:#000000;">${html}</div>`,
-    {
-      widthPx,
-      pixelRatio: 3.0,
-      padding: '0px',
-      fontFamily: "'KaTeX_Main', serif",
-      fontSize: `${fontSizePx}px`,
-      lineHeight: '1.2',
-      extraCss: `.q-screenshot-stage, .q-screenshot-stage div { font-family:'KaTeX_Main',serif !important; color:#000000 !important; }`,
-    },
-  );
-  const bytes = new Uint8Array(await blob.arrayBuffer());
-  const block = await pngBytesToCanvas(bytes);
-  const img = await pdfDoc.embedPng(bytes);
-  return { img, widthPx: block.width / 3.0, heightPx: block.height / 3.0 };
+  const cleanTxt = String(html || '').replace(/<[^>]+>/g, '').trim();
+  const isRight = /text-align\s*:\s*right/i.test(String(html || ''));
+  return renderStepCmCanvasLabel(pdfDoc, cleanTxt, fontSizePx, bold, isRight, isRight ? widthPx : 0);
 }
 
 function drawCoverBarcode(page, x0, y0, label, helv, rgb) {
@@ -1443,15 +1511,15 @@ async function buildQuestionRenderData(q, isAqaBoxStyle, preferModernLatex = fal
   const scans = getQuestionScans(q);
   const qRawTxt = (q.latex_question || q.plain_text || '').trim();
   const hasMdbEmbed = /!\[[^\]]*\]\([^)]*diagrams\/mdb\//i.test(qRawTxt);
-  const needsDiagScan = scans.length > 0 && (
+  const hasLatexQ = Boolean((q.latex_question || '').trim());
+  // For STEP papers (!isAqaBoxStyle), NEVER replace typeset text with a full-question scan screenshot!
+  // Only fall back to scan crop when a STEP question truly has no latex_question text.
+  const needsDiagScan = isAqaBoxStyle && scans.length > 0 && (
     hasMdbEmbed || (AQA_DIAG_RE.test(qRawTxt) && !(q.diagram_images?.length))
   );
-  const hasLatexQ = Boolean((q.latex_question || '').trim());
-  const preferScan = scans.length > 0 && (
-    !hasLatexQ
-    || needsDiagScan
-    || (!preferModernLatex && Boolean(q.pdf_scan_only))
-  );
+  const preferScan = isAqaBoxStyle
+    ? (scans.length > 0 && (!hasLatexQ || needsDiagScan || (!preferModernLatex && Boolean(q.pdf_scan_only))))
+    : (scans.length > 0 && !hasLatexQ);
 
   if (preferScan) {
     try {
@@ -1658,12 +1726,37 @@ export async function generateOnlinePdfBytes(questions, meta = {}) {
       ? questions.map((q, i) => ({ q, i })).sort((a, b) => stepSecInfo(a.q)[0] - stepSecInfo(b.q)[0] || a.i - b.i).map((x) => x.q)
       : questions.slice());
 
+  // Pre-batch render all STEP typeset questions in 3-4 fast direct SVG chunks (cuts 60s -> ~2s!)
+  const preRenderedStep = new Map();
+  if (isStepStyle) {
+    const batchItems = [];
+    for (let qi = 0; qi < orderedQuestions.length; qi++) {
+      const q = orderedQuestions[qi];
+      const hasLatexTxt = Boolean((q.latex_question || '').trim());
+      if (hasLatexTxt) {
+        batchItems.push({
+          idx: qi,
+          html: normalizeStepQuestionHtml(q, qi + 1, BASE_URL, { units: 'px' }),
+        });
+      }
+    }
+    if (batchItems.length) {
+      try {
+        const renderedArr = await rasterizeStepBatchToCanvases(batchItems, { widthPx: 623.08, pixelRatio: 2.6 });
+        batchItems.forEach((it, bi) => {
+          if (renderedArr[bi]) preRenderedStep.set(it.idx, renderedArr[bi]);
+        });
+      } catch (_) {}
+    }
+  }
+
   for (let qi = 0; qi < orderedQuestions.length; qi++) {
     const q = orderedQuestions[qi];
     const qNum = qi + 1;
     const qMarks = Number(q.marks || 8);
 
-    const rdata = await buildQuestionRenderData(q, isAqaBoxStyle, isStepStyle || (isAqaBoxStyle && q.source_kind === 'textbook'), qNum);
+    const rdata = preRenderedStep.get(qi)
+      || await buildQuestionRenderData(q, isAqaBoxStyle, isStepStyle || (isAqaBoxStyle && q.source_kind === 'textbook'), qNum);
     const colLeftX = isAqaBoxStyle ? 36.5 * MM : (rdata.hasEmbeddedQNum ? 56.67 : 87.20);
     const maxColW = isAqaBoxStyle ? 148 * MM : (rdata.hasEmbeddedQNum ? 467.53 : 437.00);
     const targetW = rdata.isScan
@@ -1690,11 +1783,11 @@ export async function generateOnlinePdfBytes(questions, meta = {}) {
           }
         }
         try {
-          const secHtml = `<div style="display:flex;align-items:baseline;"><span style="display:inline-block;width:126.34px;">${sPfx}</span><span>${sRest}</span></div>`;
-          const secLbl = await buildStepCmLabelImage(pdfDoc, secHtml, 560, 19.11, true);
+          const pfxLbl = await renderStepCmCanvasLabel(pdfDoc, sPfx, 19.11, true, false, 126.34);
+          const restLbl = await renderStepCmCanvasLabel(pdfDoc, sRest, 19.11, true, false, 0);
           const sc = 0.75035;
-          const sh = secLbl.heightPx * sc;
-          page.drawImage(secLbl.img, { x: 56.67, y: (curY + 5.6) - sh, width: secLbl.widthPx * sc, height: sh });
+          page.drawImage(pfxLbl.img, { x: 56.67, y: (curY + 5.6) - pfxLbl.heightPx * sc, width: pfxLbl.widthPx * sc, height: pfxLbl.heightPx * sc });
+          page.drawImage(restLbl.img, { x: 56.67 + 126.34 * sc, y: (curY + 5.6) - restLbl.heightPx * sc, width: restLbl.widthPx * sc, height: restLbl.heightPx * sc });
         } catch (_) {
           page.drawText(sPfx, { x: 56.67, y: curY - 8.4, size: 14.34, font: timesBold, color: rgb(0, 0, 0) });
           page.drawText(sRest, { x: 151.47, y: curY - 8.4, size: 14.34, font: timesBold, color: rgb(0, 0, 0) });
