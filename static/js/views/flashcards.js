@@ -1,4 +1,4 @@
-import { api, closeModal, downloadBlobFile, escHtml, formatMarkdownMath, getCascadingOptions, mountTopicCombobox, openModal, refreshBootstrap, renderMathIn, resolveScanUrl, toast, trackLabel } from '../app.js?v=20261226232528';
+import { api, closeModal, downloadBlobFile, escHtml, formatMarkdownMath, getCascadingOptions, mountTopicCombobox, openModal, refreshBootstrap, renderMathIn, resolveScanUrl, toast, trackLabel } from '../app.js?v=20261227011705';
 
 let kmFcKeyHandler = null;
 

@@ -27,8 +27,6 @@ const AVATAR_PALETTE = [
   '#4338ca',
 ];
 
-import { buildStepVectorPaperHtml, openStepVectorPdfExporter } from './step_vector_print.js?v=20261226232528';
-
 const BASE_URL = new URL('../../', import.meta.url).toString();
 const rawFetch = window.fetch.bind(window);
 
@@ -620,11 +618,11 @@ function startStaticImageObserver() {
         }
         return;
       }
-      const { toast } = await import('./app.js?v=20261226232528');
+      const { toast } = await import('./app.js?v=20261227011705');
       toast('Official PDF file is not available in static archive.');
     } catch (err) {
       try {
-        const { toast } = await import('./app.js?v=20261226232528');
+        const { toast } = await import('./app.js?v=20261227011705');
         toast(err?.message || 'Could not open PDF.');
       } catch (_) {}
     } finally {
@@ -1649,6 +1647,21 @@ function selectQuestionsForPaperLocal(opts = {}) {
       const ord = shuffle(pool).sort((a, b) => stepTier(a) - stepTier(b));
       chosen = pickRoundRobinByTopics(ord, count, true);
     }
+    if (chosen.length >= 2) {
+      const stepSecRank = (q) => {
+        const m = String(q.module || 'Pure').toLowerCase();
+        if (m.includes('mech')) return 1;
+        if (m.includes('stat') || m.includes('prob')) return 2;
+        return 0;
+      };
+      const modsInChosen = new Set(chosen.map(stepSecRank));
+      if (chosen.length >= 6 || modsInChosen.size > 1) {
+        chosen = chosen
+          .map((q, idx) => ({ q, idx }))
+          .sort((a, b) => stepSecRank(a.q) - stepSecRank(b.q) || a.idx - b.idx)
+          .map((x) => x.q);
+      }
+    }
     title = `${resolvedStepLevel && resolvedStepLevel !== 'Any' ? resolvedStepLevel : 'STEP'} Custom Paper`;
     dur = chosen.length >= 8 ? '3 hours' : `${Math.max(45, chosen.length * 25)} mins`;
   } else if (paperType === 'aea') {
@@ -1814,11 +1827,6 @@ function buildPrintablePaperHtml(questions, meta = {}) {
   let cover;
   let body;
 
-  const isStepModern = (String(meta.pdf_format || '').toLowerCase() === 'step_modern')
-    || (String(meta.pdf_format || '').toLowerCase() !== 'aqa' && ['step', 'aea', 'interview', 'cambridge_ia'].includes(ptype));
-  if (isStepModern) {
-    return buildStepVectorPaperHtml(questions, { ...meta, paper_type: ptype }, BASE_URL);
-  }
   if (isAqa) {
     const lv = ptype === 'mixed_all' ? 'kmaths' : 'A-level';
     const subj = ptype === 'alevel_fm' ? 'FURTHER MATHEMATICS' : (ptype === 'mixed_all' ? 'MATHEMATICS &amp; STEP' : 'MATHEMATICS');
@@ -1954,8 +1962,12 @@ function buildPrintablePaperHtml(questions, meta = {}) {
       return `${sec}<div class="q"><div class="qn">${i + 1}</div><div class="qb">${content}</div></div><div style="height:${working ? '45mm' : '11.5mm'}"></div>`;
     }).join('');
     css = `
-      @page{size:A4;margin:24mm 24mm 26mm 19mm}
-      body{font-family:"Latin Modern Roman","CMU Serif","Computer Modern",Georgia,"Times New Roman",serif;font-size:11pt;color:#000;margin:0}
+      @font-face{font-family:'KaTeX_Main';font-style:normal;font-weight:400;src:url('${BASE_URL}static/vendor/katex/fonts/KaTeX_Main-Regular.woff2') format('woff2');font-display:block;}
+      @font-face{font-family:'KaTeX_Main';font-style:normal;font-weight:700;src:url('${BASE_URL}static/vendor/katex/fonts/KaTeX_Main-Bold.woff2') format('woff2');font-display:block;}
+      @font-face{font-family:'KaTeX_Main';font-style:italic;font-weight:400;src:url('${BASE_URL}static/vendor/katex/fonts/KaTeX_Main-Italic.woff2') format('woff2');font-display:block;}
+      @font-face{font-family:'KaTeX_Main';font-style:italic;font-weight:700;src:url('${BASE_URL}static/vendor/katex/fonts/KaTeX_Main-BoldItalic.woff2') format('woff2');font-display:block;}
+      @page{size:A4;margin:24mm 25mm 23mm 20mm}
+      body{font-family:'KaTeX_Main',serif;font-size:10.95pt;line-height:1.242;color:#000;margin:0}
       .sf,.top{font-family:Helvetica,Arial,sans-serif}
       .cover{page-break-after:always;min-height:240mm;display:flex;flex-direction:column}
       .top{display:flex;justify-content:space-between}.top .r{text-align:right}.h1{font-size:13pt;font-weight:700;margin-bottom:5pt}.h2{font-size:16pt;font-weight:700;margin-bottom:5pt}.h3{font-weight:700;margin-bottom:5pt}
@@ -3031,8 +3043,6 @@ async function handleApiLocally(urlStr, opts = {}) {
 
   if (path === '/api/pdf/generate-paper' && method === 'POST') {
     const body = await parseBody(opts);
-    const useVectorPrint = Boolean(body.vector_print || window.__kmathsNextPdfVectorPrint);
-    window.__kmathsNextPdfVectorPrint = false;
     let spec;
     if (body.question_ids?.length) {
       const qs = body.question_ids.map((id) => enrichQuestion(mem.qMap.get(id))).filter(Boolean);
@@ -3071,14 +3081,7 @@ async function handleApiLocally(urlStr, opts = {}) {
       level_heading: body.level_heading || '',
       preserve_order: Boolean(body.question_ids?.length),
     };
-    if (useVectorPrint) {
-      await openStepVectorPdfExporter(spec.questions, exportMeta, { autoPrint: true });
-      return new Response(JSON.stringify({ ok: true, vector_print: true }), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json', 'X-Kmaths-Vector-Print': '1' },
-      });
-    }
-    const { generateOnlinePdfBytes } = await import('./online_pdf_builder.js?v=20261226232528');
+    const { generateOnlinePdfBytes } = await import('./online_pdf_builder.js?v=20261227011705');
     const pdfBytes = await generateOnlinePdfBytes(spec.questions, exportMeta);
     return new Response(new Blob([pdfBytes], { type: 'application/pdf' }), {
       status: 200,
@@ -3088,21 +3091,12 @@ async function handleApiLocally(urlStr, opts = {}) {
 
   if (path === '/api/pdf/worksheet' && method === 'POST') {
     const body = await parseBody(opts);
-    const useVectorPrint = Boolean(body.vector_print || window.__kmathsNextPdfVectorPrint);
-    window.__kmathsNextPdfVectorPrint = false;
     const qs = (body.question_ids || []).map((id) => enrichQuestion(mem.qMap.get(id))).filter(Boolean);
     if (!qs.length) {
       return jsonResp({ error: 'No questions found for worksheet PDF.' }, 404);
     }
     const exportMeta = { title: body.title || 'kmaths Worksheet', ...body, preserve_order: true };
-    if (useVectorPrint) {
-      await openStepVectorPdfExporter(qs, exportMeta, { autoPrint: true });
-      return new Response(JSON.stringify({ ok: true, vector_print: true }), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json', 'X-Kmaths-Vector-Print': '1' },
-      });
-    }
-    const { generateOnlinePdfBytes } = await import('./online_pdf_builder.js?v=20261226232528');
+    const { generateOnlinePdfBytes } = await import('./online_pdf_builder.js?v=20261227011705');
     const pdfBytes = await generateOnlinePdfBytes(qs, exportMeta);
     return new Response(new Blob([pdfBytes], { type: 'application/pdf' }), {
       status: 200,

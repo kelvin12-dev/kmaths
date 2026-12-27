@@ -1,5 +1,4 @@
-import { api, bindPrivateResourceHubEvents, diffLabel, downloadBlobFile, escHtml, getCascadingOptions, mountMultiTopicCombobox, navigate, openPdfExportModal, renderPrivateResourceHubHtml, state, toast, trackLabel } from '../app.js?v=20261226232528';
-import { isStaticOrigin } from '../offline_engine.js?v=20261226232528';
+import { api, bindPrivateResourceHubEvents, diffLabel, downloadBlobFile, escHtml, getCascadingOptions, mountMultiTopicCombobox, navigate, openPdfExportModal, renderPrivateResourceHubHtml, state, toast, trackLabel } from '../app.js?v=20261227011705';
 
 export async function renderPapersView(container, params = {}) {
   const papersRes = await api('/api/papers');
@@ -330,7 +329,6 @@ export async function renderPapersView(container, params = {}) {
           <div class="mt-3 flex gap-2 wrap">
             <button class="btn-primary" id="gen-preview-btn">Preview Paper Selection</button>
             <button class="btn" id="gen-sit-online-btn">Do Paper Online</button>
-            ${(isStaticOrigin() && genOpts.pdf_format === 'step_modern') ? '<button class="btn" id="gen-vector-pdf-btn" title="Instant true-vector Computer Modern PDF via browser Print → Save as PDF">Vector STEP PDF (Instant)</button>' : ''}
             <button class="btn" id="gen-direct-pdf-btn">Generate &amp; Download kmaths PDF</button>
           </div>
         </div>
@@ -348,7 +346,6 @@ export async function renderPapersView(container, params = {}) {
                 <button type="button" class="btn btn-sm" id="prev-sel-all-btn">Select All</button>
                 <button type="button" class="btn-ghost btn-sm" id="prev-clear-sel-btn">Deselect All</button>
                 <button class="btn-primary" id="run-preview-timed-btn">Do This Paper Online</button>
-                ${(isStaticOrigin() && genOpts.pdf_format === 'step_modern') ? '<button class="btn" id="dl-preview-vector-btn" title="Instant true-vector Computer Modern PDF via browser Print → Save as PDF">Vector STEP PDF (Instant)</button>' : ''}
                 <button class="btn" id="dl-preview-pdf-btn">Download This PDF</button>
               </div>
             </div>
@@ -697,45 +694,6 @@ export async function renderPapersView(container, params = {}) {
       container.querySelector('#prev-reroll-btn')?.addEventListener('click', async () => {
         await fetchPreview();
         render();
-      });
-      const triggerVectorStepPrint = async (customIds = null) => {
-        const body = customIds && previewPaper
-          ? {
-              ...genOpts,
-              question_ids: customIds,
-              preserve_order: true,
-              vector_print: true,
-              title: previewPaper.title,
-              subtitle: previewPaper.subtitle,
-              duration_label: previewPaper.duration_label,
-              set_name: previewPaper.set_name || genOpts.set_name,
-              paper_date: previewPaper.paper_date || genOpts.paper_date,
-            }
-          : { ...genOpts, vector_print: true };
-        try {
-          const res = await fetch('/api/pdf/generate-paper', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(body),
-          });
-          if (!res.ok) throw new Error('Could not open vector STEP preview.');
-        } catch (err) {
-          toast(err?.message || 'Could not open vector STEP preview.');
-        }
-      };
-      container.querySelector('#gen-vector-pdf-btn')?.addEventListener('click', () => {
-        if (previewPaper) {
-          const ids = getCheckedPreviewIds();
-          if (!ids.length) { toast('Select at least one question in the preview, or click Re-roll Selection.'); return; }
-          triggerVectorStepPrint(ids);
-          return;
-        }
-        triggerVectorStepPrint(null);
-      });
-      container.querySelector('#dl-preview-vector-btn')?.addEventListener('click', () => {
-        const ids = getCheckedPreviewIds();
-        if (!ids.length) { toast('Select at least one question.'); return; }
-        triggerVectorStepPrint(ids);
       });
       container.querySelector('#gen-direct-pdf-btn').addEventListener('click', () => {
         if (previewPaper) {

@@ -1,15 +1,78 @@
 // Client-side A4 binary PDF generator for GitHub Pages / offline PWA parity.
 // Matches authentic official AQA 7357 / 7367 and Cambridge STEP Computer Modern exam layouts 1:1.
 
-import { formatMarkdownMath, getQuestionScans, renderMathIn, resolveScanUrl } from './app.js?v=20261226232528';
-import { isStaticOrigin } from './offline_engine.js?v=20261226232528';
-import { getEmbeddedKatexCss, rasterizeHtmlToPngBlob, renderMarkdownToPngBytes, warmUpSvgFonts } from './screenshot_copy.js?v=20261226232528';
-import {
-  ensureStepFontsLoaded,
-  normalizeStepQuestionHtml,
-  rewriteStepAssetUrl,
-  rewriteStepDiagramLinksInMarkdown,
-} from './step_vector_print.js?v=20261226232528';
+import { formatMarkdownMath, getQuestionScans, renderMathIn, resolveScanUrl } from './app.js?v=20261227011705';
+import { isStaticOrigin } from './offline_engine.js?v=20261227011705';
+import { getEmbeddedKatexCss, rasterizeHtmlToPngBlob, renderMarkdownToPngBytes, warmUpSvgFonts } from './screenshot_copy.js?v=20261227011705';
+
+const STEP_MDB_CLEAN_FILES = new Set([
+  'STEP-1987-1-2_d1.png',
+  'STEP-1987-1-12_d1.png',
+  'STEP-1988-1-11_d1.png',
+  'STEP-1990-1-1_d1.png',
+  'STEP-1991-1-10_d1.png',
+  'STEP-1991-1-12_d1.png',
+  'STEP-1993-1-6_d1.png',
+  'STEP-1992-2-14_d1.png',
+  'STEP-1995-2-7_d1.png',
+  'STEP-1987-3-4_d1.png',
+  'STEP-1988-3-11_d1.png',
+  'STEP-1992-3-14_d1.png',
+]);
+
+function rewriteStepAssetUrl(u, baseUrl = BASE_URL) {
+  const clean = String(u || '').trim();
+  if (!clean) return clean;
+  // Swap full-question MathsDB STEP screenshots for their clean isolated figure-only crops
+  const mMdb = /(?:\/api\/diagrams\/|data\/diagrams\/)mdb\/(STEP-[^/?#"')\s]+)$/i.exec(clean);
+  if (mMdb && STEP_MDB_CLEAN_FILES.has(mMdb[1])) {
+    return isStaticOrigin()
+      ? `${baseUrl}data/diagrams/step_fig/mdb_clean/${mMdb[1]}`
+      : `/api/diagrams/step_fig/mdb_clean/${mMdb[1]}`;
+  }
+  if (isStaticOrigin()) {
+    if (clean.startsWith('/api/diagrams/')) return `${baseUrl}data/diagrams/${clean.slice('/api/diagrams/'.length)}`;
+    if (clean.startsWith('/api/crops/')) return `${baseUrl}data/crops/${clean.slice('/api/crops/'.length)}`;
+    if (clean.startsWith('/api/solution-crop-img/')) return `${baseUrl}data/solution_crops/${clean.slice('/api/solution-crop-img/'.length)}`;
+    if (clean.startsWith('diagrams/')) return `${baseUrl}data/${clean}`;
+    if (clean.startsWith('crops/')) return `${baseUrl}data/${clean}`;
+  } else {
+    if (clean.startsWith('diagrams/')) return `/api/${clean}`;
+    if (clean.startsWith('crops/')) return `/api/${clean}`;
+  }
+  return clean;
+}
+
+function rewriteStepDiagramLinksInMarkdown(md, baseUrl = BASE_URL) {
+  if (!md) return '';
+  return String(md).replace(/!\[([^\]]*)\]\(([^)]+)\)/g, (_, alt, url) => (
+    `![${alt}](${rewriteStepAssetUrl(url, baseUrl)})`
+  ));
+}
+
+let _stepFontsPromise = null;
+function ensureStepFontsLoaded() {
+  if (_stepFontsPromise) return _stepFontsPromise;
+  _stepFontsPromise = (async () => {
+    if (document.fonts?.load) {
+      await Promise.allSettled([
+        document.fonts.load('400 10.95pt KaTeX_Main'),
+        document.fonts.load('700 10.95pt KaTeX_Main'),
+        document.fonts.load('italic 400 10.95pt KaTeX_Main'),
+        document.fonts.load('italic 700 10.95pt KaTeX_Main'),
+        document.fonts.load('italic 400 10.95pt KaTeX_Math'),
+        document.fonts.load('italic 700 10.95pt KaTeX_Math'),
+        document.fonts.load('400 10.95pt KaTeX_AMS'),
+        document.fonts.load('400 10.95pt KaTeX_Size1'),
+        document.fonts.load('400 10.95pt KaTeX_Size2'),
+        document.fonts.load('400 10.95pt KaTeX_Size3'),
+        document.fonts.load('400 10.95pt KaTeX_Size4'),
+      ]);
+    }
+    await document.fonts?.ready;
+  })();
+  return _stepFontsPromise;
+}
 
 const BASE_URL = new URL('../../', import.meta.url).toString();
 const MM = 72 / 25.4; // 2.83464567 pt per mm
@@ -864,108 +927,323 @@ async function inlineImagesForSvg(container) {
   }));
 }
 
-// Fast direct <svg><foreignObject> batch rasterizer for STEP questions.
+function normalizeStepQuestionHtml(q, qNum, baseUrl = BASE_URL, { units = 'px' } = {}) {
+  const rawBase = String(q.latex_question || q.plain_text || q.title || '').trim();
+  const isPx = units === 'px';
+  const k = isPx ? (1 / 0.75035) : 1;
+  const u = (ptVal) => `${(ptVal * k).toFixed(2)}${units}`;
+
+  let raw = rewriteStepDiagramLinksInMarkdown(stripStepCitationTag(rawBase), baseUrl);
+  if (q.diagram_images?.length && !raw.includes('data/diagrams/') && !raw.includes('/api/diagrams/')) {
+    raw = `${raw}\n\n${q.diagram_images.map((d) => {
+      const cleanD = String(d).replace(/^diagrams\//, '');
+      return `![Diagram](${rewriteStepAssetUrl(`/api/diagrams/${cleanD}`, baseUrl)})`;
+    }).join('\n\n')}`;
+  }
+  raw = raw.replace(
+    /(?<=[\.\?!\$\}\)])[ \t]+(?=(?:\*\*|\{\\bfseries\s*)?\((?:i|ii|iii|iv|v|vi|vii|viii)\)(?:\*\*|\})?[ \t]+[A-Za-z\$\\])/g,
+    '\n\n',
+  );
+  const romanPat = /^\s*(?:\*\*|\{\\bfseries\s*)?\(((?:i|ii|iii|iv|v|vi|vii|viii))\)(?:\*\*|\})?\s+/;
+  const alphaPat = /^\s*(?:\*\*|\{\\bfseries\s*)?\(([a-f])\)(?:\*\*|\})?\s+/;
+
+  let { stem, parts: romanParts } = splitStepSubpartsJs(raw, romanPat);
+  if (!romanParts.length) {
+    const cand = splitStepSubpartsJs(raw, alphaPat);
+    if (cand.parts.length && cand.parts[0].lbl === 'a') {
+      stem = cand.stem;
+      romanParts = cand.parts;
+    }
+  }
+
+  const mdHtml = (md, isStem = false) => {
+    const norm = normalizeStepProseAndMathJs(md, isStem)
+      .replace(/[ \t]*\n[ \t]*(\$\$[\s\S]*?\$\$)/g, ' $1')
+      .replace(/(\$\$[\s\S]*?\$\$)[ \t]*\n[ \t]*(?!\n)/g, '$1 ');
+    let htmlStr = formatMarkdownMath(norm).replace(/<br\s*\/?>/gi, ' ');
+    htmlStr = htmlStr
+      .replace(/class="solution-diagram-img"[^>]*>/g, 'class="step-diag-img">')
+      .replace(/class="solution-diagram-wrap"[^>]*>/g, 'class="step-diag-wrap">');
+    return htmlStr.replace(/(?<!\$)\$(?!\$)((?:\\.|[^$\\])+?)\$([.,;:!?])/g, '<span style="white-space:nowrap;">$$$1$$$2</span>');
+  };
+
+  const partRowHtml = (lblHtml, contentHtml, leftPadPt, lblWidthPt, indentPt = 0) => `
+    <div style="display:grid;grid-template-columns:${u(lblWidthPt)} 1fr;align-items:baseline;margin-left:${u(leftPadPt)};--step-indent:${u(indentPt)};">
+      <div class="step-plbl">${lblHtml}</div>
+      <div style="min-width:0;">${contentHtml}</div>
+    </div>
+  `;
+
+  let bodyHtml = '';
+  const hasStem = Boolean(stem.trim());
+  const partGap = `margin-top:${u(22.13)};`;
+  if (!hasStem && romanParts.length > 0) {
+    romanParts.forEach((rp, idx) => {
+      const sub = splitStepSubpartsJs(rp.body, alphaPat);
+      const useSub = sub.parts.length && sub.parts[0].lbl === 'a' && !'abcdef'.includes(rp.lbl);
+      let innerHtml = useSub ? (sub.stem.trim() ? mdHtml(sub.stem) : '') : mdHtml(rp.body);
+      if (useSub) {
+        innerHtml += sub.parts.map((sp, si) => `
+          <div style="margin-top:${(si === 0 && !sub.stem.trim()) ? '0' : u(si === 0 ? 10.9 : 16.0)};">
+            ${partRowHtml(`(${sp.lbl})`, mdHtml(sp.body), 0, 28.79, 88.11)}
+          </div>
+        `).join('');
+      }
+      if (idx === 0) {
+        bodyHtml += `
+          <div style="display:grid;grid-template-columns:${u(30.53)} ${u(28.79)} 1fr;align-items:baseline;--step-indent:${u(59.32)};">
+            <div class="step-qnum">${qNum}</div>
+            <div class="step-plbl">(${rp.lbl})</div>
+            <div style="min-width:0;">${innerHtml}</div>
+          </div>
+        `;
+      } else {
+        bodyHtml += `<div style="${partGap}">${partRowHtml(`(${rp.lbl})`, innerHtml, 30.53, 28.79, 59.32)}</div>`;
+      }
+    });
+  } else {
+    let qColHtml = hasStem ? mdHtml(stem, true) : '';
+    if (romanParts.length > 0) {
+      qColHtml += romanParts.map((rp, idx) => {
+        const sub = splitStepSubpartsJs(rp.body, alphaPat);
+        const useSub = sub.parts.length && sub.parts[0].lbl === 'a' && !'abcdef'.includes(rp.lbl);
+        let innerHtml = useSub ? (sub.stem.trim() ? mdHtml(sub.stem) : '') : mdHtml(rp.body);
+        if (useSub) {
+          innerHtml += sub.parts.map((sp, si) => `
+            <div style="margin-top:${(si === 0 && !sub.stem.trim()) ? '0' : u(si === 0 ? 10.9 : 16.0)};">
+              ${partRowHtml(`(${sp.lbl})`, mdHtml(sp.body), 0, 28.79, 88.11)}
+            </div>
+          `).join('');
+        }
+        return `<div style="margin-top:${u(idx === 0 ? 12.0 : 22.13)};">${partRowHtml(`(${rp.lbl})`, innerHtml, 0, 28.79, 59.32)}</div>`;
+      }).join('');
+    }
+    bodyHtml = `
+      <div style="display:grid;grid-template-columns:${u(30.53)} 1fr;align-items:baseline;--step-indent:${u(30.53)};">
+        <div class="step-qnum">${qNum}</div>
+        <div style="min-width:0;">${qColHtml}</div>
+      </div>
+    `;
+  }
+  return `<div class="step-2022-q math-prose">${bodyHtml}</div>`;
+}
+
+// Fast single-mount + parallel SVG <foreignObject> batch rasterizer.
 // Bypasses html-to-image's slow getComputedStyle loop & font-size Math.floor() bug!
-async function rasterizeStepBatchToCanvases(entries, { widthPx = 623.08, pixelRatio = 2.6 } = {}) {
+async function rasterizeHtmlBatchToCanvases(entries, {
+  widthPx = 623.08,
+  pixelRatio = 3.2,
+  chunkSize = 3,
+  extraCss = STEP_CM_CSS_FOR_SVG,
+  rootClass = 'step-svg-root',
+  encodePng = true,
+  itemGapPx = 24,
+  metaFlags = { isScan: false, isMcq: false, hasBuiltInMarks: true, hasEmbeddedQNum: true },
+} = {}) {
   if (!entries.length) return [];
   await ensureStepFontsLoaded();
   const fontCss = await getEmbeddedKatexCss();
   await warmUpSvgFonts(fontCss);
 
+  // 1. Single DOM mount for all entries (1 renderMathIn + inlineImages pass!)
+  const host = document.createElement('div');
+  host.style.cssText = `position:fixed;left:-14000px;top:0;width:${widthPx}px;background:#ffffff;pointer-events:none;`;
+  const styleProbe = document.createElement('style');
+  styleProbe.textContent = extraCss;
+  host.appendChild(styleProbe);
+
+  const boxes = entries.map((ent) => {
+    const box = document.createElement('div');
+    box.className = 'step-batch-item';
+    box.style.cssText = `width:${widthPx}px;padding:1px 0;background:#ffffff;`;
+    box.innerHTML = ent.html;
+    host.appendChild(box);
+    return box;
+  });
+  document.body.appendChild(host);
+
   const serializer = new XMLSerializer();
-  const results = new Array(entries.length);
-  const CHUNK_SIZE = 3; // Keeps canvas height safely below WebKit/iPad 16.7M pixel limit
+  const chunkJobs = [];
+  const svgW = Math.ceil(widthPx);
 
-  for (let start = 0; start < entries.length; start += CHUNK_SIZE) {
-    const chunk = entries.slice(start, start + CHUNK_SIZE);
-    const host = document.createElement('div');
-    host.style.cssText = 'position:fixed;left:-14000px;top:0;width:' + widthPx + 'px;background:#ffffff;pointer-events:none;';
-    const wrapper = document.createElement('div');
-    wrapper.className = 'step-svg-root';
-    wrapper.style.width = `${widthPx}px`;
-    const styleEl = document.createElement('style');
-    styleEl.textContent = STEP_CM_CSS_FOR_SVG;
-    wrapper.appendChild(styleEl);
+  try {
+    renderMathIn(host);
+    await inlineImagesForSvg(host);
 
-    const blocks = chunk.map((ent, idx) => {
-      const box = document.createElement('div');
-      box.className = 'step-batch-item';
-      box.style.cssText = `width:${widthPx}px;padding:1px 0;${idx > 0 ? 'margin-top:24px;' : ''}`;
-      box.innerHTML = ent.html;
-      wrapper.appendChild(box);
-      return box;
-    });
-    host.appendChild(wrapper);
-    document.body.appendChild(host);
+    for (let start = 0; start < entries.length; start += chunkSize) {
+      const end = Math.min(entries.length, start + chunkSize);
+      const wrap = document.createElement('div');
+      wrap.className = rootClass;
+      wrap.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
+      wrap.style.width = `${widthPx}px`;
+      wrap.style.padding = '1px 0';
+      const stClone = document.createElement('style');
+      stClone.textContent = fontCss + '\n' + extraCss;
+      wrap.appendChild(stClone);
 
-    let totalH = 0;
-    let boxesPx = [];
-    let serialized = '';
-    try {
-      renderMathIn(wrapper);
-      await inlineImagesForSvg(wrapper);
-      const rootRect = wrapper.getBoundingClientRect();
-      totalH = Math.ceil(rootRect.height + 4);
-      boxesPx = blocks.map((b) => {
-        const r = b.getBoundingClientRect();
-        return {
-          y: Math.max(0, Math.floor((r.top - rootRect.top) * pixelRatio)),
-          h: Math.max(20, Math.ceil((r.height + 2) * pixelRatio)),
-        };
-      });
-      const cloneRoot = wrapper.cloneNode(true);
-      cloneRoot.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
-      const styleClone = cloneRoot.querySelector('style');
-      if (styleClone) styleClone.textContent = fontCss + '\n' + STEP_CM_CSS_FOR_SVG;
-      serialized = serializer.serializeToString(cloneRoot);
-    } finally {
-      host.remove();
+      const sliceBoxes = [];
+      let yCursor = 1;
+      for (let i = start; i < end; i++) {
+        const h = Math.max(16, Math.ceil(boxes[i].getBoundingClientRect().height));
+        const bClone = boxes[i].cloneNode(true);
+        if (i > start) {
+          bClone.style.marginTop = `${itemGapPx}px`;
+          yCursor += itemGapPx;
+        }
+        wrap.appendChild(bClone);
+        sliceBoxes.push({
+          idx: i,
+          yPx: Math.max(0, Math.floor(yCursor * pixelRatio)),
+          hPx: Math.max(20, Math.ceil((h + 2) * pixelRatio)),
+        });
+        yCursor += h;
+      }
+      const totalH = Math.max(40, Math.ceil(yCursor + 4));
+      const serialized = serializer.serializeToString(wrap);
+      const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" width="${svgW}" height="${totalH}" viewBox="0 0 ${svgW} ${totalH}"><foreignObject x="0" y="0" width="100%" height="100%">${serialized}</foreignObject></svg>`;
+      chunkJobs.push({ svgStr, svgH: totalH, sliceBoxes });
     }
-
-    const svgW = Math.ceil(widthPx);
-    const svgH = Math.max(40, totalH);
-    const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}"><foreignObject x="0" y="0" width="100%" height="100%">${serialized}</foreignObject></svg>`;
-    const svgUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
-
-    const img = new Image();
-    img.src = svgUrl;
-    if (img.decode) await img.decode();
-    else await new Promise((res, rej) => { img.onload = res; img.onerror = rej; });
-
-    const sheetCanvas = document.createElement('canvas');
-    sheetCanvas.width = Math.ceil(svgW * pixelRatio);
-    sheetCanvas.height = Math.ceil(svgH * pixelRatio);
-    const sctx = sheetCanvas.getContext('2d');
-    sctx.fillStyle = '#ffffff';
-    sctx.fillRect(0, 0, sheetCanvas.width, sheetCanvas.height);
-    sctx.scale(pixelRatio, pixelRatio);
-    sctx.drawImage(img, 0, 0, svgW, svgH);
-
-    for (let bi = 0; bi < chunk.length; bi++) {
-      const box = boxesPx[bi];
-      const ch = Math.min(box.h, sheetCanvas.height - box.y);
-      const itemC = document.createElement('canvas');
-      itemC.width = sheetCanvas.width;
-      itemC.height = Math.max(1, ch);
-      itemC.getContext('2d').drawImage(sheetCanvas, 0, box.y, sheetCanvas.width, itemC.height, 0, 0, sheetCanvas.width, itemC.height);
-      results[start + bi] = {
-        canvas: itemC,
-        width: itemC.width,
-        height: itemC.height,
-        widthRatio: 0.98,
-        isScan: false,
-        isMcq: false,
-        hasBuiltInMarks: true,
-        hasEmbeddedQNum: true,
-      };
-    }
+  } finally {
+    host.remove();
   }
+
+  // 2. Decode all SVG chunks in parallel (Blob URL first, data URL fallback on Safari/taint)
+  const results = new Array(entries.length);
+  await Promise.all(chunkJobs.map(async ({ svgStr, svgH, sliceBoxes }) => {
+    let blobUrl = '';
+    try {
+      const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+      blobUrl = URL.createObjectURL(svgBlob);
+      const img = new Image();
+      img.src = blobUrl;
+      if (img.decode) await img.decode();
+      else await new Promise((res, rej) => { img.onload = res; img.onerror = rej; });
+
+      const sheetCanvas = document.createElement('canvas');
+      sheetCanvas.width = Math.ceil(svgW * pixelRatio);
+      sheetCanvas.height = Math.ceil(svgH * pixelRatio);
+      const sctx = sheetCanvas.getContext('2d');
+      sctx.fillStyle = '#ffffff';
+      sctx.fillRect(0, 0, sheetCanvas.width, sheetCanvas.height);
+      sctx.scale(pixelRatio, pixelRatio);
+      sctx.drawImage(img, 0, 0, svgW, svgH);
+
+      // Verify canvas is untainted when using Blob URL; if tainted, fallback to data URI below
+      if (encodePng) {
+        await new Promise((res, rej) => {
+          try {
+            sheetCanvas.toBlob((b) => (b ? res(b) : rej(new Error('empty blob'))), 'image/png');
+          } catch (err) { rej(err); }
+        });
+      }
+
+      await Promise.all(sliceBoxes.map(async ({ idx, yPx, hPx }) => {
+        const ch = Math.max(1, Math.min(hPx, sheetCanvas.height - yPx));
+        const itemC = document.createElement('canvas');
+        itemC.width = sheetCanvas.width;
+        itemC.height = ch;
+        itemC.getContext('2d').drawImage(sheetCanvas, 0, yPx, sheetCanvas.width, ch, 0, 0, sheetCanvas.width, ch);
+        let pngBytes = null;
+        if (encodePng) {
+          const b = await new Promise((res) => itemC.toBlob(res, 'image/png'));
+          if (b) pngBytes = new Uint8Array(await b.arrayBuffer());
+        }
+        results[idx] = { canvas: itemC, width: itemC.width, height: itemC.height, widthRatio: 0.98, pngBytes, ...metaFlags };
+      }));
+    } catch (_) {
+      // Fallback via encoded data:image/svg+xml URI (never taints canvas)
+      const img = new Image();
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgStr);
+      if (img.decode) await img.decode();
+      else await new Promise((res, rej) => { img.onload = res; img.onerror = rej; });
+
+      const sheetCanvas = document.createElement('canvas');
+      sheetCanvas.width = Math.ceil(svgW * pixelRatio);
+      sheetCanvas.height = Math.ceil(svgH * pixelRatio);
+      const sctx = sheetCanvas.getContext('2d');
+      sctx.fillStyle = '#ffffff';
+      sctx.fillRect(0, 0, sheetCanvas.width, sheetCanvas.height);
+      sctx.scale(pixelRatio, pixelRatio);
+      sctx.drawImage(img, 0, 0, svgW, svgH);
+
+      await Promise.all(sliceBoxes.map(async ({ idx, yPx, hPx }) => {
+        const ch = Math.max(1, Math.min(hPx, sheetCanvas.height - yPx));
+        const itemC = document.createElement('canvas');
+        itemC.width = sheetCanvas.width;
+        itemC.height = ch;
+        itemC.getContext('2d').drawImage(sheetCanvas, 0, yPx, sheetCanvas.width, ch, 0, 0, sheetCanvas.width, ch);
+        let pngBytes = null;
+        if (encodePng) {
+          const b = await new Promise((res) => itemC.toBlob(res, 'image/png'));
+          if (b) pngBytes = new Uint8Array(await b.arrayBuffer());
+        }
+        results[idx] = { canvas: itemC, width: itemC.width, height: itemC.height, widthRatio: 0.98, pngBytes, ...metaFlags };
+      }));
+    } finally {
+      if (blobUrl) URL.revokeObjectURL(blobUrl);
+    }
+  }));
   return results;
+}
+
+async function rasterizeStepBatchToCanvases(entries, { widthPx = 623.08, pixelRatio = 3.2 } = {}) {
+  return rasterizeHtmlBatchToCanvases(entries, {
+    widthPx,
+    pixelRatio,
+    chunkSize: 3,
+    extraCss: STEP_CM_CSS_FOR_SVG,
+    rootClass: 'step-svg-root',
+    encodePng: true,
+    itemGapPx: 24,
+  });
+}
+
+const SOL_CM_CSS_FOR_SVG = `
+  *, *::before, *::after { box-sizing: border-box; }
+  .sol-svg-root {
+    margin: 0;
+    padding: 2px 4px;
+    background: #ffffff;
+    color: #111827;
+    font-family: 'KaTeX_Main', serif;
+    font-size: 14.5px;
+    line-height: 1.56;
+    width: 740px;
+  }
+  .sol-svg-root .math-prose, .sol-svg-root .math-prose p {
+    font-family: 'KaTeX_Main', serif;
+    font-size: 14.5px;
+    line-height: 1.56;
+    color: #111827;
+    margin: 0 0 8px;
+  }
+  .sol-svg-root .math-prose p:last-child { margin-bottom: 0; }
+  .sol-svg-root img, .sol-svg-root .solution-diagram-img {
+    max-width: 100%;
+    height: auto;
+    border: none !important;
+    padding: 0 !important;
+    display: inline-block;
+  }
+  .sol-svg-root .solution-diagram-wrap { margin: 10px 0; text-align: center; }
+`;
+
+async function rasterizeMarkdownBatchToCanvases(entries, { widthPx = 740, pixelRatio = 2.3 } = {}) {
+  return rasterizeHtmlBatchToCanvases(entries, {
+    widthPx,
+    pixelRatio,
+    chunkSize: 3,
+    extraCss: SOL_CM_CSS_FOR_SVG,
+    rootClass: 'sol-svg-root',
+    encodePng: false,
+    itemGapPx: 20,
+    metaFlags: { isScan: false, isMcq: false, hasBuiltInMarks: false, hasEmbeddedQNum: false },
+  });
 }
 
 async function buildStepTypesetPngCanvas(q, qNum) {
   const html = normalizeStepQuestionHtml(q, qNum, BASE_URL, { units: 'px' });
-  const [res] = await rasterizeStepBatchToCanvases([{ html }], { widthPx: 623.08, pixelRatio: 2.6 });
+  const [res] = await rasterizeStepBatchToCanvases([{ html }], { widthPx: 623.08, pixelRatio: 3.2 });
   return res;
 }
 
@@ -1717,8 +1995,9 @@ export async function generateOnlinePdfBytes(questions, meta = {}) {
   };
   const stepModulesPresent = new Set(questions.map((q) => stepSecInfo(q)[0]));
   const preserveOrder = Boolean(meta.preserve_order);
+  const ranksMonotonic = questions.every((q, i) => i === 0 || stepSecInfo(q)[0] >= stepSecInfo(questions[i - 1])[0]);
   const showStepSections = preserveOrder
-    ? (isStepStyle && paperType === 'step' && questions.length >= 6 && stepModulesPresent.size > 1)
+    ? (isStepStyle && paperType === 'step' && questions.length >= 6 && stepModulesPresent.size > 1 && ranksMonotonic)
     : (isStepStyle && (stepModulesPresent.size > 1 || (paperType === 'step' && questions.length >= 6)));
   const orderedQuestions = preserveOrder
     ? questions.slice()
@@ -1726,7 +2005,7 @@ export async function generateOnlinePdfBytes(questions, meta = {}) {
       ? questions.map((q, i) => ({ q, i })).sort((a, b) => stepSecInfo(a.q)[0] - stepSecInfo(b.q)[0] || a.i - b.i).map((x) => x.q)
       : questions.slice());
 
-  // Pre-batch render all STEP typeset questions in 3-4 fast direct SVG chunks (cuts 60s -> ~2s!)
+  // Pre-batch render all STEP typeset questions in 1 DOM pass + parallel 3.2x SVG chunks!
   const preRenderedStep = new Map();
   if (isStepStyle) {
     const batchItems = [];
@@ -1742,7 +2021,7 @@ export async function generateOnlinePdfBytes(questions, meta = {}) {
     }
     if (batchItems.length) {
       try {
-        const renderedArr = await rasterizeStepBatchToCanvases(batchItems, { widthPx: 623.08, pixelRatio: 2.6 });
+        const renderedArr = await rasterizeStepBatchToCanvases(batchItems, { widthPx: 623.08, pixelRatio: 3.2 });
         batchItems.forEach((it, bi) => {
           if (renderedArr[bi]) preRenderedStep.set(it.idx, renderedArr[bi]);
         });
@@ -1766,9 +2045,14 @@ export async function generateOnlinePdfBytes(questions, meta = {}) {
     const scale = drawW / rdata.width;
     const totalDrawH = rdata.height * scale;
 
-    const minNeededH = isAqaBoxStyle && workingSpace && !rdata.isMcq
-      ? Math.min(totalDrawH, 90 * MM) + 34 * MM
-      : Math.min(totalDrawH, 74 * MM) + 12 * MM;
+    const fullStepAvailH = (A4_H - 101.65) - minBotY;
+    const minNeededH = isAqaBoxStyle
+      ? (workingSpace && !rdata.isMcq
+        ? Math.min(totalDrawH, 90 * MM) + 34 * MM
+        : Math.min(totalDrawH, 74 * MM) + 12 * MM)
+      : (!workingSpace && totalDrawH <= fullStepAvailH - 8
+        ? totalDrawH
+        : Math.min(totalDrawH, 74 * MM) + 12 * MM);
 
     if (showStepSections) {
       const [, sPfx, sRest] = stepSecInfo(q);
@@ -1831,7 +2115,9 @@ export async function generateOnlinePdfBytes(questions, meta = {}) {
       }
       const rawNext = Math.min(rdata.height, srcY + Math.max(40, Math.floor((curY - minBotY) / scale)));
       const nextSrcY = rawNext < rdata.height ? findCleanSliceRow(rdata.canvas, rawNext, srcY) : rdata.height;
-      const sliceBytes = await sliceCanvasForPage(rdata.canvas, srcY, nextSrcY);
+      const sliceBytes = (srcY === 0 && nextSrcY === rdata.height && rdata.pngBytes)
+        ? rdata.pngBytes
+        : await sliceCanvasForPage(rdata.canvas, srcY, nextSrcY);
       const pdfImg = await pdfDoc.embedPng(sliceBytes);
       const sliceH = (nextSrcY - srcY) * scale;
       page.drawImage(pdfImg, {
@@ -1951,6 +2237,25 @@ export async function generateOnlinePdfBytes(questions, meta = {}) {
       sy = A4_H - 20 * MM;
     };
 
+    // Pre-batch render all latex_solution blocks in 1 DOM pass + parallel SVG chunks (cuts 45s -> ~2s!)
+    const preRenderedSols = new Map();
+    const solBatchItems = [];
+    for (let qi = 0; qi < orderedQuestions.length; qi++) {
+      const lsol = orderedQuestions[qi].latex_solution;
+      if (lsol && String(lsol).trim()) {
+        const cleanMd = rewriteStepDiagramLinksInMarkdown(lsol, BASE_URL);
+        solBatchItems.push({ idx: qi, html: `<div class="math-prose">${formatMarkdownMath(cleanMd)}</div>` });
+      }
+    }
+    if (solBatchItems.length) {
+      try {
+        const solArr = await rasterizeMarkdownBatchToCanvases(solBatchItems, { widthPx: 740, pixelRatio: 2.3 });
+        solBatchItems.forEach((it, bi) => {
+          if (solArr[bi]) preRenderedSols.set(it.idx, solArr[bi]);
+        });
+      } catch (_) {}
+    }
+
     for (let qi = 0; qi < orderedQuestions.length; qi++) {
       const q = orderedQuestions[qi];
       if (sy < 38 * MM) newSolPage();
@@ -1962,14 +2267,17 @@ export async function generateOnlinePdfBytes(questions, meta = {}) {
       let renderedSol = false;
       if (q.latex_solution) {
         try {
-          const sBytes = await renderMarkdownToPngBytes(q.latex_solution, {
-            widthPx: 740,
-            pixelRatio: 2.2,
-            padding: '4px 6px',
-            fontFamily: '"KaTeX_Main","Computer Modern Serif",Georgia,"Times New Roman",serif',
-            fontSize: '14.5px',
-          });
-          const sb = await pngBytesToCanvas(sBytes);
+          let sb = preRenderedSols.get(qi);
+          if (!sb) {
+            const sBytes = await renderMarkdownToPngBytes(q.latex_solution, {
+              widthPx: 740,
+              pixelRatio: 2.2,
+              padding: '4px 6px',
+              fontFamily: '"KaTeX_Main","Computer Modern Serif",Georgia,"Times New Roman",serif',
+              fontSize: '14.5px',
+            });
+            sb = await pngBytesToCanvas(sBytes);
+          }
           const sW = 168 * MM;
           const sScale = sW / sb.width;
           let yPx = 0;
