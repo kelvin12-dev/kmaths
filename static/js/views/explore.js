@@ -21,8 +21,8 @@ import {
   toast,
   toggleBookmark,
   trackLabel,
-} from '../app.js?v=20261227011705';
-import { copyQuestionScreenshot } from '../screenshot_copy.js?v=20261227011705';
+} from '../app.js?v=20261227012331';
+import { copyQuestionScreenshot } from '../screenshot_copy.js?v=20261227012331';
 
 export async function renderExploreView(container, params = {}) {
   if (!state.exploreState) {

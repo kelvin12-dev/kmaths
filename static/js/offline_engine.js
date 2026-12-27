@@ -618,11 +618,11 @@ function startStaticImageObserver() {
         }
         return;
       }
-      const { toast } = await import('./app.js?v=20261227011705');
+      const { toast } = await import('./app.js?v=20261227012331');
       toast('Official PDF file is not available in static archive.');
     } catch (err) {
       try {
-        const { toast } = await import('./app.js?v=20261227011705');
+        const { toast } = await import('./app.js?v=20261227012331');
         toast(err?.message || 'Could not open PDF.');
       } catch (_) {}
     } finally {
@@ -3081,7 +3081,7 @@ async function handleApiLocally(urlStr, opts = {}) {
       level_heading: body.level_heading || '',
       preserve_order: Boolean(body.question_ids?.length),
     };
-    const { generateOnlinePdfBytes } = await import('./online_pdf_builder.js?v=20261227011705');
+    const { generateOnlinePdfBytes } = await import('./online_pdf_builder.js?v=20261227012331');
     const pdfBytes = await generateOnlinePdfBytes(spec.questions, exportMeta);
     return new Response(new Blob([pdfBytes], { type: 'application/pdf' }), {
       status: 200,
@@ -3096,7 +3096,7 @@ async function handleApiLocally(urlStr, opts = {}) {
       return jsonResp({ error: 'No questions found for worksheet PDF.' }, 404);
     }
     const exportMeta = { title: body.title || 'kmaths Worksheet', ...body, preserve_order: true };
-    const { generateOnlinePdfBytes } = await import('./online_pdf_builder.js?v=20261227011705');
+    const { generateOnlinePdfBytes } = await import('./online_pdf_builder.js?v=20261227012331');
     const pdfBytes = await generateOnlinePdfBytes(qs, exportMeta);
     return new Response(new Blob([pdfBytes], { type: 'application/pdf' }), {
       status: 200,
@@ -3694,7 +3694,7 @@ export async function connectPersonalGithubSync(patToken) {
       version: 2,
       source: 'web',
       updated_at: nowIso(),
-      tables: { ...mem.tables, settings: (mem.tables.settings || []).filter((s) => s.key !== 'ai_api_key') },
+      tables: { ...mem.tables, settings: (mem.tables.settings || []).filter((s) => s.key !== 'ai_api_key' && s.key !== 'theme') },
     };
     const cRes = await rawFetch('https://api.github.com/gists', {
       method: 'POST',
@@ -3877,7 +3877,7 @@ function mergeRemoteTablesIntoLocal(remoteTables = {}, remActiveQid = '', remAct
 
   const sMap = new Map((mem.tables.settings || []).map((s) => [s.key, s.value]));
   for (const r of (remoteTables.settings || [])) {
-    if (!r || !r.key || r.key === 'ai_api_key') continue;
+    if (!r || !r.key || r.key === 'ai_api_key' || r.key === 'theme') continue;
     if (sMap.get(r.key) !== r.value) {
       sMap.set(r.key, r.value);
       changed = true;
@@ -3961,7 +3961,7 @@ export async function pushCloudGist() {
   try {
     // Pull & merge remote updates first so we never clobber PC edits
     await pullCloudGist(false).catch(() => {});
-    const safeSettings = (mem.tables.settings || []).filter((s) => s.key !== 'ai_api_key');
+    const safeSettings = (mem.tables.settings || []).filter((s) => s.key !== 'ai_api_key' && s.key !== 'theme');
     const tables = { ...mem.tables, settings: safeSettings };
     const sigStr = JSON.stringify({ tables, active_question_id: mem.activeQid });
     if (sigStr === _cloudState.lastPushedHash && !mem.outboxDirty) {

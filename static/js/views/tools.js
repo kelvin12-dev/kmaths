@@ -1,5 +1,5 @@
-import { api, downloadBlobFile, escHtml, exportProgressCsv, getQuestionScans, navigate, openExamDatesModal, refreshBootstrap, resolveScanUrl, showAccountModal, state, toast } from '../app.js?v=20261227011705';
-import { isStaticOrigin } from '../offline_engine.js?v=20261227011705';
+import { api, applyThemeUi, downloadBlobFile, escHtml, exportProgressCsv, getQuestionScans, navigate, openExamDatesModal, refreshBootstrap, resolveScanUrl, showAccountModal, state, toast } from '../app.js?v=20261227012331';
+import { isStaticOrigin } from '../offline_engine.js?v=20261227012331';
 
 export async function renderToolsView(container, params = {}) {
   const staticHost = isStaticOrigin();
@@ -433,7 +433,7 @@ export async function renderToolsView(container, params = {}) {
         const theme = container.querySelector('#set-theme-pref')?.value || 'light';
         const spoiler_safe = container.querySelector('#set-spoiler-pref')?.value || 'false';
         const step_include_applied = container.querySelector('#set-step-app')?.value || 'true';
-        document.body.dataset.theme = theme;
+        applyThemeUi(theme);
         await api('/api/settings', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },

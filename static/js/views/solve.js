@@ -20,9 +20,9 @@ import {
   toast,
   toggleBookmark,
   trackLabel,
-} from '../app.js?v=20261227011705';
-import { isStaticOrigin } from '../offline_engine.js?v=20261227011705';
-import { copyImageUrlScreenshot, copyQuestionScreenshot } from '../screenshot_copy.js?v=20261227011705';
+} from '../app.js?v=20261227012331';
+import { isStaticOrigin } from '../offline_engine.js?v=20261227012331';
+import { copyImageUrlScreenshot, copyQuestionScreenshot } from '../screenshot_copy.js?v=20261227012331';
 
 let timerInterval = null;
 let timerVisHandler = null;

@@ -1,19 +1,19 @@
 // Main SPA router, global state, KaTeX renderer, and UI helpers
 
-import { renderTodayView } from './views/today.js?v=20261227011705';
-import { renderSolveView } from './views/solve.js?v=20261227011705';
-import { renderSundayView } from './views/sunday.js?v=20261227011705';
-import { renderCompletedView } from './views/completed.js?v=20261227011705';
-import { renderFlashcardsView } from './views/flashcards.js?v=20261227011705';
-import { renderExploreView } from './views/explore.js?v=20261227011705';
-import { renderSiklosView } from './views/siklos.js?v=20261227011705';
-import { renderTextbooksView } from './views/textbooks.js?v=20261227011705';
-import { renderInterviewsView } from './views/interviews.js?v=20261227011705';
-import { renderPapersView } from './views/papers.js?v=20261227011705';
-import { renderTimedExamView } from './views/timed_exam.js?v=20261227011705';
-import { renderAnalyticsView } from './views/analytics.js?v=20261227011705';
-import { renderToolsView } from './views/tools.js?v=20261227011705';
-import { initPlumiShell } from './plumi_widgets.js?v=20261227011705';
+import { renderTodayView } from './views/today.js?v=20261227012331';
+import { renderSolveView } from './views/solve.js?v=20261227012331';
+import { renderSundayView } from './views/sunday.js?v=20261227012331';
+import { renderCompletedView } from './views/completed.js?v=20261227012331';
+import { renderFlashcardsView } from './views/flashcards.js?v=20261227012331';
+import { renderExploreView } from './views/explore.js?v=20261227012331';
+import { renderSiklosView } from './views/siklos.js?v=20261227012331';
+import { renderTextbooksView } from './views/textbooks.js?v=20261227012331';
+import { renderInterviewsView } from './views/interviews.js?v=20261227012331';
+import { renderPapersView } from './views/papers.js?v=20261227012331';
+import { renderTimedExamView } from './views/timed_exam.js?v=20261227012331';
+import { renderAnalyticsView } from './views/analytics.js?v=20261227012331';
+import { renderToolsView } from './views/tools.js?v=20261227012331';
+import { initPlumiShell } from './plumi_widgets.js?v=20261227012331';
 import {
   broadcastLocalSync,
   cacheOfflineSchoolPack,
@@ -31,7 +31,7 @@ import {
   pullCloudGist,
   pushCloudGist,
   syncWithPcNow,
-} from './offline_engine.js?v=20261227011705';
+} from './offline_engine.js?v=20261227012331';
 
 export const state = {
   bootstrap: null,
@@ -1152,23 +1152,14 @@ export async function refreshBootstrap() {
   setPill('nav-fc-badge', s.flashcards_due);
   setPill('nav-interview-badge', (state.bootstrap.counts_by_track?.interview || 0) + (state.bootstrap.counts_by_track?.cambridge_ia || 0));
   document.getElementById('topbar-bank-count').textContent = `${Number(state.bootstrap.total_questions || 0).toLocaleString()} Qs`;
-  const rawTheme = state.bootstrap.settings.theme || 'light';
-  let theme = rawTheme;
+  const rawTheme = state.bootstrap.settings.theme === 'dark' ? 'dark' : 'light';
+  let storedTheme = null;
   try {
-    localStorage.removeItem('kmaths_obsidian_theme_v1');
-    if (!localStorage.getItem('kmaths_light_restored_v1')) {
-      localStorage.setItem('kmaths_light_restored_v1', '1');
-      theme = 'light';
-      if (rawTheme !== 'light') {
-        state.bootstrap.settings.theme = 'light';
-        api('/api/settings', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ theme: 'light' }),
-        }).catch(() => {});
-      }
-    }
+    const v = localStorage.getItem('kmaths_theme_v1');
+    if (v === 'dark' || v === 'light') storedTheme = v;
   } catch (_) {}
+  const theme = storedTheme || rawTheme;
+  state.bootstrap.settings.theme = theme;
   if (Date.now() >= _localThemeLockUntil) {
     applyThemeUi(theme);
   }
@@ -2344,6 +2335,7 @@ let _themeSaveTimer = null;
 export function applyThemeUi(theme) {
   const t = theme === 'dark' ? 'dark' : 'light';
   document.body.dataset.theme = t;
+  try { localStorage.setItem('kmaths_theme_v1', t); } catch (_) {}
   const themeBtn = document.getElementById('theme-toggle-btn');
   if (themeBtn) themeBtn.textContent = t === 'dark' ? 'Light Mode' : 'Dark Mode';
   const topBtn = document.getElementById('topbar-theme-btn');
