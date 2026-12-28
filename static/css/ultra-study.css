@@ -2002,9 +2002,6 @@ body[data-ultra-study="true"] > .app-shell {
 }
 
 /* ── Tablet / iPad View & Responsive Slide-Over Drawer ────────────── */
-#ultra-study-root.us-tablet-mode .us-sidebar,
-@media (max-width: 1024px) {}
-
 #ultra-study-root.us-tablet-mode .us-sidebar {
   position: fixed;
   left: 0;

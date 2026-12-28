@@ -1,5 +1,5 @@
-import { api, diffLabel, escHtml, getBookmarkedSet, navigate, openQuestionInSolve, saveViewStates, state, trackLabel } from '../app.js?v=20261228235834';
-import { computeMasteryTier } from '../plumi_widgets.js?v=20261228235834';
+import { api, diffLabel, escHtml, getBookmarkedSet, navigate, openQuestionInSolve, saveViewStates, state, trackLabel } from '../app.js?v=20261228235937';
+import { computeMasteryTier } from '../plumi_widgets.js?v=20261228235937';
 
 const STEP_BOUNDARIES = {
   'STEP 2': [
