@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <script>window.KMATHS_STATIC_HOST = true;window.KMATHS_BUILD_ID = "20261227012331";</script>
+  <script>window.KMATHS_STATIC_HOST = true;window.KMATHS_BUILD_ID = "20261228235703";</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -12,12 +12,13 @@
   <link rel="apple-touch-icon" href="./static/icons/kmaths-icon.svg" />
   <link rel="icon" type="image/svg+xml" href="./static/icons/kmaths-icon.svg" />
   <title>kmaths — STEP, A-Level Maths &amp; Further Maths</title>
-  <link rel="stylesheet" href="./static/vendor/katex/katex.min.css?v=20261227012331" />
-  <link rel="stylesheet" href="./static/css/styles.css?v=20261227012331" />
-  <link rel="stylesheet" href="./static/css/plumi.css?v=20261227012331" />
+  <link rel="stylesheet" href="./static/vendor/katex/katex.min.css?v=20261228235703" />
+  <link rel="stylesheet" href="./static/css/styles.css?v=20261228235703" />
+  <link rel="stylesheet" href="./static/css/plumi.css?v=20261228235703" />
+  <link rel="stylesheet" href="./static/css/ultra-study.css?v=20261228235703" />
 </head>
 <body data-theme="light" data-style="scenic">
-<script>(function(){try{var s=localStorage.getItem('kmaths_ui_style_v2');if(s==='plumi')s='scenic';if(s!=='scenic'&&s!=='notebook'&&s!=='plain')s='scenic';var t=localStorage.getItem('kmaths_theme_v1');if(t!=='dark'&&t!=='light')t='light';document.body.dataset.style=s;document.body.dataset.theme=t;}catch(_){}})();</script>
+<script>(function(){try{var s=localStorage.getItem('kmaths_ui_style_v2');if(s==='plumi')s='scenic';if(s!=='scenic'&&s!=='notebook'&&s!=='plain')s='scenic';var t=localStorage.getItem('kmaths_theme_v1');if(t!=='dark'&&t!=='light')t='light';document.body.dataset.style=s;document.body.dataset.theme=t;if(localStorage.getItem('kmaths_ultra_study_mode_v1')==='1')document.body.dataset.ultraStudy='true';}catch(_){}})();</script>
   <div class="app-shell">
     <!-- Left Navigation Rail -->
     <aside class="sidebar" id="sidebar">
@@ -123,6 +124,10 @@
         <div class="topbar-title" id="topbar-title">Today</div>
         <div class="topbar-actions" id="topbar-actions">
           <a class="btn btn-sm cross-app-topbar-pill" id="topbar-kcompsci-link" href="http://127.0.0.1:5051/" title="Switch to kcompsci OCR Computer Science Studio">&lt;/&gt; kcompsci ↗</a>
+          <button class="btn btn-sm ultra-launch-pill" id="ultra-study-toggle-btn" type="button" title="Switch to Ultra Study Mode (Ctrl+Shift+U / ⌘⇧U)">
+            <span class="ultra-launch-dot" aria-hidden="true"></span>
+            <span>Ultra Study Mode</span>
+          </button>
           <button class="quick-search-trigger" id="global-search-btn" type="button" title="Command Palette &amp; Quick Find (/ or Ctrl+K)">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
             <span class="qs-label">Quick Find...</span>
@@ -154,6 +159,9 @@
     </div>
   </div>
 
+  <!-- Isolated Ultra Study Mode Root (Raycast x 3D Textbook Shelf) -->
+  <div id="ultra-study-root" class="hidden" aria-hidden="true"></div>
+
   <!-- Lightbox / Modal Container -->
   <div class="modal-backdrop hidden" id="modal-backdrop">
     <div class="modal-card" id="modal-card">
@@ -167,10 +175,10 @@
 
   <div class="toast-container" id="toast-container"></div>
 
-  <script src="./static/vendor/katex/katex.min.js?v=20261227012331"></script>
-  <script src="./static/vendor/katex/contrib/auto-render.min.js?v=20261227012331"></script>
-  <script src="./static/vendor/html-to-image.min.js?v=20261227012331"></script>
-  <script src="./static/vendor/pdf-lib.min.js?v=20261227012331"></script>
-  <script type="module" src="./static/js/app.js?v=20261227012331"></script>
+  <script src="./static/vendor/katex/katex.min.js?v=20261228235703"></script>
+  <script src="./static/vendor/katex/contrib/auto-render.min.js?v=20261228235703"></script>
+  <script src="./static/vendor/html-to-image.min.js?v=20261228235703"></script>
+  <script src="./static/vendor/pdf-lib.min.js?v=20261228235703"></script>
+  <script type="module" src="./static/js/app.js?v=20261228235703"></script>
 </body>
 </html>

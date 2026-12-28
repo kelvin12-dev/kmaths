@@ -1,19 +1,24 @@
 // Main SPA router, global state, KaTeX renderer, and UI helpers
 
-import { renderTodayView } from './views/today.js?v=20261227012331';
-import { renderSolveView } from './views/solve.js?v=20261227012331';
-import { renderSundayView } from './views/sunday.js?v=20261227012331';
-import { renderCompletedView } from './views/completed.js?v=20261227012331';
-import { renderFlashcardsView } from './views/flashcards.js?v=20261227012331';
-import { renderExploreView } from './views/explore.js?v=20261227012331';
-import { renderSiklosView } from './views/siklos.js?v=20261227012331';
-import { renderTextbooksView } from './views/textbooks.js?v=20261227012331';
-import { renderInterviewsView } from './views/interviews.js?v=20261227012331';
-import { renderPapersView } from './views/papers.js?v=20261227012331';
-import { renderTimedExamView } from './views/timed_exam.js?v=20261227012331';
-import { renderAnalyticsView } from './views/analytics.js?v=20261227012331';
-import { renderToolsView } from './views/tools.js?v=20261227012331';
-import { initPlumiShell } from './plumi_widgets.js?v=20261227012331';
+import { renderTodayView } from './views/today.js?v=20261228235703';
+import { renderSolveView } from './views/solve.js?v=20261228235703';
+import { renderSundayView } from './views/sunday.js?v=20261228235703';
+import { renderCompletedView } from './views/completed.js?v=20261228235703';
+import { renderFlashcardsView } from './views/flashcards.js?v=20261228235703';
+import { renderExploreView } from './views/explore.js?v=20261228235703';
+import { renderSiklosView } from './views/siklos.js?v=20261228235703';
+import { renderTextbooksView } from './views/textbooks.js?v=20261228235703';
+import { renderInterviewsView } from './views/interviews.js?v=20261228235703';
+import { renderPapersView } from './views/papers.js?v=20261228235703';
+import { renderTimedExamView } from './views/timed_exam.js?v=20261228235703';
+import { renderAnalyticsView } from './views/analytics.js?v=20261228235703';
+import { renderToolsView } from './views/tools.js?v=20261228235703';
+import { initPlumiShell } from './plumi_widgets.js?v=20261228235703';
+import {
+  initUltraStudyMode,
+  notifyUltraDataChanged,
+  toggleUltraStudyMode,
+} from './ultra-study/index.js?v=20261228235703';
 import {
   broadcastLocalSync,
   cacheOfflineSchoolPack,
@@ -31,7 +36,7 @@ import {
   pullCloudGist,
   pushCloudGist,
   syncWithPcNow,
-} from './offline_engine.js?v=20261227012331';
+} from './offline_engine.js?v=20261228235703';
 
 export const state = {
   bootstrap: null,
@@ -1174,6 +1179,7 @@ export async function refreshBootstrap() {
     acctAv.style.background = acct.avatar_color || '#64748b';
     acctLbl.textContent = acct.is_guest ? 'Guest · Sign In' : acct.display_name;
   }
+  notifyUltraDataChanged();
 }
 
 const VIEW_TITLES = {
@@ -2411,6 +2417,7 @@ async function init() {
   document.getElementById('account-btn')?.addEventListener('click', () => showAccountModal());
   document.getElementById('ipad-connect-btn')?.addEventListener('click', showIpadConnectModal);
   document.getElementById('global-search-btn')?.addEventListener('click', openQuickFindModal);
+  document.getElementById('ultra-study-toggle-btn')?.addEventListener('click', () => toggleUltraStudyMode());
   const applySidebarCollapsed = (on) => {
     document.body.classList.toggle('sidebar-collapsed', Boolean(on));
     try { localStorage.setItem('kmaths_sidebar_collapsed', on ? '1' : '0'); } catch (_) {}
@@ -2424,6 +2431,12 @@ async function init() {
     applySidebarCollapsed(!document.body.classList.contains('sidebar-collapsed'));
   });
   document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'u') {
+      e.preventDefault();
+      toggleUltraStudyMode();
+      return;
+    }
+    if (document.body.dataset.ultraStudy === 'true') return;
     const modalOpen = !document.getElementById('modal-backdrop')?.classList.contains('hidden');
     if (modalOpen) {
       if (e.key === 'Escape') closeModal();
@@ -2487,6 +2500,7 @@ async function init() {
   await refreshBootstrap();
   initPlumiShell({ appKey: 'kmaths', defaultCalcMode: 'sci' });
   loadViewStates();
+  await initUltraStudyMode();
   await renderCurrentView();
   startAutoSync();
 }
