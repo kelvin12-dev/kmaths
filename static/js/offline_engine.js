@@ -618,11 +618,11 @@ function startStaticImageObserver() {
         }
         return;
       }
-      const { toast } = await import('./app.js?v=20261228235703');
+      const { toast } = await import('./app.js?v=20261228235834');
       toast('Official PDF file is not available in static archive.');
     } catch (err) {
       try {
-        const { toast } = await import('./app.js?v=20261228235703');
+        const { toast } = await import('./app.js?v=20261228235834');
         toast(err?.message || 'Could not open PDF.');
       } catch (_) {}
     } finally {
@@ -3081,7 +3081,7 @@ async function handleApiLocally(urlStr, opts = {}) {
       level_heading: body.level_heading || '',
       preserve_order: Boolean(body.question_ids?.length),
     };
-    const { generateOnlinePdfBytes } = await import('./online_pdf_builder.js?v=20261228235703');
+    const { generateOnlinePdfBytes } = await import('./online_pdf_builder.js?v=20261228235834');
     const pdfBytes = await generateOnlinePdfBytes(spec.questions, exportMeta);
     return new Response(new Blob([pdfBytes], { type: 'application/pdf' }), {
       status: 200,
@@ -3096,7 +3096,7 @@ async function handleApiLocally(urlStr, opts = {}) {
       return jsonResp({ error: 'No questions found for worksheet PDF.' }, 404);
     }
     const exportMeta = { title: body.title || 'kmaths Worksheet', ...body, preserve_order: true };
-    const { generateOnlinePdfBytes } = await import('./online_pdf_builder.js?v=20261228235703');
+    const { generateOnlinePdfBytes } = await import('./online_pdf_builder.js?v=20261228235834');
     const pdfBytes = await generateOnlinePdfBytes(qs, exportMeta);
     return new Response(new Blob([pdfBytes], { type: 'application/pdf' }), {
       status: 200,

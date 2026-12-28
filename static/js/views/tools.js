@@ -1,5 +1,5 @@
-import { api, applyThemeUi, downloadBlobFile, escHtml, exportProgressCsv, getQuestionScans, navigate, openExamDatesModal, refreshBootstrap, resolveScanUrl, showAccountModal, state, toast } from '../app.js?v=20261228235703';
-import { isStaticOrigin } from '../offline_engine.js?v=20261228235703';
+import { api, applyThemeUi, downloadBlobFile, escHtml, exportProgressCsv, getQuestionScans, navigate, openExamDatesModal, refreshBootstrap, resolveScanUrl, showAccountModal, state, toast } from '../app.js?v=20261228235834';
+import { isStaticOrigin } from '../offline_engine.js?v=20261228235834';
 
 export async function renderToolsView(container, params = {}) {
   const staticHost = isStaticOrigin();
