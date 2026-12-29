@@ -1,4 +1,4 @@
-import { api, bindPrivateResourceHubEvents, diffLabel, downloadBlobFile, escHtml, getCascadingOptions, mountMultiTopicCombobox, navigate, openPdfExportModal, renderPrivateResourceHubHtml, state, toast, trackLabel } from '../app.js?v=20261229202532';
+import { api, bindPrivateResourceHubEvents, diffLabel, downloadBlobFile, escHtml, getCascadingOptions, mountMultiTopicCombobox, navigate, openPdfExportModal, renderPrivateResourceHubHtml, state, toast, trackLabel } from '../app.js?v=20261229212134';
 
 export async function renderPapersView(container, params = {}) {
   const papersRes = await api('/api/papers');

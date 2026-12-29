@@ -49,7 +49,9 @@ const STEP_TOPICS = [
   { id: 'step_odes', name: 'Differential Equations', module: 'Pure', prereqs: ['al_integ', 'fm_odes'] },
   { id: 'step_complex', name: 'Complex Numbers', module: 'Pure', prereqs: ['fm_complex'] },
   { id: 'step_vectors', name: 'Vectors & 3D Geometry', module: 'Pure', prereqs: ['al_vectors', 'fm_vectors'] },
-  { id: 'step_matrices_polar_hyp', name: 'Matrices, Polar & Hyperbolics', module: 'Pure', prereqs: ['fm_matrices', 'fm_polar', 'fm_hyperbolics'] },
+  { id: 'step_matrices', name: 'Matrices & Linear Transformations', module: 'Pure', prereqs: ['fm_matrices'] },
+  { id: 'step_polar', name: 'Polar Coordinates & Curves', module: 'Pure', prereqs: ['fm_polar'] },
+  { id: 'step_hyperbolics', name: 'Hyperbolic Functions', module: 'Pure', prereqs: ['fm_hyperbolics'] },
   { id: 'step_number_comb', name: 'Number Theory, Combinatorics & Functional Eqns', module: 'Pure', prereqs: ['al_proof', 'fm_disc_graphs'] },
   { id: 'step_kinematics', name: 'Kinematics & Projectiles', module: 'Mechanics', prereqs: ['al_mech_kinematics', 'al_mech_projectiles'] },
   { id: 'step_forces', name: 'Forces, Friction & Equilibrium', module: 'Mechanics', prereqs: ['al_mech_forces', 'al_mech_moments'] },
@@ -118,7 +120,7 @@ const DEFAULT_TRACKS = {
   step: { id: 'step', name: 'STEP', topics: STEP_TOPICS },
   alevel_fm: { id: 'alevel_fm', name: 'A-Level Further Maths', topics: ALEVEL_FM_TOPICS },
   alevel_maths: { id: 'alevel_maths', name: 'A-Level Maths', topics: ALEVEL_MATHS_TOPICS },
-  aea: { id: 'aea', name: 'AEA', topics: STEP_TOPICS.slice(0, 16) },
+  aea: { id: 'aea', name: 'AEA', topics: STEP_TOPICS.filter((t) => t.module === 'Pure') },
   interview: { id: 'interview', name: 'Oxbridge & Interview Prep', topics: [...ALEVEL_MATHS_TOPICS, ...ALEVEL_FM_TOPICS] },
   cambridge_ia: { id: 'cambridge_ia', name: 'Cambridge IA', topics: STEP_TOPICS },
 };
@@ -800,11 +802,11 @@ function startStaticImageObserver() {
         }
         return;
       }
-      const { toast } = await import('./app.js?v=20261229202532');
+      const { toast } = await import('./app.js?v=20261229212134');
       toast('Official PDF file is not available in static archive.');
     } catch (err) {
       try {
-        const { toast } = await import('./app.js?v=20261229202532');
+        const { toast } = await import('./app.js?v=20261229212134');
         toast(err?.message || 'Could not open PDF.');
       } catch (_) {}
     } finally {
@@ -3264,7 +3266,7 @@ async function handleApiLocally(urlStr, opts = {}) {
       level_heading: body.level_heading || '',
       preserve_order: Boolean(body.question_ids?.length),
     };
-    const { generateOnlinePdfBytes } = await import('./online_pdf_builder.js?v=20261229202532');
+    const { generateOnlinePdfBytes } = await import('./online_pdf_builder.js?v=20261229212134');
     const pdfBytes = await generateOnlinePdfBytes(spec.questions, exportMeta);
     return new Response(new Blob([pdfBytes], { type: 'application/pdf' }), {
       status: 200,
@@ -3279,7 +3281,7 @@ async function handleApiLocally(urlStr, opts = {}) {
       return jsonResp({ error: 'No questions found for worksheet PDF.' }, 404);
     }
     const exportMeta = { title: body.title || 'kmaths Worksheet', ...body, preserve_order: true };
-    const { generateOnlinePdfBytes } = await import('./online_pdf_builder.js?v=20261229202532');
+    const { generateOnlinePdfBytes } = await import('./online_pdf_builder.js?v=20261229212134');
     const pdfBytes = await generateOnlinePdfBytes(qs, exportMeta);
     return new Response(new Blob([pdfBytes], { type: 'application/pdf' }), {
       status: 200,
