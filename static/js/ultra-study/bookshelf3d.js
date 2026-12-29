@@ -1,13 +1,13 @@
 // Interactive 3D Perspective Textbook Cover-Flow Showcase (BookShelf3D)
 
-import { escHtml } from '../app.js?v=20261229001625';
-import { renderBookCoverHtml } from './covers.js?v=20261229001625';
+import { escHtml } from '../app.js?v=20261229001828';
+import { renderBookCoverHtml } from './covers.js?v=20261229001828';
 import {
   BOOK_DEFS,
   CATEGORY_LABELS,
   getBookProgress,
   getLastSession,
-} from './store.js?v=20261229001625';
+} from './store.js?v=20261229001828';
 
 const FILTERS = [
   { id: 'all', key: '1', label: 'Whole library', desc: '14 volumes across textbooks, topics & papers' },

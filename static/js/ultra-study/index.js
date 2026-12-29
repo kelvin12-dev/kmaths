@@ -1,18 +1,18 @@
 // Isolated "Ultra Study Mode" (Raycast × 3D Textbook Shelf UI) — Shell & Controller
 
-import { escHtml, renderCurrentView, state, toast, trackLabel } from '../app.js?v=20261229001625';
-import { getMetaThemeColor, getStoredUiStyle } from '../plumi_widgets.js?v=20261229001625';
+import { escHtml, renderCurrentView, state, toast, trackLabel } from '../app.js?v=20261229001828';
+import { getMetaThemeColor, getStoredUiStyle } from '../plumi_widgets.js?v=20261229001828';
 import {
   getBooksForFilter,
   renderBookShelfSectionHtml,
   wireBookShelfEvents,
-} from './bookshelf3d.js?v=20261229001625';
+} from './bookshelf3d.js?v=20261229001828';
 import {
   closeCommandPalette,
   isCommandPaletteOpen,
   openCommandPalette,
-} from './command_palette.js?v=20261229001625';
-import { loadCoverManifest } from './covers.js?v=20261229001625';
+} from './command_palette.js?v=20261229001828';
+import { loadCoverManifest } from './covers.js?v=20261229001828';
 import {
   BOOK_DEFS,
   getBookBySlug,
@@ -28,12 +28,12 @@ import {
   saveDeadlines,
   setDailyTarget,
   setPinnedExamId,
-} from './store.js?v=20261229001625';
+} from './store.js?v=20261229001828';
 import {
   renderCheckIndexView,
   renderWorkspaceView,
   stopWorkspaceTimer,
-} from './workspace.js?v=20261229001625';
+} from './workspace.js?v=20261229001828';
 
 const LS_SIDEBAR_COLLAPSED = 'kmaths_ultra_sidebar_collapsed_v1';
 const LS_TABLET_VIEW = 'kmaths_ultra_tablet_view_v1';

@@ -9,7 +9,7 @@ import {
   refreshBootstrap,
   state,
   toggleBookmark,
-} from '../app.js?v=20261229001625';
+} from '../app.js?v=20261229001828';
 
 export const LS_ULTRA_MODE = 'kmaths_ultra_study_mode_v1';
 export const LS_REVISIT_QIDS = 'kmaths_revisit_qids_v1';
@@ -493,14 +493,24 @@ export function getTodayProgress() {
   ];
   const dailyDone = dailySlots.filter((s) => s.status === 'done').length;
   let attemptsToday = 0;
-  const act = _cache.analytics?.daily_activity || [];
-  for (const row of act) {
-    if (row && (row.date === todayStr || row.day === todayStr)) {
-      attemptsToday = Number(row.count ?? row.attempts ?? 0);
-      break;
+  const act = _cache.analytics?.daily_activity;
+  if (Array.isArray(act)) {
+    for (const row of act) {
+      if (row && (row.date === todayStr || row.day === todayStr)) {
+        attemptsToday = Number(row.solved ?? row.count ?? row.attempts ?? 0);
+        break;
+      }
     }
+  } else if (act && typeof act === 'object') {
+    const entry = act[todayStr];
+    if (typeof entry === 'number') attemptsToday = entry;
+    else if (entry && typeof entry === 'object') attemptsToday = Number(entry.solved ?? entry.count ?? entry.attempts ?? 0);
   }
-  const doneCount = Math.max(dailyDone, attemptsToday);
+  let statusToday = 0;
+  for (const st of Object.values(state.bootstrap?.question_status || {})) {
+    if (st && String(st.last_at || '').startsWith(todayStr)) statusToday += 1;
+  }
+  const doneCount = Math.max(dailyDone, attemptsToday, statusToday);
   const target = getDailyTarget(Math.max(4, dailySlots.length || 6));
   const streakDays = Number(state.bootstrap?.analytics_summary?.streak_days ?? _cache.analytics?.streak_days ?? 0);
   let status = { cls: 'warn', label: 'Behind' };
