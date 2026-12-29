@@ -1753,10 +1753,10 @@
     "year": 2000,
     "question_number": 3,
     "title": "STEP 1 2000 Q3",
-    "topic": "step_graphs",
+    "topic": "step_number_comb",
     "secondary_topics": [
-      "step_number_comb",
-      "step_integ"
+      "step_integ",
+      "step_graphs"
     ],
     "difficulty": 1,
     "marks": 20,
@@ -2640,9 +2640,9 @@
     "year": 2001,
     "question_number": 5,
     "title": "STEP 1 2001 Q5",
-    "topic": "step_diff",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_integ"
+      "step_diff"
     ],
     "difficulty": 2,
     "marks": 20,
@@ -6321,9 +6321,9 @@
     "year": 2009,
     "question_number": 7,
     "title": "STEP 1 2009 Q7",
-    "topic": "step_trig",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_integ"
+      "step_trig"
     ],
     "difficulty": 3,
     "marks": 20,
@@ -12392,9 +12392,9 @@
     "year": 2015,
     "question_number": 5,
     "title": "STEP 1 2015 Q5",
-    "topic": "step_graphs",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_integ"
+      "step_graphs"
     ],
     "difficulty": 2,
     "marks": 20,
@@ -13088,9 +13088,9 @@
     "year": 2016,
     "question_number": 2,
     "title": "STEP 1 2016 Q2",
-    "topic": "step_diff",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_integ"
+      "step_diff"
     ],
     "difficulty": 1,
     "marks": 20,
@@ -14018,9 +14018,9 @@
     "year": 2017,
     "question_number": 1,
     "title": "STEP 1 2017 Q1 — Derivative-Matched Trigonometric Substitutions",
-    "topic": "step_trig",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_integ"
+      "step_trig"
     ],
     "difficulty": 1,
     "marks": 20,
@@ -14392,9 +14392,9 @@
     "year": 2017,
     "question_number": 6,
     "title": "STEP 1 2017 Q6",
-    "topic": "step_proof",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_integ"
+      "step_proof"
     ],
     "difficulty": 2,
     "marks": 20,
@@ -18136,9 +18136,9 @@
     "year": 1999,
     "question_number": 6,
     "title": "STEP 2 1999 Q6",
-    "topic": "step_diff",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_integ"
+      "step_diff"
     ],
     "difficulty": 3,
     "marks": 20,
@@ -19828,9 +19828,9 @@
     "year": 2001,
     "question_number": 6,
     "title": "STEP 2 2001 Q6",
-    "topic": "step_trig",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_integ"
+      "step_trig"
     ],
     "difficulty": 3,
     "marks": 20,
@@ -21354,9 +21354,9 @@
     "year": 2003,
     "question_number": 6,
     "title": "STEP 2 2003 Q6",
-    "topic": "step_graphs",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_integ"
+      "step_graphs"
     ],
     "difficulty": 3,
     "marks": 20,
@@ -26823,9 +26823,9 @@
     "year": 2013,
     "question_number": 8,
     "title": "STEP 2 2013 Q8",
-    "topic": "step_diff",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_integ"
+      "step_diff"
     ],
     "difficulty": 4,
     "marks": 20,
@@ -29915,9 +29915,9 @@
     "year": 2016,
     "question_number": 7,
     "title": "STEP 2 2016 Q7",
-    "topic": "step_trig",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_integ"
+      "step_trig"
     ],
     "difficulty": 4,
     "marks": 20,
@@ -30546,9 +30546,9 @@
     "year": 2017,
     "question_number": 4,
     "title": "STEP 2 2017 Q4",
-    "topic": "step_algebra",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_integ"
+      "step_algebra"
     ],
     "difficulty": 3,
     "marks": 20,
@@ -31668,9 +31668,9 @@
     "year": 2018,
     "question_number": 5,
     "title": "STEP 2 2018 Q5",
-    "topic": "step_series",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_integ"
+      "step_series"
     ],
     "difficulty": 3,
     "marks": 20,
@@ -32594,9 +32594,9 @@
     "year": 2019,
     "question_number": 2,
     "title": "STEP 2 2019 Q2",
-    "topic": "step_diff",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_integ",
+      "step_diff",
       "step_graphs"
     ],
     "difficulty": 2,
@@ -34085,10 +34085,10 @@
     "year": 2020,
     "question_number": 8,
     "title": "STEP 2 2020 Q8",
-    "topic": "step_polynomials",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_diff",
-      "step_integ"
+      "step_polynomials",
+      "step_diff"
     ],
     "difficulty": 4,
     "marks": 20,
@@ -34977,10 +34977,10 @@
     "year": 2021,
     "question_number": 8,
     "title": "STEP 2 2021 Q8",
-    "topic": "step_series",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_diff",
-      "step_integ"
+      "step_series",
+      "step_diff"
     ],
     "difficulty": 4,
     "marks": 20,
@@ -37986,9 +37986,9 @@
     "year": 2024,
     "question_number": 8,
     "title": "STEP 2 2024 Q8",
-    "topic": "step_series",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_integ",
+      "step_series",
       "step_algebra"
     ],
     "difficulty": 4,
@@ -38709,9 +38709,7 @@
     "question_number": 4,
     "title": "STEP 2 2025 Q4",
     "topic": "step_number_comb",
-    "secondary_topics": [
-      "step_proof"
-    ],
+    "secondary_topics": [],
     "difficulty": 3,
     "marks": 20,
     "est_minutes": 25,
@@ -39837,10 +39835,10 @@
     "year": 1998,
     "question_number": 7,
     "title": "STEP 3 1998 Q7",
-    "topic": "step_diff",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_graphs",
-      "step_integ"
+      "step_diff",
+      "step_graphs"
     ],
     "difficulty": 3,
     "marks": 20,
@@ -40551,9 +40549,9 @@
     "year": 1999,
     "question_number": 6,
     "title": "STEP 3 1999 Q6",
-    "topic": "step_graphs",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_integ",
+      "step_graphs",
       "step_coord_geom"
     ],
     "difficulty": 4,
@@ -43804,9 +43802,9 @@
     "year": 2008,
     "question_number": 1,
     "title": "STEP 3 2008 Q1",
-    "topic": "step_polynomials",
+    "topic": "step_algebra",
     "secondary_topics": [
-      "step_matrices"
+      "step_polynomials"
     ],
     "difficulty": 3,
     "marks": 20,
@@ -44979,9 +44977,9 @@
     "year": 2009,
     "question_number": 8,
     "title": "STEP 3 2009 Q8",
-    "topic": "step_maclaurin",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_integ",
+      "step_maclaurin",
       "step_series"
     ],
     "difficulty": 5,
@@ -45383,6 +45381,7 @@
     "title": "STEP 3 2010 Q2",
     "topic": "step_hyperbolics",
     "secondary_topics": [
+      "step_integ",
       "step_algebra"
     ],
     "difficulty": 2,
@@ -46443,10 +46442,10 @@
     "year": 2011,
     "question_number": 4,
     "title": "STEP 3 2011 Q4",
-    "topic": "step_algebra",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_graphs",
-      "step_integ"
+      "step_algebra",
+      "step_graphs"
     ],
     "difficulty": 3,
     "marks": 20,
@@ -49292,7 +49291,7 @@
     "year": 2014,
     "question_number": 4,
     "title": "STEP 3 2014 Q4",
-    "topic": "step_algebra",
+    "topic": "step_integ",
     "secondary_topics": [],
     "difficulty": 4,
     "marks": 20,
@@ -49436,10 +49435,10 @@
     "year": 2014,
     "question_number": 6,
     "title": "STEP 3 2014 Q6",
-    "topic": "step_algebra",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_diff",
-      "step_integ"
+      "step_algebra",
+      "step_diff"
     ],
     "difficulty": 4,
     "marks": 20,
@@ -52920,9 +52919,9 @@
     "year": 2017,
     "question_number": 4,
     "title": "STEP 3 2017 Q4",
-    "topic": "step_explog",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_integ"
+      "step_explog"
     ],
     "difficulty": 4,
     "marks": 20,
@@ -55229,9 +55228,9 @@
     "year": 2019,
     "question_number": 5,
     "title": "STEP 3 2019 Q5",
-    "topic": "step_graphs",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_integ"
+      "step_graphs"
     ],
     "difficulty": 4,
     "marks": 20,
@@ -59629,9 +59628,9 @@
     "year": 2023,
     "question_number": 7,
     "title": "STEP 3 2023 Q7",
-    "topic": "step_diff",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_integ",
+      "step_diff",
       "step_proof"
     ],
     "difficulty": 5,
@@ -61616,10 +61615,10 @@
     "year": 2025,
     "question_number": 7,
     "title": "STEP 3 2025 Q7",
-    "topic": "step_graphs",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_trig",
-      "step_integ"
+      "step_graphs",
+      "step_trig"
     ],
     "difficulty": 5,
     "marks": 20,
@@ -62391,9 +62390,9 @@
     "year": 1987,
     "question_number": 6,
     "title": "STEP 1 1987 Q6",
-    "topic": "step_algebra",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_integ",
+      "step_algebra",
       "step_graphs"
     ],
     "difficulty": 2,
@@ -65653,9 +65652,9 @@
     "year": 1992,
     "question_number": 8,
     "title": "STEP 1 1992 Q8",
-    "topic": "step_odes",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_integ"
+      "step_odes"
     ],
     "difficulty": 2,
     "marks": 20,
@@ -67996,9 +67995,9 @@
     "year": 1996,
     "question_number": 2,
     "title": "STEP 1 1996 Q2",
-    "topic": "step_maclaurin",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_integ"
+      "step_maclaurin"
     ],
     "difficulty": 2,
     "marks": 20,
@@ -69258,9 +69257,9 @@
     "year": 2000,
     "question_number": 4,
     "title": "STEP 1 2000 Q4",
-    "topic": "step_diff",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_integ"
+      "step_diff"
     ],
     "difficulty": 2,
     "marks": 20,
@@ -69445,10 +69444,10 @@
     "year": 2004,
     "question_number": 2,
     "title": "STEP 1 2004 Q2",
-    "topic": "step_graphs",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_number_comb",
-      "step_integ"
+      "step_graphs",
+      "step_number_comb"
     ],
     "difficulty": 1,
     "marks": 20,
@@ -69550,9 +69549,9 @@
     "year": 2004,
     "question_number": 4,
     "title": "STEP 1 2004 Q4",
-    "topic": "step_diff",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_integ",
+      "step_diff",
       "step_trig"
     ],
     "difficulty": 2,
@@ -74832,9 +74831,9 @@
     "year": 1991,
     "question_number": 6,
     "title": "STEP 2 1991 Q6",
-    "topic": "step_algebra",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_integ"
+      "step_algebra"
     ],
     "difficulty": 3,
     "marks": 20,
@@ -76587,9 +76586,9 @@
     "year": 1994,
     "question_number": 2,
     "title": "STEP 2 1994 Q2",
-    "topic": "step_diff",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_integ",
+      "step_diff",
       "step_polynomials"
     ],
     "difficulty": 3,
@@ -76677,9 +76676,7 @@
     "question_number": 4,
     "title": "STEP 2 1994 Q4",
     "topic": "step_integ",
-    "secondary_topics": [
-      "step_coord_geom"
-    ],
+    "secondary_topics": [],
     "difficulty": 3,
     "marks": 20,
     "est_minutes": 28,
@@ -77855,7 +77852,7 @@
     "year": 1996,
     "question_number": 2,
     "title": "STEP 2 1996 Q2",
-    "topic": "step_matrices",
+    "topic": "step_algebra",
     "secondary_topics": [],
     "difficulty": 3,
     "marks": 20,
@@ -81289,9 +81286,9 @@
     "year": 2007,
     "question_number": 3,
     "title": "STEP 2 2007 Q3",
-    "topic": "step_trig",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_integ"
+      "step_trig"
     ],
     "difficulty": 3,
     "marks": 20,
@@ -82365,7 +82362,7 @@
     "year": 2026,
     "question_number": 7,
     "title": "STEP 2 2026 Q7",
-    "topic": "step_explog",
+    "topic": "step_number_comb",
     "secondary_topics": [],
     "difficulty": 3,
     "marks": 20,
@@ -88415,8 +88412,10 @@
     "year": 1996,
     "question_number": 2,
     "title": "STEP 3 1996 Q2",
-    "topic": "step_matrices",
-    "secondary_topics": [],
+    "topic": "step_algebra",
+    "secondary_topics": [
+      "step_matrices"
+    ],
     "difficulty": 4,
     "marks": 20,
     "est_minutes": 28,
@@ -88458,9 +88457,9 @@
     "year": 1996,
     "question_number": 3,
     "title": "STEP 3 1996 Q3",
-    "topic": "step_trig",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_integ"
+      "step_trig"
     ],
     "difficulty": 4,
     "marks": 20,
@@ -89706,9 +89705,9 @@
     "year": 2004,
     "question_number": 1,
     "title": "STEP 3 2004 Q1",
-    "topic": "step_hyperbolics",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_integ"
+      "step_hyperbolics"
     ],
     "difficulty": 4,
     "marks": 20,
@@ -89996,9 +89995,9 @@
     "year": 2004,
     "question_number": 7,
     "title": "STEP 3 2004 Q7",
-    "topic": "step_algebra",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_integ",
+      "step_algebra",
       "step_series"
     ],
     "difficulty": 4,
@@ -92486,8 +92485,10 @@
     "year": 2026,
     "question_number": 2,
     "title": "STEP 3 2026 Q2",
-    "topic": "step_diff",
-    "secondary_topics": [],
+    "topic": "step_integ",
+    "secondary_topics": [
+      "step_diff"
+    ],
     "difficulty": 4,
     "marks": 20,
     "est_minutes": 28,
@@ -93331,10 +93332,10 @@
     "year": 2002,
     "question_number": 5,
     "title": "AEA 2002 Q5",
-    "topic": "step_diff",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_graphs",
-      "step_integ"
+      "step_diff",
+      "step_graphs"
     ],
     "difficulty": 3,
     "marks": 14,
@@ -93342,7 +93343,7 @@
     "short_10_15_min": false,
     "alevel_paper_suitable": true,
     "aqa_spec_compatible": true,
-    "aqa_fm_topic": "fm_graphs_ineq",
+    "aqa_fm_topic": "fm_calculus",
     "render_mode": "image",
     "crop_images": [
       "crops/aea/aea_2002_q05.png"
@@ -94361,9 +94362,10 @@
     "year": 2004,
     "question_number": 6,
     "title": "AEA 2004 Q6",
-    "topic": "step_graphs",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_integ"
+      "step_number_comb",
+      "step_graphs"
     ],
     "difficulty": 4,
     "marks": 14,
@@ -94371,7 +94373,7 @@
     "short_10_15_min": false,
     "alevel_paper_suitable": false,
     "aqa_spec_compatible": false,
-    "aqa_fm_topic": "fm_graphs_ineq",
+    "aqa_fm_topic": "fm_calculus",
     "render_mode": "image",
     "crop_images": [
       "crops/aea/aea_2004_q06.png"
@@ -98607,9 +98609,9 @@
     "year": 2014,
     "question_number": 6,
     "title": "AEA 2014 Q6",
-    "topic": "step_graphs",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_integ",
+      "step_graphs",
       "step_trig"
     ],
     "difficulty": 4,
@@ -98618,7 +98620,7 @@
     "short_10_15_min": false,
     "alevel_paper_suitable": false,
     "aqa_spec_compatible": false,
-    "aqa_fm_topic": "fm_graphs_ineq",
+    "aqa_fm_topic": "fm_calculus",
     "render_mode": "image",
     "crop_images": [
       "crops/aea/aea_2014_q06.png"
@@ -100025,9 +100027,9 @@
     "year": 2017,
     "question_number": 6,
     "title": "AEA 2017 Q6",
-    "topic": "step_algebra",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_integ"
+      "step_algebra"
     ],
     "difficulty": 4,
     "marks": 16,
@@ -115960,10 +115962,9 @@
     "year": 2026,
     "question_number": 2,
     "title": "STEP Foundation Module — Drill Q2",
-    "topic": "step_hyperbolics",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_explog",
-      "step_integ"
+      "step_hyperbolics"
     ],
     "difficulty": 2,
     "marks": 20,
@@ -116045,9 +116046,9 @@
     "year": 2026,
     "question_number": 4,
     "title": "STEP Foundation Module — Drill Q4",
-    "topic": "step_hyperbolics",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_integ"
+      "step_hyperbolics"
     ],
     "difficulty": 2,
     "marks": 20,
@@ -162839,14 +162840,14 @@
     "track": "alevel_fm",
     "source": "mathsdb_real_paper",
     "board": "AQA",
-    "module": "Mechanics",
+    "module": "Pure",
     "paper": "7367/1",
     "paper_variant": "Paper 1 (Core Pure)",
     "is_as": false,
     "year": 2021,
     "question_number": 15,
     "title": "AQA 7367/1 (Nov 2021) Q15",
-    "topic": "fm_mech_elastic_circular",
+    "topic": "fm_odes",
     "secondary_topics": [],
     "difficulty": 4,
     "marks": 13,
@@ -194264,15 +194265,17 @@
     "track": "alevel_maths",
     "source": "mathsdb_real_paper",
     "board": "AQA",
-    "module": "Mechanics",
+    "module": "Pure",
     "paper": "7357/2",
     "paper_variant": "Paper 2 (Pure & Mechanics)",
     "is_as": false,
     "year": 2022,
     "question_number": 17,
     "title": "AQA 7357/2 (Jun 2022) Q17",
-    "topic": "al_mech_variable_acc",
-    "secondary_topics": [],
+    "topic": "al_diff",
+    "secondary_topics": [
+      "al_vectors"
+    ],
     "difficulty": 3,
     "marks": 7,
     "est_minutes": 9,
@@ -269928,7 +269931,7 @@
     "est_minutes": 10,
     "short_10_15_min": true,
     "alevel_paper_suitable": true,
-    "aqa_spec_compatible": true,
+    "aqa_spec_compatible": false,
     "calculator_allowed": true,
     "render_mode": "modern_latex",
     "crop_images": [],
@@ -313243,7 +313246,7 @@
     "year": 2019,
     "question_number": 3,
     "title": "OxfordAQA IAL FP1 (2019-06) Q3",
-    "topic": "fm_graphs_ineq",
+    "topic": "fm_series",
     "secondary_topics": [],
     "difficulty": 3,
     "marks": 7,
@@ -313306,7 +313309,7 @@
     "year": 2019,
     "question_number": 4,
     "title": "OxfordAQA IAL FP1 (2019-06) Q4",
-    "topic": "fm_odes",
+    "topic": "fm_calculus",
     "secondary_topics": [],
     "difficulty": 3,
     "marks": 7,
@@ -313560,7 +313563,7 @@
     "year": 2019,
     "question_number": 8,
     "title": "OxfordAQA IAL FP1 (2019-06) Q8",
-    "topic": "fm_graphs_ineq",
+    "topic": "fm_calculus",
     "secondary_topics": [],
     "difficulty": 2,
     "marks": 6,
@@ -313623,9 +313626,9 @@
     "year": 2019,
     "question_number": 9,
     "title": "OxfordAQA IAL FP1 (2019-06) Q9",
-    "topic": "fm_complex",
+    "topic": "fm_graphs_ineq",
     "secondary_topics": [
-      "fm_graphs_ineq"
+      "fm_complex"
     ],
     "difficulty": 3,
     "marks": 14,
@@ -315230,7 +315233,7 @@
     "year": 2020,
     "question_number": 2,
     "title": "OxfordAQA IAL FP1 (2020-01) Q2",
-    "topic": "fm_odes",
+    "topic": "fm_graphs_ineq",
     "secondary_topics": [],
     "difficulty": 3,
     "marks": 8,
@@ -317431,7 +317434,7 @@
     "year": 2021,
     "question_number": 4,
     "title": "OxfordAQA IAL FP1 (2021-01) Q4",
-    "topic": "fm_odes",
+    "topic": "fm_series",
     "secondary_topics": [],
     "difficulty": 3,
     "marks": 9,
@@ -317923,9 +317926,9 @@
     "year": 2021,
     "question_number": 1,
     "title": "OxfordAQA IAL FP2 (2021-01) Q1",
-    "topic": "fm_matrices",
+    "topic": "fm_calculus",
     "secondary_topics": [
-      "fm_calculus"
+      "fm_matrices"
     ],
     "difficulty": 2,
     "marks": 5,
@@ -319567,7 +319570,7 @@
     "year": 2022,
     "question_number": 4,
     "title": "OxfordAQA IAL FP1 (2022-01) Q4",
-    "topic": "fm_odes",
+    "topic": "fm_graphs_ineq",
     "secondary_topics": [],
     "difficulty": 3,
     "marks": 7,
@@ -320074,10 +320077,8 @@
     "year": 2022,
     "question_number": 2,
     "title": "OxfordAQA IAL FP1 (2022-06) Q2",
-    "topic": "fm_odes",
-    "secondary_topics": [
-      "fm_complex"
-    ],
+    "topic": "fm_complex",
+    "secondary_topics": [],
     "difficulty": 2,
     "marks": 4,
     "est_minutes": 5,
@@ -320139,10 +320140,8 @@
     "year": 2022,
     "question_number": 3,
     "title": "OxfordAQA IAL FP1 (2022-06) Q3",
-    "topic": "fm_odes",
-    "secondary_topics": [
-      "fm_calculus"
-    ],
+    "topic": "fm_calculus",
+    "secondary_topics": [],
     "difficulty": 2,
     "marks": 6,
     "est_minutes": 8,
@@ -323736,7 +323735,7 @@
     "year": 2023,
     "question_number": 3,
     "title": "OxfordAQA IAL FP1 (2023-01) Q3",
-    "topic": "fm_graphs_ineq",
+    "topic": "fm_calculus",
     "secondary_topics": [],
     "difficulty": 2,
     "marks": 6,
@@ -323799,7 +323798,7 @@
     "year": 2023,
     "question_number": 4,
     "title": "OxfordAQA IAL FP1 (2023-01) Q4",
-    "topic": "fm_odes",
+    "topic": "fm_graphs_ineq",
     "secondary_topics": [],
     "difficulty": 3,
     "marks": 7,
@@ -324471,7 +324470,7 @@
     "year": 2023,
     "question_number": 4,
     "title": "OxfordAQA IAL FP1 (2023-06) Q4",
-    "topic": "fm_odes",
+    "topic": "fm_series",
     "secondary_topics": [],
     "difficulty": 3,
     "marks": 7,
@@ -328368,10 +328367,8 @@
     "year": 2024,
     "question_number": 3,
     "title": "OxfordAQA IAL FP1 (2024-01) Q3",
-    "topic": "fm_odes",
-    "secondary_topics": [
-      "fm_numerical"
-    ],
+    "topic": "fm_numerical",
+    "secondary_topics": [],
     "difficulty": 2,
     "marks": 5,
     "est_minutes": 6,
@@ -328638,10 +328635,8 @@
     "year": 2024,
     "question_number": 7,
     "title": "OxfordAQA IAL FP1 (2024-01) Q7",
-    "topic": "fm_calculus",
-    "secondary_topics": [
-      "fm_graphs_ineq"
-    ],
+    "topic": "fm_graphs_ineq",
+    "secondary_topics": [],
     "difficulty": 3,
     "marks": 12,
     "est_minutes": 15,
@@ -328717,9 +328712,9 @@
     "year": 2024,
     "question_number": 8,
     "title": "OxfordAQA IAL FP1 (2024-01) Q8",
-    "topic": "fm_complex",
+    "topic": "fm_calculus",
     "secondary_topics": [
-      "fm_calculus"
+      "fm_complex"
     ],
     "difficulty": 2,
     "marks": 5,
@@ -328789,9 +328784,9 @@
     "year": 2024,
     "question_number": 9,
     "title": "OxfordAQA IAL FP1 (2024-01) Q9",
-    "topic": "fm_complex",
+    "topic": "fm_graphs_ineq",
     "secondary_topics": [
-      "fm_graphs_ineq"
+      "fm_complex"
     ],
     "difficulty": 3,
     "marks": 10,
@@ -333030,7 +333025,7 @@
     "year": 2025,
     "question_number": 5,
     "title": "OxfordAQA IAL FP1 (2025-01) Q5",
-    "topic": "fm_odes",
+    "topic": "fm_series",
     "secondary_topics": [],
     "difficulty": 3,
     "marks": 7,
@@ -333240,9 +333235,9 @@
     "year": 2025,
     "question_number": 8,
     "title": "OxfordAQA IAL FP1 (2025-01) Q8",
-    "topic": "fm_complex",
+    "topic": "fm_graphs_ineq",
     "secondary_topics": [
-      "fm_graphs_ineq"
+      "fm_complex"
     ],
     "difficulty": 3,
     "marks": 17,
@@ -333396,11 +333391,8 @@
     "year": 2025,
     "question_number": 10,
     "title": "OxfordAQA IAL FP1 (2025-01) Q10",
-    "topic": "fm_complex",
-    "secondary_topics": [
-      "fm_vectors",
-      "fm_graphs_ineq"
-    ],
+    "topic": "fm_graphs_ineq",
+    "secondary_topics": [],
     "difficulty": 3,
     "marks": 14,
     "est_minutes": 18,
@@ -333609,7 +333601,7 @@
     "year": 2025,
     "question_number": 3,
     "title": "OxfordAQA IAL FP1 (2025-06) Q3",
-    "topic": "fm_odes",
+    "topic": "fm_series",
     "secondary_topics": [],
     "difficulty": 2,
     "marks": 6,
@@ -337437,9 +337429,9 @@
     "year": 2018,
     "question_number": 4,
     "title": "AQA 7367/1 (Specimen) Q4",
-    "topic": "fm_complex",
+    "topic": "fm_calculus",
     "secondary_topics": [
-      "fm_calculus"
+      "fm_complex"
     ],
     "difficulty": 2,
     "marks": 2,
@@ -504595,7 +504587,7 @@
     "source_kind": "siklos_or_module",
     "board": "STEP",
     "module": "Pure",
-    "topic": "step_matrices",
+    "topic": "step_algebra",
     "secondary_topics": [],
     "paper": "Siklos Core",
     "year": 2016,
@@ -505704,9 +505696,9 @@
     "source_kind": "siklos_or_module",
     "board": "STEP",
     "module": "Pure",
-    "topic": "step_diff",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_integ"
+      "step_diff"
     ],
     "paper": "Siklos Core",
     "year": 2016,
@@ -506060,10 +506052,10 @@
     "source_kind": "siklos_or_module",
     "board": "STEP",
     "module": "Pure",
-    "topic": "step_graphs",
+    "topic": "step_number_comb",
     "secondary_topics": [
-      "step_number_comb",
-      "step_integ"
+      "step_integ",
+      "step_graphs"
     ],
     "paper": "Siklos Core",
     "year": 2016,
@@ -508927,7 +508919,7 @@
     "source_kind": "siklos_or_module",
     "board": "STEP",
     "module": "Pure",
-    "topic": "step_matrices",
+    "topic": "step_algebra",
     "secondary_topics": [],
     "paper": "STEP 2",
     "year": 1996,
@@ -510077,9 +510069,9 @@
     "source_kind": "siklos_or_module",
     "board": "STEP",
     "module": "Pure",
-    "topic": "step_diff",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_integ"
+      "step_diff"
     ],
     "paper": "STEP 2",
     "year": 1999,
@@ -510544,9 +510536,10 @@
     "source_kind": "siklos_or_module",
     "board": "STEP",
     "module": "Pure",
-    "topic": "step_graphs",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_integ"
+      "step_number_comb",
+      "step_graphs"
     ],
     "paper": "Siklos APM",
     "year": 2019,
@@ -510684,9 +510677,9 @@
     "source_kind": "siklos_or_module",
     "board": "STEP",
     "module": "Pure",
-    "topic": "step_diff",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_integ"
+      "step_diff"
     ],
     "paper": "STEP 1",
     "year": 2000,
@@ -513756,10 +513749,10 @@
     "source_kind": "siklos_or_module",
     "board": "STEP",
     "module": "Pure",
-    "topic": "step_graphs",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_number_comb",
-      "step_integ"
+      "step_graphs",
+      "step_number_comb"
     ],
     "paper": "Foundation A3",
     "year": 2004,
@@ -517883,9 +517876,9 @@
     "source_kind": "siklos_or_module",
     "board": "STEP",
     "module": "Pure",
-    "topic": "step_diff",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_integ"
+      "step_diff"
     ],
     "paper": "Foundation A24",
     "year": 2019,
@@ -518394,8 +518387,8 @@
     "module": "Pure",
     "topic": "step_odes",
     "secondary_topics": [
-      "step_diff",
-      "step_integ"
+      "step_integ",
+      "step_diff"
     ],
     "paper": "STEP 1",
     "year": 2019,
@@ -521094,10 +521087,10 @@
     "source_kind": "siklos_or_module",
     "board": "STEP",
     "module": "Pure",
-    "topic": "step_trig",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_hyperbolics",
-      "step_explog"
+      "step_trig",
+      "step_hyperbolics"
     ],
     "paper": "Foundation Module",
     "year": 2020,
@@ -521155,9 +521148,9 @@
     "source_kind": "siklos_or_module",
     "board": "STEP",
     "module": "Pure",
-    "topic": "step_hyperbolics",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_integ"
+      "step_hyperbolics"
     ],
     "paper": "Foundation Module",
     "year": 2020,
@@ -524364,9 +524357,9 @@
     "source_kind": "siklos_or_module",
     "board": "STEP",
     "module": "Pure",
-    "topic": "step_trig",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_integ"
+      "step_trig"
     ],
     "paper": "STEP 2",
     "year": 2007,
@@ -525023,6 +525016,7 @@
     "module": "Pure",
     "topic": "step_hyperbolics",
     "secondary_topics": [
+      "step_integ",
       "step_algebra"
     ],
     "paper": "STEP 3",
@@ -525130,9 +525124,9 @@
     "source_kind": "siklos_or_module",
     "board": "STEP",
     "module": "Pure",
-    "topic": "step_algebra",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_integ",
+      "step_algebra",
       "step_series"
     ],
     "paper": "STEP 3",
@@ -525755,9 +525749,9 @@
     "source_kind": "siklos_or_module",
     "board": "STEP",
     "module": "Pure",
-    "topic": "step_hyperbolics",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_integ"
+      "step_hyperbolics"
     ],
     "paper": "STEP 3",
     "year": 2004,
@@ -527369,9 +527363,9 @@
     "source_kind": "siklos_or_module",
     "board": "STEP",
     "module": "Pure",
-    "topic": "step_maclaurin",
+    "topic": "step_integ",
     "secondary_topics": [
-      "step_integ",
+      "step_maclaurin",
       "step_series"
     ],
     "paper": "STEP 3",
