@@ -1,6 +1,6 @@
 // Raycast-style Frosted-Glass Command Palette (⌘K / Ctrl+K)
 
-import { api, escHtml, trackLabel } from '../app.js?v=20261229001828';
+import { api, escHtml, trackLabel } from '../app.js?v=20261229001914';
 import {
   CATEGORY_LABELS,
   fetchRandomChallengeQuestion,
@@ -8,7 +8,7 @@ import {
   getLastSession,
   getTodayProgress,
   searchAllBooksAndChapters,
-} from './store.js?v=20261229001828';
+} from './store.js?v=20261229001914';
 
 let _isOpen = false;
 let _backdropEl = null;

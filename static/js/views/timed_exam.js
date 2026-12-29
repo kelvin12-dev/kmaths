@@ -1,5 +1,5 @@
-import { api, downloadBlobFile, escHtml, formatMarkdownMath, ICONS, navigate, openImageLightbox, openReportQuestionModal, refreshBootstrap, renderMathIn, resolveScanUrl, state, toast, trackLabel } from '../app.js?v=20261229001828';
-import { copyQuestionScreenshot } from '../screenshot_copy.js?v=20261229001828';
+import { api, downloadBlobFile, escHtml, formatMarkdownMath, ICONS, navigate, openImageLightbox, openReportQuestionModal, refreshBootstrap, renderMathIn, resolveScanUrl, state, toast, trackLabel } from '../app.js?v=20261229001914';
+import { copyQuestionScreenshot } from '../screenshot_copy.js?v=20261229001914';
 
 let examTimer = null;
 let fsKeyHandler = null;

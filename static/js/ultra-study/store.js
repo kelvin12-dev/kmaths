@@ -9,7 +9,7 @@ import {
   refreshBootstrap,
   state,
   toggleBookmark,
-} from '../app.js?v=20261229001828';
+} from '../app.js?v=20261229001914';
 
 export const LS_ULTRA_MODE = 'kmaths_ultra_study_mode_v1';
 export const LS_REVISIT_QIDS = 'kmaths_revisit_qids_v1';

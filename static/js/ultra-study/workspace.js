@@ -11,9 +11,9 @@ import {
   state,
   toast,
   trackLabel,
-} from '../app.js?v=20261229001828';
-import { copyQuestionScreenshot } from '../screenshot_copy.js?v=20261229001828';
-import { renderBookCoverHtml } from './covers.js?v=20261229001828';
+} from '../app.js?v=20261229001914';
+import { copyQuestionScreenshot } from '../screenshot_copy.js?v=20261229001914';
+import { renderBookCoverHtml } from './covers.js?v=20261229001914';
 import {
   fetchQuestionDetail,
   getBookBySlug,
@@ -29,7 +29,7 @@ import {
   markQuestionOutcome,
   saveLastSession,
   toggleRevisitFlag,
-} from './store.js?v=20261229001828';
+} from './store.js?v=20261229001914';
 
 let _timerId = null;
 let _elapsedBaseMs = 0;

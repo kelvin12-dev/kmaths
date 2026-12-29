@@ -1,5 +1,5 @@
-import { api, diffLabel, downloadBlobFile, escHtml, ICONS, navigate, openPdfExportModal, refreshBootstrap, renderMathIn, renderQuestionPreviewHtml, saveViewStates, state, toast, trackLabel } from '../app.js?v=20261229001828';
-import { copyQuestionScreenshot } from '../screenshot_copy.js?v=20261229001828';
+import { api, diffLabel, downloadBlobFile, escHtml, ICONS, navigate, openPdfExportModal, refreshBootstrap, renderMathIn, renderQuestionPreviewHtml, saveViewStates, state, toast, trackLabel } from '../app.js?v=20261229001914';
+import { copyQuestionScreenshot } from '../screenshot_copy.js?v=20261229001914';
 
 export async function renderSundayView(container, params = {}) {
   if (!state.sundayState) {

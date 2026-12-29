@@ -20,10 +20,10 @@ import {
   toast,
   toggleBookmark,
   trackLabel,
-} from '../app.js?v=20261229001828';
-import { isStaticOrigin } from '../offline_engine.js?v=20261229001828';
-import { copyImageUrlScreenshot, copyQuestionScreenshot } from '../screenshot_copy.js?v=20261229001828';
-import { recordLastSessionFromClassic } from '../ultra-study/store.js?v=20261229001828';
+} from '../app.js?v=20261229001914';
+import { isStaticOrigin } from '../offline_engine.js?v=20261229001914';
+import { copyImageUrlScreenshot, copyQuestionScreenshot } from '../screenshot_copy.js?v=20261229001914';
+import { recordLastSessionFromClassic } from '../ultra-study/store.js?v=20261229001914';
 
 let timerInterval = null;
 let timerVisHandler = null;
