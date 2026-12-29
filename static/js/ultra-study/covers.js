@@ -1,7 +1,7 @@
 // Textbook Cover Loader (/public/covers/<slug>.jpg) + Studio-Grade Procedural UK-Maths Covers
 
-import { escHtml } from '../app.js?v=20261228235937';
-import { isStaticOrigin } from '../offline_engine.js?v=20261228235937';
+import { escHtml } from '../app.js?v=20261229001625';
+import { isStaticOrigin } from '../offline_engine.js?v=20261229001625';
 
 let _coverSet = null;
 let _coverPromise = null;

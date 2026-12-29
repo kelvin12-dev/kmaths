@@ -9,7 +9,7 @@ import {
   refreshBootstrap,
   state,
   toggleBookmark,
-} from '../app.js?v=20261228235937';
+} from '../app.js?v=20261229001625';
 
 export const LS_ULTRA_MODE = 'kmaths_ultra_study_mode_v1';
 export const LS_REVISIT_QIDS = 'kmaths_revisit_qids_v1';
@@ -290,7 +290,7 @@ export function onStoreUpdate(fn) {
 
 export function emitStoreUpdate(reason = 'update') {
   for (const fn of _cache.listeners) {
-    try { fn(reason); } catch (_) {}
+    try { fn(reason); } catch (err) { console.error('[UltraStudy listener error]', reason, err); }
   }
 }
 
@@ -698,10 +698,11 @@ function buildChaptersForBook(book) {
     const itemsMap = _cache.siklos?.items_by_id || {};
     chapters = mods.map((m) => {
       const items = (m.question_ids || []).map((id) => itemsMap[id]).filter(Boolean);
+      const titleStr = String(m.title || m.id || 'Module');
       return {
         id: m.id,
-        title: m.title.replace(/^Foundation Assignment\s+/i, 'Fnd '),
-        fullTitle: m.title,
+        title: titleStr.replace(/^Foundation Assignment\s+/i, 'Fnd '),
+        fullTitle: titleStr,
         items,
         totalCount: items.length || (m.question_ids?.length || 0),
         lazy: false,
