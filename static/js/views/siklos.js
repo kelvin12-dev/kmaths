@@ -16,8 +16,8 @@ import {
   saveViewStates,
   state,
   toast,
-} from '../app.js?v=20261229202514';
-import { copyQuestionScreenshot } from '../screenshot_copy.js?v=20261229202514';
+} from '../app.js?v=20261229202532';
+import { copyQuestionScreenshot } from '../screenshot_copy.js?v=20261229202532';
 
 function moduleSortKey(m) {
   const f = /^fnd_a(\d+)$/.exec(m.id || '');
