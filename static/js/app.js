@@ -1,19 +1,19 @@
 // Main SPA router, global state, KaTeX renderer, and UI helpers
 
-import { renderTodayView } from './views/today.js?v=20261229155745';
-import { renderSolveView } from './views/solve.js?v=20261229155745';
-import { renderSundayView } from './views/sunday.js?v=20261229155745';
-import { renderCompletedView } from './views/completed.js?v=20261229155745';
-import { renderFlashcardsView } from './views/flashcards.js?v=20261229155745';
-import { renderExploreView } from './views/explore.js?v=20261229155745';
-import { renderSiklosView } from './views/siklos.js?v=20261229155745';
-import { renderTextbooksView } from './views/textbooks.js?v=20261229155745';
-import { renderInterviewsView } from './views/interviews.js?v=20261229155745';
-import { renderPapersView } from './views/papers.js?v=20261229155745';
-import { renderTimedExamView } from './views/timed_exam.js?v=20261229155745';
-import { renderAnalyticsView } from './views/analytics.js?v=20261229155745';
-import { renderToolsView } from './views/tools.js?v=20261229155745';
-import { initPlumiShell } from './plumi_widgets.js?v=20261229155745';
+import { renderTodayView } from './views/today.js?v=20261229202514';
+import { renderSolveView } from './views/solve.js?v=20261229202514';
+import { renderSundayView } from './views/sunday.js?v=20261229202514';
+import { renderCompletedView } from './views/completed.js?v=20261229202514';
+import { renderFlashcardsView } from './views/flashcards.js?v=20261229202514';
+import { renderExploreView } from './views/explore.js?v=20261229202514';
+import { renderSiklosView } from './views/siklos.js?v=20261229202514';
+import { renderTextbooksView } from './views/textbooks.js?v=20261229202514';
+import { renderInterviewsView } from './views/interviews.js?v=20261229202514';
+import { renderPapersView } from './views/papers.js?v=20261229202514';
+import { renderTimedExamView } from './views/timed_exam.js?v=20261229202514';
+import { renderAnalyticsView } from './views/analytics.js?v=20261229202514';
+import { renderToolsView } from './views/tools.js?v=20261229202514';
+import { initPlumiShell } from './plumi_widgets.js?v=20261229202514';
 import {
   broadcastLocalSync,
   cacheOfflineSchoolPack,
@@ -32,11 +32,12 @@ import {
   onLocalSync,
   pairWithLink,
   pollComputerQuestionNow,
+  publishActiveQuestionInstant,
   pullCloudGist,
   pushCloudGist,
   setComputerSyncConfig,
   syncWithPcNow,
-} from './offline_engine.js?v=20261229155745';
+} from './offline_engine.js?v=20261229202514';
 
 export const state = {
   bootstrap: null,
@@ -1400,8 +1401,9 @@ export async function renderCurrentView() {
   const titleEl = document.getElementById('topbar-title');
   titleEl.textContent = VIEW_TITLES[state.currentView] || 'kmaths';
 
-  // Delay skeleton slightly so fast cached/local transitions never flash
-  let skelTimer = setTimeout(() => {
+  // Delay skeleton slightly so fast cached/local transitions never flash; skip on synced transitions
+  const skipSkel = state.currentView === 'solve' && state.viewParams?.sourceMode === 'computer_sync';
+  let skelTimer = skipSkel ? null : setTimeout(() => {
     if (mySeq !== _viewRenderSeq || !root) return;
     root.innerHTML = '<div class="skeleton-grid"><div class="skeleton-card"></div><div class="skeleton-card"></div><div class="skeleton-card"></div><div class="skeleton-card"></div></div>';
   }, 90);
@@ -1471,10 +1473,17 @@ export function notifyActiveBoardQuestion(questionId, opts = {}) {
   state.activeQuestionId = questionId;
   const cfg = getComputerSyncConfig();
   if (!cfg.senderShouldPublish && !opts.force) return;
+  // Fire WebRTC P2P RTCDataChannel synchronously at t=0ms alongside /api/board/active
+  const { ts, sentP2p } = publishActiveQuestionInstant(questionId, { forceTs: Boolean(opts.forceTs) });
   api('/api/board/active', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ question_id: questionId, force_ts: Boolean(opts.forceTs) }),
+    body: JSON.stringify({
+      question_id: questionId,
+      force_ts: Boolean(opts.forceTs),
+      active_question_ts: ts || '',
+      rtc_already_sent: Boolean(sentP2p),
+    }),
   }).catch(() => {});
 }
 
@@ -1486,15 +1495,25 @@ export function syncComputerSyncButtonUi() {
   btn.classList.toggle('is-active', cfg.enabled);
   btn.setAttribute('aria-pressed', cfg.enabled ? 'true' : 'false');
   if (cfg.effectiveRole === 'follower') {
-    if (lbl) lbl.textContent = cfg.enabled ? 'PC Sync: ON' : 'PC Sync';
+    if (lbl) lbl.textContent = cfg.enabled ? (cfg.p2pConnected ? 'PC Sync: Live ⚡' : 'PC Sync: ON') : 'PC Sync';
     btn.title = cfg.enabled
-      ? 'Computer Sync is ON — questions opened on your Computer appear here automatically. Click to turn off.'
+      ? (cfg.p2pConnected
+        ? 'Instant Direct P2P Connected — questions opened on your Computer appear here instantly. Click to turn off.'
+        : 'Computer Sync is ON (Fast Live Beacon) — questions opened on your Computer appear here automatically. Click to turn off.')
       : 'Turn on Computer Sync to automatically open whatever question is on your Computer.';
   } else {
-    if (lbl) lbl.textContent = cfg.enabled ? 'iPad Sync: Live' : 'iPad Sync';
+    if (lbl) lbl.textContent = cfg.enabled ? (cfg.p2pConnected ? 'iPad Sync: Live ⚡' : 'iPad Sync: Live') : 'iPad Sync';
     btn.title = cfg.enabled
-      ? 'Broadcasting questions to your iPad (enable PC Sync on your iPad to follow). Click to pause.'
+      ? (cfg.p2pConnected
+        ? 'Instant Direct P2P Connected — broadcasting questions directly to your iPad.'
+        : 'Broadcasting questions to your iPad (enable PC Sync on your iPad to follow). Click to pause.')
       : 'Click to push your current question & highlight live iPad sync on this Computer.';
+  }
+  const modeEl = document.getElementById('comp-sync-transport-line');
+  if (modeEl) {
+    modeEl.textContent = cfg.p2pConnected
+      ? 'Speed: Instant Direct P2P Connected ⚡ (~5–35ms)'
+      : 'Speed: Fast Live Beacon (~0.4s) · Connecting P2P…';
   }
 }
 
@@ -1520,6 +1539,14 @@ async function applyIncomingComputerQuestion(qid, qts = '', { forceOpen = false,
   }
   _lastFollowedQid = qid;
   if (qts) _lastFollowedTs = qts;
+  // Preload primary scan in parallel with Solve navigation
+  api(`/api/questions/${encodeURIComponent(qid)}`).then((q) => {
+    const s = getQuestionScans(q)[0];
+    if (s) {
+      const img = new Image();
+      img.src = resolveScanUrl(s);
+    }
+  }).catch(() => {});
   const wasFs = document.body.classList.contains('q-fullscreen-mode');
   const pushHist = state.currentView !== 'solve';
   _followingNavInFlight = true;
@@ -1792,6 +1819,7 @@ function startAutoSync() {
       return;
     }
     if (msg.asset_hash) _syncAssetHash = msg.asset_hash;
+    if (typeof msg.rtc_connected === 'boolean') syncComputerSyncButtonUi();
 
     if (msg.active_question_id) {
       const cfg = getComputerSyncConfig();
@@ -2258,6 +2286,9 @@ async function showIpadConnectModal() {
             </div>
             <div class="muted" id="comp-sync-active-line" style="font-size:12px;margin-top:4px;">
               Active synced question: <code>${escHtml(activeQLabel)}</code>
+            </div>
+            <div class="muted" id="comp-sync-transport-line" style="font-size:11.5px;margin-top:2px;">
+              ${compCfg.p2pConnected ? 'Speed: Instant Direct P2P Connected ⚡ (~5–35ms)' : 'Speed: Fast Live Beacon (~0.4s) · Connecting P2P…'}
             </div>
           </div>
           <div class="flex gap-2 wrap">

@@ -497,11 +497,95 @@ export function broadcastLocalSync(patch = {}) {
   };
   try { bc?.postMessage(msg); } catch (_) {}
   try { localStorage.setItem(LS_EVENT_KEY, JSON.stringify(msg)); } catch (_) {}
+  // BroadcastChannel & window 'storage' events never fire in the originating tab,
+  // so notify in-process listeners immediately for 0ms WebRTC / fast-beacon delivery.
+  syncListeners.forEach((cb) => { try { cb(msg); } catch (_) {} });
 }
 
 // ---------------------------------------------------------------------------
 // Device-Local Computer -> iPad Live Question Sync Config (never Gist-synced)
 // ---------------------------------------------------------------------------
+const _rtcState = {
+  p2pConnected: false,
+  followerPc: null,
+  followerDc: null,
+  currentOfferId: '',
+  lastOfferAt: 0,
+  senderPc: null,
+  senderDc: null,
+  lastAnsweredOfferId: '',
+  offerPollTimer: null,
+  offerPolling: false,
+  enabledOverride: true,
+};
+
+const _liveBeaconState = {
+  beaconCid: 0,
+  offerCid: 0,
+  cachedGistId: '',
+  beaconEtag: '',
+  offerEtag: '',
+  lastDiscoverBeaconAt: 0,
+  lastDiscoverOfferAt: 0,
+  pushing: false,
+  pendingPush: false,
+  latestQid: '',
+  latestTs: '',
+  latestAnswer: undefined,
+  pullPromise: null,
+};
+
+const RTC_CFG = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+
+function isIsoTsNewer(cand, cur) {
+  if (!cand) return false;
+  if (!cur) return true;
+  const pa = Date.parse(cand);
+  const pb = Date.parse(cur);
+  if (Number.isFinite(pa) && Number.isFinite(pb)) return pa > pb;
+  return String(cand) > String(cur);
+}
+
+function preloadQuestionPrimaryScan(qid) {
+  if (!qid || !mem.qMap) return;
+  const q = mem.qMap.get(qid);
+  if (!q) return;
+  const rel = (q.full_scan_images && q.full_scan_images[0])
+    || (q.crop_images && q.crop_images[0])
+    || '';
+  if (!rel) return;
+  const cleaned = String(rel).replace(/^\/+/, '');
+  let u = '';
+  if (isStaticOrigin() || !mem.backendReachable) {
+    u = cleaned.startsWith('diagrams/') ? `${BASE_URL}data/${cleaned}` : `${BASE_URL}data/crops/${cleaned.replace(/^crops\//, '')}`;
+  } else {
+    u = cleaned.startsWith('diagrams/') ? `/api/${cleaned}` : `/api/crops/${cleaned.replace(/^crops\//, '')}`;
+  }
+  try {
+    const img = new Image();
+    img.src = u;
+  } catch (_) {}
+}
+
+function nowIsoMs() {
+  return new Date().toISOString();
+}
+
+function nextMonotonicActiveTs(curTs = '') {
+  let ts = nowIsoMs();
+  if (curTs && !isIsoTsNewer(ts, curTs)) {
+    const parsed = Date.parse(curTs);
+    if (Number.isFinite(parsed)) {
+      ts = new Date(parsed + 1).toISOString();
+    }
+  }
+  if (curTs && ts <= curTs) {
+    const parsed = Date.parse(ts);
+    ts = Number.isFinite(parsed) ? new Date(parsed + 1000).toISOString() : ts;
+  }
+  return ts;
+}
+
 export function isTouchTabletDevice() {
   const ua = navigator.userAgent || '';
   return /iPad|iPhone|iPod|Android/i.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/i.test(ua));
@@ -526,6 +610,7 @@ export function getComputerSyncConfig() {
     effectiveRole,
     senderShouldPublish: effectiveRole === 'sender' && rawState !== '0',
     followerShouldFollow: effectiveRole === 'follower' && rawState === '1',
+    p2pConnected: Boolean(_rtcState.p2pConnected),
   };
 }
 
@@ -538,7 +623,15 @@ export function setComputerSyncConfig(patch = {}) {
       localStorage.setItem(LS_COMP_SYNC_ROLE_KEY, patch.rolePref);
     }
   } catch (_) {}
-  return getComputerSyncConfig();
+  const cfg = getComputerSyncConfig();
+  if (!cfg.followerShouldFollow && _rtcState.followerPc) {
+    try { _rtcState.followerDc?.close(); } catch (_) {}
+    try { _rtcState.followerPc.close(); } catch (_) {}
+    _rtcState.followerPc = null;
+    _rtcState.followerDc = null;
+    _rtcState.p2pConnected = false;
+  }
+  return cfg;
 }
 
 export function getActiveSyncedQuestion() {
@@ -546,6 +639,28 @@ export function getActiveSyncedQuestion() {
     question_id: mem.activeQid || '',
     active_question_ts: _cloudState.activeQidTs || '',
   };
+}
+
+export function sendRtcQuestionInstant(qid, ts) {
+  const dc = _rtcState.senderDc;
+  if (!dc || dc.readyState !== 'open' || !qid) return false;
+  try {
+    dc.send(JSON.stringify({ type: 'q', q: qid, ts: ts || nowIsoMs() }));
+    return true;
+  } catch (_) {
+    return false;
+  }
+}
+
+export function publishActiveQuestionInstant(qid, { forceTs = false } = {}) {
+  if (!qid) return { ts: '', sentP2p: false };
+  const ts = (qid === mem.activeQid && !forceTs && _cloudState.activeQidTs)
+    ? _cloudState.activeQidTs
+    : nextMonotonicActiveTs(_cloudState.activeQidTs);
+  // Send synchronously over WebRTC P2P at t=0ms without mutating mem.activeQid,
+  // so the immediately following POST /api/board/active still commits & fires the SQL beacon.
+  const sentP2p = sendRtcQuestionInstant(qid, ts);
+  return { ts, sentP2p };
 }
 
 // ---------------------------------------------------------------------------
@@ -685,11 +800,11 @@ function startStaticImageObserver() {
         }
         return;
       }
-      const { toast } = await import('./app.js?v=20261229155745');
+      const { toast } = await import('./app.js?v=20261229202514');
       toast('Official PDF file is not available in static archive.');
     } catch (err) {
       try {
-        const { toast } = await import('./app.js?v=20261229155745');
+        const { toast } = await import('./app.js?v=20261229202514');
         toast(err?.message || 'Could not open PDF.');
       } catch (_) {}
     } finally {
@@ -3149,7 +3264,7 @@ async function handleApiLocally(urlStr, opts = {}) {
       level_heading: body.level_heading || '',
       preserve_order: Boolean(body.question_ids?.length),
     };
-    const { generateOnlinePdfBytes } = await import('./online_pdf_builder.js?v=20261229155745');
+    const { generateOnlinePdfBytes } = await import('./online_pdf_builder.js?v=20261229202514');
     const pdfBytes = await generateOnlinePdfBytes(spec.questions, exportMeta);
     return new Response(new Blob([pdfBytes], { type: 'application/pdf' }), {
       status: 200,
@@ -3164,7 +3279,7 @@ async function handleApiLocally(urlStr, opts = {}) {
       return jsonResp({ error: 'No questions found for worksheet PDF.' }, 404);
     }
     const exportMeta = { title: body.title || 'kmaths Worksheet', ...body, preserve_order: true };
-    const { generateOnlinePdfBytes } = await import('./online_pdf_builder.js?v=20261229155745');
+    const { generateOnlinePdfBytes } = await import('./online_pdf_builder.js?v=20261229202514');
     const pdfBytes = await generateOnlinePdfBytes(qs, exportMeta);
     return new Response(new Blob([pdfBytes], { type: 'application/pdf' }), {
       status: 200,
@@ -3292,12 +3407,11 @@ async function handleApiLocally(urlStr, opts = {}) {
     const body = await parseBody(opts);
     const qid = (body.question_id || '').trim();
     const forceTs = Boolean(body.force_ts);
-    if (qid && (qid !== mem.activeQid || forceTs)) {
-      let ts = nowIso();
-      if (_cloudState.activeQidTs && ts <= _cloudState.activeQidTs) {
-        const parsed = Date.parse(_cloudState.activeQidTs);
-        ts = Number.isFinite(parsed) ? new Date(parsed + 1000).toISOString() : ts;
-      }
+    const givenTs = (body.active_question_ts || '').trim();
+    if (qid && (qid !== mem.activeQid || forceTs || (givenTs && isIsoTsNewer(givenTs, _cloudState.activeQidTs)))) {
+      const ts = (givenTs && isIsoTsNewer(givenTs, _cloudState.activeQidTs))
+        ? givenTs
+        : nextMonotonicActiveTs(_cloudState.activeQidTs);
       mem.activeQid = qid;
       _cloudState.activeQidTs = ts;
       try {
@@ -3307,14 +3421,18 @@ async function handleApiLocally(urlStr, opts = {}) {
       mem.boardRev += 1;
       broadcastLocalSync({ active_question_id: qid, active_question_ts: ts, board_rev: mem.boardRev });
       if (isStaticOrigin()) {
-        scheduleCloudPush(260);
+        // 0ms instant P2P send (if not already sent) + 0ms SQL Gist comment beacon (no 332KB pre-pull or commit!)
+        if (!body.rtc_already_sent) sendRtcQuestionInstant(qid, ts);
+        pushLiveBeaconDirect(qid, ts).catch(() => {});
+        // Keep full 332KB kmaths_sync_state.json lazily consistent
+        scheduleCloudPush(8000);
         if (mem.activeAccount?.is_owner) {
           const ctrl = new AbortController();
           const tid = setTimeout(() => ctrl.abort(), 1000);
           rawFetch('http://127.0.0.1:5050/api/board/active', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ question_id: qid, active_question_ts: ts }),
+            body: JSON.stringify({ question_id: qid, active_question_ts: ts, skip_cloud_beacon: true }),
             signal: ctrl.signal,
           }).then(() => clearTimeout(tid)).catch(() => clearTimeout(tid));
         }
@@ -4127,10 +4245,427 @@ function scheduleCloudPush(delayMs = 1100) {
   }, Math.max(80, delayMs));
 }
 
+// ---------------------------------------------------------------------------
+// Fast SQL Gist Comment Beacon (1.4KB, 0ms debounce, 304 = 0 quota)
+// + Native Browser WebRTC P2P RTCDataChannel (~5-35ms direct push)
+// ---------------------------------------------------------------------------
+function loadBeaconCidCache(gistId) {
+  if (!gistId) return;
+  if (_liveBeaconState.cachedGistId === gistId) return;
+  _liveBeaconState.cachedGistId = gistId;
+  _liveBeaconState.beaconCid = 0;
+  _liveBeaconState.offerCid = 0;
+  _liveBeaconState.beaconEtag = '';
+  _liveBeaconState.offerEtag = '';
+  try {
+    const raw = localStorage.getItem(`kmaths_beacon_cids::${gistId}`);
+    if (raw) {
+      const obj = JSON.parse(raw);
+      if (obj?.beaconCid) _liveBeaconState.beaconCid = Number(obj.beaconCid) || 0;
+      if (obj?.offerCid) _liveBeaconState.offerCid = Number(obj.offerCid) || 0;
+    }
+  } catch (_) {}
+}
+
+function saveBeaconCidCache(gistId) {
+  if (!gistId) return;
+  try {
+    localStorage.setItem(`kmaths_beacon_cids::${gistId}`, JSON.stringify({
+      beaconCid: _liveBeaconState.beaconCid || 0,
+      offerCid: _liveBeaconState.offerCid || 0,
+    }));
+  } catch (_) {}
+}
+
+async function ensureGistBeaconCid(markerKey, createIfMissing = true) {
+  const creds = getCloudCreds();
+  if (!creds || navigator.onLine === false) return 0;
+  loadBeaconCidCache(creds.gist_id);
+  const isBeacon = markerKey === 'kmaths_live_beacon_v1';
+  const curCid = isBeacon ? _liveBeaconState.beaconCid : _liveBeaconState.offerCid;
+  if (curCid) return curCid;
+
+  const now = Date.now();
+  const lastAt = isBeacon ? _liveBeaconState.lastDiscoverBeaconAt : _liveBeaconState.lastDiscoverOfferAt;
+  if (!createIfMissing && (now - lastAt) < 4000) return 0;
+  if (isBeacon) _liveBeaconState.lastDiscoverBeaconAt = now;
+  else _liveBeaconState.lastDiscoverOfferAt = now;
+
+  const headers = {
+    Authorization: `Bearer ${creds.token}`,
+    Accept: 'application/vnd.github+json',
+  };
+  try {
+    const listRes = await rawFetch(`https://api.github.com/gists/${creds.gist_id}/comments?per_page=60`, { headers, cache: 'no-store' });
+    if (listRes.ok) {
+      const comments = await listRes.json();
+      if (Array.isArray(comments)) {
+        const matches = [];
+        for (const c of comments) {
+          const bs = (c?.body || '').trim();
+          if (!bs.startsWith('{')) continue;
+          try {
+            const obj = JSON.parse(bs);
+            if (obj && obj[markerKey] === 1 && c.id) matches.push(Number(c.id));
+          } catch (_) {}
+        }
+        if (matches.length) {
+          const chosen = Math.min(...matches);
+          if (isBeacon) _liveBeaconState.beaconCid = chosen;
+          else _liveBeaconState.offerCid = chosen;
+          saveBeaconCidCache(creds.gist_id);
+          return chosen;
+        }
+      }
+    }
+    if (!createIfMissing) return 0;
+    const cRes = await rawFetch(`https://api.github.com/gists/${creds.gist_id}/comments`, {
+      method: 'POST',
+      headers: { ...headers, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ body: JSON.stringify({ [markerKey]: 1 }) }),
+    });
+    if (cRes.ok) {
+      const created = await cRes.json();
+      const cid = Number(created?.id || 0);
+      if (cid) {
+        if (isBeacon) _liveBeaconState.beaconCid = cid;
+        else _liveBeaconState.offerCid = cid;
+        saveBeaconCidCache(creds.gist_id);
+        return cid;
+      }
+    }
+  } catch (_) {}
+  return 0;
+}
+
+function applyFastIncomingQuestion(qid, ts, via = 'beacon') {
+  const cleanQid = (qid || '').trim();
+  if (!cleanQid) return false;
+  const cleanTs = (ts || '').trim();
+  if (!isIsoTsNewer(cleanTs, _cloudState.activeQidTs) && !(!_cloudState.activeQidTs && cleanQid !== mem.activeQid)) {
+    return false;
+  }
+  mem.activeQid = cleanQid;
+  _cloudState.activeQidTs = cleanTs || nowIsoMs();
+  try {
+    localStorage.setItem(LS_ACTIVE_QID_KEY, mem.activeQid);
+    localStorage.setItem(LS_ACTIVE_QTS_KEY, _cloudState.activeQidTs);
+  } catch (_) {}
+  mem.boardRev += 1;
+  preloadQuestionPrimaryScan(mem.activeQid);
+  broadcastLocalSync({
+    active_question_id: mem.activeQid,
+    active_question_ts: _cloudState.activeQidTs,
+    board_rev: mem.boardRev,
+    via,
+  });
+  return true;
+}
+
+export async function pushLiveBeaconDirect(qid, ts, rtcAnswer = undefined) {
+  const creds = getCloudCreds();
+  if (!creds || navigator.onLine === false) return false;
+  if (qid !== undefined) _liveBeaconState.latestQid = qid || '';
+  if (ts !== undefined) _liveBeaconState.latestTs = ts || '';
+  if (rtcAnswer !== undefined) _liveBeaconState.latestAnswer = rtcAnswer;
+
+  if (_liveBeaconState.pushing) {
+    _liveBeaconState.pendingPush = true;
+    return true;
+  }
+  _liveBeaconState.pushing = true;
+  try {
+    do {
+      _liveBeaconState.pendingPush = false;
+      const bodyObj = {
+        kmaths_live_beacon_v1: 1,
+        q: _liveBeaconState.latestQid || mem.activeQid || '',
+        ts: _liveBeaconState.latestTs || _cloudState.activeQidTs || '',
+      };
+      if (_liveBeaconState.latestAnswer !== undefined) {
+        bodyObj.rtc_answer = _liveBeaconState.latestAnswer;
+      }
+      let cid = await ensureGistBeaconCid('kmaths_live_beacon_v1', true);
+      if (!cid) return false;
+      const doPatch = (targetCid) => rawFetch(`https://api.github.com/gists/${creds.gist_id}/comments/${targetCid}`, {
+        method: 'PATCH',
+        headers: {
+          Authorization: `Bearer ${creds.token}`,
+          Accept: 'application/vnd.github+json',
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ body: JSON.stringify(bodyObj) }),
+      });
+      let res = await doPatch(cid);
+      if (res.status === 404) {
+        _liveBeaconState.beaconCid = 0;
+        saveBeaconCidCache(creds.gist_id);
+        cid = await ensureGistBeaconCid('kmaths_live_beacon_v1', true);
+        if (cid) res = await doPatch(cid);
+      }
+      if (res && res.ok) {
+        const et = res.headers.get('ETag');
+        if (et) _liveBeaconState.beaconEtag = et;
+      }
+    } while (_liveBeaconState.pendingPush);
+    return true;
+  } catch (_) {
+    return false;
+  } finally {
+    _liveBeaconState.pushing = false;
+  }
+}
+
+export async function pullLiveBeaconDirect(force = false) {
+  const creds = getCloudCreds();
+  if (!creds || navigator.onLine === false) return null;
+  if (_liveBeaconState.pullPromise) return _liveBeaconState.pullPromise;
+  _liveBeaconState.pullPromise = (async () => {
+    try {
+      const cid = await ensureGistBeaconCid('kmaths_live_beacon_v1', false);
+      if (!cid) return null;
+      const headers = {
+        Authorization: `Bearer ${creds.token}`,
+        Accept: 'application/vnd.github+json',
+      };
+      if (!force && _liveBeaconState.beaconEtag) headers['If-None-Match'] = _liveBeaconState.beaconEtag;
+      const res = await rawFetch(`https://api.github.com/gists/${creds.gist_id}/comments/${cid}`, { headers, cache: 'no-store' });
+      if (res.status === 304) return null;
+      if (res.status === 404) {
+        _liveBeaconState.beaconCid = 0;
+        _liveBeaconState.beaconEtag = '';
+        saveBeaconCidCache(creds.gist_id);
+        return null;
+      }
+      if (!res.ok) return null;
+      const et = res.headers.get('ETag');
+      if (et) _liveBeaconState.beaconEtag = et;
+      const comment = await res.json();
+      const bs = (comment?.body || '').trim();
+      if (!bs.startsWith('{')) return null;
+      const obj = JSON.parse(bs);
+      if (obj?.rtc_answer) {
+        onIncomingRtcAnswer(obj.rtc_answer).catch(() => {});
+      }
+      if (obj?.q) {
+        applyFastIncomingQuestion(obj.q, obj.ts || '', 'beacon');
+      }
+      return obj;
+    } catch (_) {
+      return null;
+    } finally {
+      _liveBeaconState.pullPromise = null;
+    }
+  })();
+  return _liveBeaconState.pullPromise;
+}
+
+function gatherCompleteOrTimeout(pc, timeoutMs = 750) {
+  if (!pc || pc.iceGatheringState === 'complete') return Promise.resolve();
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      try { pc.removeEventListener('icegatheringstatechange', onState); } catch (_) {}
+      clearTimeout(tid);
+      resolve();
+    };
+    const onState = () => {
+      if (pc.iceGatheringState === 'complete') finish();
+    };
+    pc.addEventListener('icegatheringstatechange', onState);
+    const tid = setTimeout(finish, timeoutMs);
+  });
+}
+
+async function onIncomingRtcAnswer(ans) {
+  if (!ans || !ans.sdp || ans.offer_id !== _rtcState.currentOfferId) return;
+  const pc = _rtcState.followerPc;
+  if (!pc || pc.signalingState !== 'have-local-offer') return;
+  try {
+    await pc.setRemoteDescription({ type: 'answer', sdp: ans.sdp });
+  } catch (_) {}
+}
+
+async function ensureFollowerRtcOffer() {
+  if (typeof RTCPeerConnection === 'undefined') return;
+  const cfg = getComputerSyncConfig();
+  if (!cfg.followerShouldFollow || document.visibilityState !== 'visible') return;
+  if (!isStaticOrigin() || !getCloudCreds()) return;
+  if (_rtcState.p2pConnected) return;
+  const existing = _rtcState.followerPc;
+  if (existing && (existing.connectionState === 'connected' || existing.connectionState === 'connecting')) {
+    if (Date.now() - _rtcState.lastOfferAt < 18000) return;
+  }
+  if (Date.now() - _rtcState.lastOfferAt < 18000) return;
+  _rtcState.lastOfferAt = Date.now();
+
+  try {
+    if (_rtcState.followerDc) { try { _rtcState.followerDc.close(); } catch (_) {} }
+    if (_rtcState.followerPc) { try { _rtcState.followerPc.close(); } catch (_) {} }
+    const pc = new RTCPeerConnection(RTC_CFG);
+    const dc = pc.createDataChannel('kmaths_qsync', { ordered: true });
+    _rtcState.followerPc = pc;
+    _rtcState.followerDc = dc;
+    const offerId = makeUid('rtc');
+    _rtcState.currentOfferId = offerId;
+
+    const markClosed = () => {
+      if (_rtcState.followerPc !== pc) return;
+      if (_rtcState.p2pConnected) {
+        _rtcState.p2pConnected = false;
+        broadcastLocalSync({ rtc_connected: false });
+      }
+    };
+    dc.onopen = () => {
+      if (_rtcState.followerPc !== pc) return;
+      _rtcState.p2pConnected = true;
+      broadcastLocalSync({ rtc_connected: true });
+    };
+    dc.onclose = markClosed;
+    dc.onerror = markClosed;
+    dc.onmessage = (ev) => {
+      try {
+        const msg = JSON.parse(ev.data);
+        if (msg?.type === 'q' && msg.q) {
+          applyFastIncomingQuestion(msg.q, msg.ts || nowIsoMs(), 'webrtc');
+        }
+      } catch (_) {}
+    };
+    pc.onconnectionstatechange = () => {
+      if (['failed', 'disconnected', 'closed'].includes(pc.connectionState)) markClosed();
+    };
+
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    await gatherCompleteOrTimeout(pc, 750);
+    if (_rtcState.followerPc !== pc) return;
+    const creds = getCloudCreds();
+    if (!creds) return;
+    let cid = await ensureGistBeaconCid('kmaths_rtc_offer_v1', true);
+    if (!cid) return;
+    const offerPayload = {
+      kmaths_rtc_offer_v1: 1,
+      offer: { offer_id: offerId, ts: Date.now(), sdp: pc.localDescription.sdp },
+    };
+    const doPatch = (targetCid) => rawFetch(`https://api.github.com/gists/${creds.gist_id}/comments/${targetCid}`, {
+      method: 'PATCH',
+      headers: {
+        Authorization: `Bearer ${creds.token}`,
+        Accept: 'application/vnd.github+json',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ body: JSON.stringify(offerPayload) }),
+    });
+    let res = await doPatch(cid);
+    if (res.status === 404) {
+      _liveBeaconState.offerCid = 0;
+      saveBeaconCidCache(creds.gist_id);
+      cid = await ensureGistBeaconCid('kmaths_rtc_offer_v1', true);
+      if (cid) await doPatch(cid);
+    }
+  } catch (_) {}
+}
+
+async function pollAndAnswerRtcOffer() {
+  if (typeof RTCPeerConnection === 'undefined') return;
+  if (_rtcState.offerPolling || _rtcState.p2pConnected) return;
+  const cfg = getComputerSyncConfig();
+  if (!cfg.senderShouldPublish || document.visibilityState !== 'visible') return;
+  _rtcState.offerPolling = true;
+  try {
+    let offer = null;
+    if (isStaticOrigin()) {
+      const creds = getCloudCreds();
+      if (!creds || navigator.onLine === false) return;
+      const cid = await ensureGistBeaconCid('kmaths_rtc_offer_v1', false);
+      if (!cid) return;
+      const headers = {
+        Authorization: `Bearer ${creds.token}`,
+        Accept: 'application/vnd.github+json',
+      };
+      if (_liveBeaconState.offerEtag) headers['If-None-Match'] = _liveBeaconState.offerEtag;
+      const res = await rawFetch(`https://api.github.com/gists/${creds.gist_id}/comments/${cid}`, { headers, cache: 'no-store' });
+      if (res.status === 304) return;
+      if (res.status === 404) {
+        _liveBeaconState.offerCid = 0;
+        _liveBeaconState.offerEtag = '';
+        saveBeaconCidCache(creds.gist_id);
+        return;
+      }
+      if (!res.ok) return;
+      const et = res.headers.get('ETag');
+      if (et) _liveBeaconState.offerEtag = et;
+      const comment = await res.json();
+      const bs = (comment?.body || '').trim();
+      const parsed = bs.startsWith('{') ? JSON.parse(bs) : null;
+      offer = parsed?.offer || null;
+    } else if (mem.activeAccount?.is_owner) {
+      const res = await rawFetch('/api/live-rtc/offer', { cache: 'no-store' }).catch(() => null);
+      if (res && res.ok) {
+        const d = await res.json();
+        offer = d?.offer || null;
+      }
+    }
+    if (!offer || !offer.offer_id || !offer.sdp) return;
+    if (offer.offer_id === _rtcState.lastAnsweredOfferId) return;
+    if (offer.ts && (Date.now() - Number(offer.ts)) > 300000) return;
+    _rtcState.lastAnsweredOfferId = offer.offer_id;
+
+    if (_rtcState.senderDc) { try { _rtcState.senderDc.close(); } catch (_) {} }
+    if (_rtcState.senderPc) { try { _rtcState.senderPc.close(); } catch (_) {} }
+    const pc = new RTCPeerConnection(RTC_CFG);
+    _rtcState.senderPc = pc;
+    const markClosed = () => {
+      if (_rtcState.senderPc !== pc) return;
+      if (_rtcState.p2pConnected) {
+        _rtcState.p2pConnected = false;
+        broadcastLocalSync({ rtc_connected: false });
+      }
+    };
+    pc.ondatachannel = (ev) => {
+      const ch = ev.channel;
+      _rtcState.senderDc = ch;
+      ch.onopen = () => {
+        if (_rtcState.senderPc !== pc) return;
+        _rtcState.p2pConnected = true;
+        if (mem.activeQid) {
+          try { ch.send(JSON.stringify({ type: 'q', q: mem.activeQid, ts: _cloudState.activeQidTs || nowIso() })); } catch (_) {}
+        }
+        broadcastLocalSync({ rtc_connected: true });
+      };
+      ch.onclose = markClosed;
+      ch.onerror = markClosed;
+    };
+    pc.onconnectionstatechange = () => {
+      if (['failed', 'disconnected', 'closed'].includes(pc.connectionState)) markClosed();
+    };
+    await pc.setRemoteDescription({ type: 'offer', sdp: offer.sdp });
+    const ans = await pc.createAnswer();
+    await pc.setLocalDescription(ans);
+    await gatherCompleteOrTimeout(pc, 750);
+    const ansObj = { offer_id: offer.offer_id, ts: Date.now(), sdp: pc.localDescription.sdp };
+    if (isStaticOrigin()) {
+      await pushLiveBeaconDirect(mem.activeQid || '', _cloudState.activeQidTs || '', ansObj);
+    } else {
+      await rawFetch('/api/live-rtc/answer', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ rtc_answer: ansObj }),
+      }).catch(() => {});
+    }
+  } catch (_) {
+  } finally {
+    _rtcState.offerPolling = false;
+  }
+}
+
 export async function pollComputerQuestionNow() {
   if (isStaticOrigin()) {
     if (getCloudCreds()) {
-      await pullCloudGist(false).catch(() => false);
+      await pullLiveBeaconDirect(false).catch(() => null);
+      ensureFollowerRtcOffer().catch(() => {});
     }
     const savedPc = (() => {
       try { return (localStorage.getItem(LS_PC_URL_KEY) || '').trim().replace(/\/+$/, ''); } catch (_) { return ''; }
@@ -4139,26 +4674,14 @@ export async function pollComputerQuestionNow() {
     if (pcBase) {
       try {
         const ctrl = new AbortController();
-        const tid = setTimeout(() => ctrl.abort(), 1000);
+        const tid = setTimeout(() => ctrl.abort(), 800);
         const r = await rawFetch(`${pcBase}/api/sync-state`, { signal: ctrl.signal, cache: 'no-store' });
         clearTimeout(tid);
         if (r && r.ok) {
           const ss = await r.json();
           const rQid = (ss.active_question_id || '').trim();
           const rTs = (ss.active_question_ts || '').trim();
-          if (rQid && ((rTs && rTs > (_cloudState.activeQidTs || '')) || (!rTs && rQid !== mem.activeQid))) {
-            mem.activeQid = rQid;
-            _cloudState.activeQidTs = rTs || nowIso();
-            try {
-              localStorage.setItem(LS_ACTIVE_QID_KEY, mem.activeQid);
-              localStorage.setItem(LS_ACTIVE_QTS_KEY, _cloudState.activeQidTs);
-            } catch (_) {}
-            broadcastLocalSync({
-              active_question_id: mem.activeQid,
-              active_question_ts: _cloudState.activeQidTs,
-              board_rev: Number(ss.board_rev || (mem.boardRev + 1)),
-            });
-          }
+          if (rQid) applyFastIncomingQuestion(rQid, rTs, 'lan');
         }
       } catch (_) {}
     }
@@ -4192,12 +4715,33 @@ let _followerPollStarted = false;
 function startFollowerFastPollLoop() {
   if (_followerPollStarted) return;
   _followerPollStarted = true;
-  setInterval(() => {
+  const tick = async () => {
+    const cfg = getComputerSyncConfig();
+    if (cfg.followerShouldFollow && document.visibilityState === 'visible') {
+      await pollComputerQuestionNow().catch(() => {});
+    }
+    const nextMs = (cfg.followerShouldFollow && _rtcState.p2pConnected) ? 4500 : 650;
+    setTimeout(tick, nextMs);
+  };
+  setTimeout(tick, 400);
+
+  const wakeNow = () => {
     const cfg = getComputerSyncConfig();
     if (cfg.followerShouldFollow && document.visibilityState === 'visible') {
       pollComputerQuestionNow().catch(() => {});
     }
-  }, 2200);
+  };
+  window.addEventListener('focus', wakeNow);
+  window.addEventListener('pageshow', wakeNow);
+  document.addEventListener('visibilitychange', wakeNow);
+
+  // Sender polls for follower WebRTC offers while P2P isn't connected
+  setInterval(() => {
+    const cfg = getComputerSyncConfig();
+    if (cfg.senderShouldPublish && !_rtcState.p2pConnected && document.visibilityState === 'visible') {
+      pollAndAnswerRtcOffer().catch(() => {});
+    }
+  }, 3000);
 }
 
 let _cloudLoopStarted = false;
@@ -4348,4 +4892,7 @@ window.kmathsOffline = {
   setComputerSyncConfig,
   pollComputerQuestionNow,
   getActiveSyncedQuestion,
+  publishActiveQuestionInstant,
+  pushLiveBeaconDirect,
+  pullLiveBeaconDirect,
 };

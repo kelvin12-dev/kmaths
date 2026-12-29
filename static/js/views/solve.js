@@ -21,9 +21,9 @@ import {
   toast,
   toggleBookmark,
   trackLabel,
-} from '../app.js?v=20261229155745';
-import { isStaticOrigin } from '../offline_engine.js?v=20261229155745';
-import { copyImageUrlScreenshot, copyQuestionScreenshot } from '../screenshot_copy.js?v=20261229155745';
+} from '../app.js?v=20261229202514';
+import { isStaticOrigin } from '../offline_engine.js?v=20261229202514';
+import { copyImageUrlScreenshot, copyQuestionScreenshot } from '../screenshot_copy.js?v=20261229202514';
 
 let timerInterval = null;
 let timerVisHandler = null;
@@ -46,13 +46,13 @@ export async function renderSolveView(container, params = {}) {
     return;
   }
 
-  const q = await api(`/api/questions/${encodeURIComponent(qid)}`);
   const sourceMode = params.sourceMode || 'daily';
   if (sourceMode !== 'computer_sync') {
-    notifyActiveBoardQuestion(q.id);
+    notifyActiveBoardQuestion(qid);
   } else {
-    state.activeQuestionId = q.id;
+    state.activeQuestionId = qid;
   }
+  const q = await api(`/api/questions/${encodeURIComponent(qid)}`);
 
   let accumulatedMs = 0;
   let runStartedAt = Date.now();

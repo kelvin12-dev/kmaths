@@ -1,5 +1,5 @@
-import { api, diffLabel, escHtml, exportProgressCsv, ICONS, isBookmarked, openQuestionInSolve, saveViewStates, state, toast, toggleBookmark, trackLabel } from '../app.js?v=20261229155745';
-import { copyQuestionScreenshot } from '../screenshot_copy.js?v=20261229155745';
+import { api, diffLabel, escHtml, exportProgressCsv, ICONS, isBookmarked, openQuestionInSolve, saveViewStates, state, toast, toggleBookmark, trackLabel } from '../app.js?v=20261229202514';
+import { copyQuestionScreenshot } from '../screenshot_copy.js?v=20261229202514';
 
 export async function renderCompletedView(container, params = {}) {
   if (!state.completedState) {
