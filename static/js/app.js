@@ -1,19 +1,19 @@
 // Main SPA router, global state, KaTeX renderer, and UI helpers
 
-import { renderTodayView } from './views/today.js?v=20261229144631';
-import { renderSolveView } from './views/solve.js?v=20261229144631';
-import { renderSundayView } from './views/sunday.js?v=20261229144631';
-import { renderCompletedView } from './views/completed.js?v=20261229144631';
-import { renderFlashcardsView } from './views/flashcards.js?v=20261229144631';
-import { renderExploreView } from './views/explore.js?v=20261229144631';
-import { renderSiklosView } from './views/siklos.js?v=20261229144631';
-import { renderTextbooksView } from './views/textbooks.js?v=20261229144631';
-import { renderInterviewsView } from './views/interviews.js?v=20261229144631';
-import { renderPapersView } from './views/papers.js?v=20261229144631';
-import { renderTimedExamView } from './views/timed_exam.js?v=20261229144631';
-import { renderAnalyticsView } from './views/analytics.js?v=20261229144631';
-import { renderToolsView } from './views/tools.js?v=20261229144631';
-import { initPlumiShell } from './plumi_widgets.js?v=20261229144631';
+import { renderTodayView } from './views/today.js?v=20261229155352';
+import { renderSolveView } from './views/solve.js?v=20261229155352';
+import { renderSundayView } from './views/sunday.js?v=20261229155352';
+import { renderCompletedView } from './views/completed.js?v=20261229155352';
+import { renderFlashcardsView } from './views/flashcards.js?v=20261229155352';
+import { renderExploreView } from './views/explore.js?v=20261229155352';
+import { renderSiklosView } from './views/siklos.js?v=20261229155352';
+import { renderTextbooksView } from './views/textbooks.js?v=20261229155352';
+import { renderInterviewsView } from './views/interviews.js?v=20261229155352';
+import { renderPapersView } from './views/papers.js?v=20261229155352';
+import { renderTimedExamView } from './views/timed_exam.js?v=20261229155352';
+import { renderAnalyticsView } from './views/analytics.js?v=20261229155352';
+import { renderToolsView } from './views/tools.js?v=20261229155352';
+import { initPlumiShell } from './plumi_widgets.js?v=20261229155352';
 import {
   broadcastLocalSync,
   cacheOfflineSchoolPack,
@@ -31,7 +31,7 @@ import {
   pullCloudGist,
   pushCloudGist,
   syncWithPcNow,
-} from './offline_engine.js?v=20261229144631';
+} from './offline_engine.js?v=20261229155352';
 
 export const state = {
   bootstrap: null,

@@ -9,6 +9,9 @@ const LS_EVENT_KEY = 'kmaths_local_sync_evt';
 const LS_FORCE_KEY = 'kmaths_force_standalone';
 const LS_PC_URL_KEY = 'kmaths_remote_pc_url';
 const LS_ACTIVE_QID_KEY = 'kmaths_local_active_qid';
+const LS_ACTIVE_QTS_KEY = 'kmaths_local_active_qts';
+const LS_COMP_SYNC_KEY = 'kmaths_computer_sync_v1'; // null | '1' | '0'
+const LS_COMP_SYNC_ROLE_KEY = 'kmaths_computer_sync_role_v1'; // 'auto' | 'sender' | 'follower'
 const LS_CLOUD_KEY = 'kmaths_cloud_creds';
 const LS_CLOUD_KEY_PREFIX = 'kmaths_cloud_creds::';
 const LS_SESSION_KEY = 'kmaths_active_session_v1';
@@ -442,7 +445,12 @@ try {
     bc = new BroadcastChannel(BUS_NAME);
     bc.onmessage = (ev) => {
       const msg = ev.data || {};
-      if (msg.active_question_id) mem.activeQid = msg.active_question_id;
+      if (msg.active_question_id) {
+        if (!msg.active_question_ts || msg.active_question_ts >= (_cloudState.activeQidTs || '')) {
+          mem.activeQid = msg.active_question_id;
+          if (msg.active_question_ts) _cloudState.activeQidTs = msg.active_question_ts;
+        }
+      }
       if (msg.data_rev) mem.dataRev = Math.max(mem.dataRev, msg.data_rev);
       if (msg.board_rev) mem.boardRev = Math.max(mem.boardRev, msg.board_rev);
       syncListeners.forEach((cb) => { try { cb(msg); } catch (_) {} });
@@ -454,7 +462,12 @@ window.addEventListener('storage', (ev) => {
   if (ev.key === LS_EVENT_KEY && ev.newValue) {
     try {
       const msg = JSON.parse(ev.newValue);
-      if (msg.active_question_id) mem.activeQid = msg.active_question_id;
+      if (msg.active_question_id) {
+        if (!msg.active_question_ts || msg.active_question_ts >= (_cloudState.activeQidTs || '')) {
+          mem.activeQid = msg.active_question_id;
+          if (msg.active_question_ts) _cloudState.activeQidTs = msg.active_question_ts;
+        }
+      }
       syncListeners.forEach((cb) => { try { cb(msg); } catch (_) {} });
     } catch (_) {}
   }
@@ -470,8 +483,13 @@ export function broadcastLocalSync(patch = {}) {
     mem.activeQid = patch.active_question_id;
     try { localStorage.setItem(LS_ACTIVE_QID_KEY, mem.activeQid); } catch (_) {}
   }
+  if (patch.active_question_ts) {
+    _cloudState.activeQidTs = patch.active_question_ts;
+    try { localStorage.setItem(LS_ACTIVE_QTS_KEY, _cloudState.activeQidTs); } catch (_) {}
+  }
   const msg = {
     active_question_id: mem.activeQid,
+    active_question_ts: _cloudState.activeQidTs || '',
     data_rev: mem.dataRev,
     board_rev: mem.boardRev,
     ts: Date.now(),
@@ -479,6 +497,55 @@ export function broadcastLocalSync(patch = {}) {
   };
   try { bc?.postMessage(msg); } catch (_) {}
   try { localStorage.setItem(LS_EVENT_KEY, JSON.stringify(msg)); } catch (_) {}
+}
+
+// ---------------------------------------------------------------------------
+// Device-Local Computer -> iPad Live Question Sync Config (never Gist-synced)
+// ---------------------------------------------------------------------------
+export function isTouchTabletDevice() {
+  const ua = navigator.userAgent || '';
+  return /iPad|iPhone|iPod|Android/i.test(ua) || (navigator.maxTouchPoints > 1 && /Macintosh/i.test(ua));
+}
+
+export function getComputerSyncConfig() {
+  let rawState = null;
+  let rolePref = 'auto';
+  try {
+    rawState = localStorage.getItem(LS_COMP_SYNC_KEY);
+    const rp = localStorage.getItem(LS_COMP_SYNC_ROLE_KEY);
+    if (rp === 'auto' || rp === 'sender' || rp === 'follower') rolePref = rp;
+  } catch (_) {}
+  const effectiveRole = (rolePref === 'sender' || rolePref === 'follower')
+    ? rolePref
+    : (isTouchTabletDevice() ? 'follower' : 'sender');
+  const enabled = rawState === '1';
+  return {
+    enabled,
+    rawState,
+    rolePref,
+    effectiveRole,
+    senderShouldPublish: effectiveRole === 'sender' && rawState !== '0',
+    followerShouldFollow: effectiveRole === 'follower' && rawState === '1',
+  };
+}
+
+export function setComputerSyncConfig(patch = {}) {
+  try {
+    if (patch.enabled !== undefined) {
+      localStorage.setItem(LS_COMP_SYNC_KEY, patch.enabled ? '1' : '0');
+    }
+    if (patch.rolePref !== undefined && (patch.rolePref === 'auto' || patch.rolePref === 'sender' || patch.rolePref === 'follower')) {
+      localStorage.setItem(LS_COMP_SYNC_ROLE_KEY, patch.rolePref);
+    }
+  } catch (_) {}
+  return getComputerSyncConfig();
+}
+
+export function getActiveSyncedQuestion() {
+  return {
+    question_id: mem.activeQid || '',
+    active_question_ts: _cloudState.activeQidTs || '',
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -618,11 +685,11 @@ function startStaticImageObserver() {
         }
         return;
       }
-      const { toast } = await import('./app.js?v=20261229144631');
+      const { toast } = await import('./app.js?v=20261229155352');
       toast('Official PDF file is not available in static archive.');
     } catch (err) {
       try {
-        const { toast } = await import('./app.js?v=20261229144631');
+        const { toast } = await import('./app.js?v=20261229155352');
         toast(err?.message || 'Could not open PDF.');
       } catch (_) {}
     } finally {
@@ -2425,6 +2492,7 @@ async function handleApiLocally(urlStr, opts = {}) {
       data_rev: mem.dataRev,
       board_rev: mem.boardRev,
       active_question_id: mem.activeQid,
+      active_question_ts: _cloudState.activeQidTs || '',
     });
   }
 
@@ -3081,7 +3149,7 @@ async function handleApiLocally(urlStr, opts = {}) {
       level_heading: body.level_heading || '',
       preserve_order: Boolean(body.question_ids?.length),
     };
-    const { generateOnlinePdfBytes } = await import('./online_pdf_builder.js?v=20261229144631');
+    const { generateOnlinePdfBytes } = await import('./online_pdf_builder.js?v=20261229155352');
     const pdfBytes = await generateOnlinePdfBytes(spec.questions, exportMeta);
     return new Response(new Blob([pdfBytes], { type: 'application/pdf' }), {
       status: 200,
@@ -3096,7 +3164,7 @@ async function handleApiLocally(urlStr, opts = {}) {
       return jsonResp({ error: 'No questions found for worksheet PDF.' }, 404);
     }
     const exportMeta = { title: body.title || 'kmaths Worksheet', ...body, preserve_order: true };
-    const { generateOnlinePdfBytes } = await import('./online_pdf_builder.js?v=20261229144631');
+    const { generateOnlinePdfBytes } = await import('./online_pdf_builder.js?v=20261229155352');
     const pdfBytes = await generateOnlinePdfBytes(qs, exportMeta);
     return new Response(new Blob([pdfBytes], { type: 'application/pdf' }), {
       status: 200,
@@ -3223,14 +3291,37 @@ async function handleApiLocally(urlStr, opts = {}) {
   if (path === '/api/board/active' && method === 'POST') {
     const body = await parseBody(opts);
     const qid = (body.question_id || '').trim();
-    if (qid && qid !== mem.activeQid) {
+    const forceTs = Boolean(body.force_ts);
+    if (qid && (qid !== mem.activeQid || forceTs)) {
+      const ts = nowIso();
       mem.activeQid = qid;
-      _cloudState.activeQidTs = nowIso();
+      _cloudState.activeQidTs = ts;
+      try {
+        localStorage.setItem(LS_ACTIVE_QID_KEY, qid);
+        localStorage.setItem(LS_ACTIVE_QTS_KEY, ts);
+      } catch (_) {}
       mem.boardRev += 1;
-      broadcastLocalSync({ active_question_id: qid, board_rev: mem.boardRev });
-      if (isStaticOrigin()) scheduleCloudPush();
+      broadcastLocalSync({ active_question_id: qid, active_question_ts: ts, board_rev: mem.boardRev });
+      if (isStaticOrigin()) {
+        scheduleCloudPush(260);
+        if (mem.activeAccount?.is_owner) {
+          const ctrl = new AbortController();
+          const tid = setTimeout(() => ctrl.abort(), 1000);
+          rawFetch('http://127.0.0.1:5050/api/board/active', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ question_id: qid, active_question_ts: ts }),
+            signal: ctrl.signal,
+          }).then(() => clearTimeout(tid)).catch(() => clearTimeout(tid));
+        }
+      }
     }
-    return jsonResp({ ok: true, active_question_id: mem.activeQid, board_rev: mem.boardRev });
+    return jsonResp({
+      ok: true,
+      active_question_id: mem.activeQid,
+      active_question_ts: _cloudState.activeQidTs || '',
+      board_rev: mem.boardRev,
+    });
   }
 
   if (path === '/api/board/session') {
@@ -3583,9 +3674,10 @@ const _cloudState = {
   lastPushedHash: '',
   lastSyncAt: '',
   lastError: '',
-  activeQidTs: '',
+  activeQidTs: (() => { try { return localStorage.getItem(LS_ACTIVE_QTS_KEY) || ''; } catch (_) { return ''; } })(),
   pushTimer: null,
   syncing: false,
+  pendingFollowupPush: false,
 };
 
 function getCloudCreds(accountId = mem.activeAccount?.id || 'guest') {
@@ -3895,10 +3987,13 @@ function mergeRemoteTablesIntoLocal(remoteTables = {}, remActiveQid = '', remAct
   }
   mem.tables.reported_issues = Array.from(riMap.values());
 
-  if (remActiveQid && remActiveTs > (_cloudState.activeQidTs || '') && remActiveQid !== mem.activeQid) {
+  if (remActiveQid && ((remActiveTs && remActiveTs > (_cloudState.activeQidTs || '')) || (!_cloudState.activeQidTs && remActiveQid !== mem.activeQid))) {
     mem.activeQid = remActiveQid;
-    _cloudState.activeQidTs = remActiveTs;
-    try { localStorage.setItem(LS_ACTIVE_QID_KEY, mem.activeQid); } catch (_) {}
+    _cloudState.activeQidTs = remActiveTs || nowIso();
+    try {
+      localStorage.setItem(LS_ACTIVE_QID_KEY, mem.activeQid);
+      localStorage.setItem(LS_ACTIVE_QTS_KEY, _cloudState.activeQidTs);
+    } catch (_) {}
     boardChanged = true;
   }
 
@@ -3949,21 +4044,31 @@ export async function pullCloudGist(force = false) {
     await saveUserTablesToIdb(false);
     if (changed) mem.dataRev += 1;
     if (boardChanged) mem.boardRev += 1;
-    broadcastLocalSync({ data_rev: mem.dataRev, board_rev: mem.boardRev, active_question_id: mem.activeQid });
+    broadcastLocalSync({
+      data_rev: mem.dataRev,
+      board_rev: mem.boardRev,
+      active_question_id: mem.activeQid,
+      active_question_ts: _cloudState.activeQidTs || '',
+    });
   }
   return changed || boardChanged;
 }
 
 export async function pushCloudGist() {
   const creds = getCloudCreds();
-  if (!creds || navigator.onLine === false || _cloudState.syncing) return false;
+  if (!creds || navigator.onLine === false) return false;
+  if (_cloudState.syncing) {
+    _cloudState.pendingFollowupPush = true;
+    return false;
+  }
   _cloudState.syncing = true;
   try {
     // Pull & merge remote updates first so we never clobber PC edits
     await pullCloudGist(false).catch(() => {});
     const safeSettings = (mem.tables.settings || []).filter((s) => s.key !== 'ai_api_key' && s.key !== 'theme');
     const tables = { ...mem.tables, settings: safeSettings };
-    const sigStr = JSON.stringify({ tables, active_question_id: mem.activeQid });
+    const activeTs = _cloudState.activeQidTs || '';
+    const sigStr = JSON.stringify({ tables, active_question_id: mem.activeQid, active_question_ts: activeTs });
     if (sigStr === _cloudState.lastPushedHash && !mem.outboxDirty) {
       return false;
     }
@@ -3973,7 +4078,7 @@ export async function pushCloudGist() {
       source: 'web',
       updated_at: nowIso(),
       active_question_id: mem.activeQid || '',
-      active_question_ts: _cloudState.activeQidTs || nowIso(),
+      active_question_ts: activeTs || nowIso(),
       tables,
     };
 
@@ -4002,16 +4107,93 @@ export async function pushCloudGist() {
     return false;
   } finally {
     _cloudState.syncing = false;
+    if (_cloudState.pendingFollowupPush) {
+      _cloudState.pendingFollowupPush = false;
+      scheduleCloudPush(220);
+    }
   }
 }
 
-function scheduleCloudPush() {
+function scheduleCloudPush(delayMs = 1100) {
   if (!getCloudCreds()) return;
   if (_cloudState.pushTimer) clearTimeout(_cloudState.pushTimer);
   _cloudState.pushTimer = setTimeout(() => {
     _cloudState.pushTimer = null;
     pushCloudGist();
-  }, 1100);
+  }, Math.max(80, delayMs));
+}
+
+export async function pollComputerQuestionNow() {
+  if (isStaticOrigin()) {
+    if (getCloudCreds()) {
+      await pullCloudGist(false).catch(() => false);
+    }
+    const savedPc = (() => {
+      try { return (localStorage.getItem(LS_PC_URL_KEY) || '').trim().replace(/\/+$/, ''); } catch (_) { return ''; }
+    })();
+    const pcBase = savedPc || (mem.activeAccount?.is_owner ? 'http://127.0.0.1:5050' : '');
+    if (pcBase) {
+      try {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 1000);
+        const r = await rawFetch(`${pcBase}/api/sync-state`, { signal: ctrl.signal, cache: 'no-store' });
+        clearTimeout(tid);
+        if (r && r.ok) {
+          const ss = await r.json();
+          const rQid = (ss.active_question_id || '').trim();
+          const rTs = (ss.active_question_ts || '').trim();
+          if (rQid && ((rTs && rTs > (_cloudState.activeQidTs || '')) || (!rTs && rQid !== mem.activeQid))) {
+            mem.activeQid = rQid;
+            _cloudState.activeQidTs = rTs || nowIso();
+            try {
+              localStorage.setItem(LS_ACTIVE_QID_KEY, mem.activeQid);
+              localStorage.setItem(LS_ACTIVE_QTS_KEY, _cloudState.activeQidTs);
+            } catch (_) {}
+            broadcastLocalSync({
+              active_question_id: mem.activeQid,
+              active_question_ts: _cloudState.activeQidTs,
+              board_rev: Number(ss.board_rev || (mem.boardRev + 1)),
+            });
+          }
+        }
+      } catch (_) {}
+    }
+  } else {
+    try {
+      const r = await rawFetch('/api/sync-state', { cache: 'no-store' });
+      if (r && r.ok) {
+        const ss = await r.json();
+        const rQid = (ss.active_question_id || '').trim();
+        const rTs = (ss.active_question_ts || '').trim();
+        if (rQid) {
+          mem.activeQid = rQid;
+          if (rTs) _cloudState.activeQidTs = rTs;
+          try {
+            localStorage.setItem(LS_ACTIVE_QID_KEY, mem.activeQid);
+            if (rTs) localStorage.setItem(LS_ACTIVE_QTS_KEY, rTs);
+          } catch (_) {}
+          broadcastLocalSync({
+            active_question_id: mem.activeQid,
+            active_question_ts: _cloudState.activeQidTs || '',
+            board_rev: Number(ss.board_rev || mem.boardRev),
+          });
+        }
+      }
+    } catch (_) {}
+  }
+  return getActiveSyncedQuestion();
+}
+
+let _followerPollStarted = false;
+function startFollowerFastPollLoop() {
+  if (_followerPollStarted) return;
+  _followerPollStarted = true;
+  setInterval(() => {
+    const cfg = getComputerSyncConfig();
+    if (cfg.followerShouldFollow && document.visibilityState === 'visible') {
+      pollComputerQuestionNow().catch(() => {});
+    }
+  }, 2200);
 }
 
 let _cloudLoopStarted = false;
@@ -4137,6 +4319,7 @@ export async function initOfflineEngine() {
       await catPromise;
       startCloudSyncLoop();
     }
+    startFollowerFastPollLoop();
   })();
   return _initPromise;
 }
@@ -4156,4 +4339,9 @@ window.kmathsOffline = {
   pushCloudGist,
   exportOfflineSyncPayload,
   importOfflineSyncPayload,
+  isTouchTabletDevice,
+  getComputerSyncConfig,
+  setComputerSyncConfig,
+  pollComputerQuestionNow,
+  getActiveSyncedQuestion,
 };
