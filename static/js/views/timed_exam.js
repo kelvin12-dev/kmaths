@@ -1,5 +1,5 @@
-import { api, downloadBlobFile, escHtml, formatMarkdownMath, ICONS, navigate, openImageLightbox, openReportQuestionModal, refreshBootstrap, renderMathIn, resolveScanUrl, state, toast, trackLabel } from '../app.js?v=20261229155352';
-import { copyQuestionScreenshot } from '../screenshot_copy.js?v=20261229155352';
+import { api, downloadBlobFile, escHtml, formatMarkdownMath, ICONS, navigate, notifyActiveBoardQuestion, openImageLightbox, openReportQuestionModal, refreshBootstrap, renderMathIn, resolveScanUrl, state, toast, trackLabel } from '../app.js?v=20261229155714';
+import { copyQuestionScreenshot } from '../screenshot_copy.js?v=20261229155714';
 
 let examTimer = null;
 let fsKeyHandler = null;
@@ -290,8 +290,13 @@ export async function renderTimedExamView(container, params = {}) {
     if (uBtn) uBtn.textContent = untimed ? 'Untimed Mode' : 'Timed Mode';
   };
 
+  let lastSyncedExamQid = '';
   const renderExam = () => {
     const q = exam.questions[currentIdx];
+    if (q?.id && q.id !== lastSyncedExamQid) {
+      lastSyncedExamQid = q.id;
+      notifyActiveBoardQuestion(q.id);
+    }
     const clockDisplay = untimed ? fmtClock(getElapsedSec()) : fmtClock(getRemainingSec());
     const activeScan = q ? getScanImg(q) : '';
     const curMode = q ? getDefaultMode(q) : 'latex';

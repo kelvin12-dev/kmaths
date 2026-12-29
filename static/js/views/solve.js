@@ -9,6 +9,7 @@ import {
   isBookmarked,
   navigate,
   navigateBack,
+  notifyActiveBoardQuestion,
   openImageLightbox,
   openModal,
   openReportQuestionModal,
@@ -20,9 +21,9 @@ import {
   toast,
   toggleBookmark,
   trackLabel,
-} from '../app.js?v=20261229155352';
-import { isStaticOrigin } from '../offline_engine.js?v=20261229155352';
-import { copyImageUrlScreenshot, copyQuestionScreenshot } from '../screenshot_copy.js?v=20261229155352';
+} from '../app.js?v=20261229155714';
+import { isStaticOrigin } from '../offline_engine.js?v=20261229155714';
+import { copyImageUrlScreenshot, copyQuestionScreenshot } from '../screenshot_copy.js?v=20261229155714';
 
 let timerInterval = null;
 let timerVisHandler = null;
@@ -47,6 +48,11 @@ export async function renderSolveView(container, params = {}) {
 
   const q = await api(`/api/questions/${encodeURIComponent(qid)}`);
   const sourceMode = params.sourceMode || 'daily';
+  if (sourceMode !== 'computer_sync') {
+    notifyActiveBoardQuestion(q.id);
+  } else {
+    state.activeQuestionId = q.id;
+  }
 
   let accumulatedMs = 0;
   let runStartedAt = Date.now();

@@ -1693,3 +1693,45 @@ body[data-theme="dark"] .ah-4 { background: #4ade80; }
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 16%, transparent);
 }
+
+/* Computer -> iPad Live Question Sync Pill */
+.computer-sync-pill {
+  position: relative;
+  gap: 6px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.computer-sync-pill .csync-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--muted);
+  opacity: 0.55;
+  flex-shrink: 0;
+  transition: background 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+}
+.computer-sync-pill.is-active {
+  border-color: color-mix(in srgb, var(--ok) 48%, var(--border));
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.computer-sync-pill.is-active .csync-dot {
+  background: var(--ok);
+  opacity: 1;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 24%, transparent);
+}
+.comp-sync-modal-card {
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  margin-bottom: 12px;
+}
+.comp-sync-modal-card.is-active {
+  border-color: color-mix(in srgb, var(--ok) 45%, var(--border));
+  background: color-mix(in srgb, var(--ok-soft) 55%, var(--surface-subtle));
+}
+@media (max-width: 900px) {
+  #computer-sync-label { display: none; }
+  .computer-sync-pill { padding: 6px 8px; }
+}

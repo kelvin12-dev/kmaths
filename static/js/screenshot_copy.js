@@ -1,8 +1,8 @@
 // Renders any question (Original Scan PNGs OR Modern Font KaTeX + Diagrams)
 // into a crisp Retina PNG Blob and copies it straight to the system clipboard.
 
-import { escHtml, formatMarkdownMath, getQuestionScans, openImageLightbox, renderMathIn, resolveScanUrl, toast } from './app.js?v=20261229155352';
-import { isStaticOrigin } from './offline_engine.js?v=20261229155352';
+import { escHtml, formatMarkdownMath, getQuestionScans, openImageLightbox, renderMathIn, resolveScanUrl, toast } from './app.js?v=20261229155714';
+import { isStaticOrigin } from './offline_engine.js?v=20261229155714';
 
 const BASE_URL = new URL('../../', import.meta.url).toString();
 

@@ -1,37 +1,42 @@
 // Main SPA router, global state, KaTeX renderer, and UI helpers
 
-import { renderTodayView } from './views/today.js?v=20261229155352';
-import { renderSolveView } from './views/solve.js?v=20261229155352';
-import { renderSundayView } from './views/sunday.js?v=20261229155352';
-import { renderCompletedView } from './views/completed.js?v=20261229155352';
-import { renderFlashcardsView } from './views/flashcards.js?v=20261229155352';
-import { renderExploreView } from './views/explore.js?v=20261229155352';
-import { renderSiklosView } from './views/siklos.js?v=20261229155352';
-import { renderTextbooksView } from './views/textbooks.js?v=20261229155352';
-import { renderInterviewsView } from './views/interviews.js?v=20261229155352';
-import { renderPapersView } from './views/papers.js?v=20261229155352';
-import { renderTimedExamView } from './views/timed_exam.js?v=20261229155352';
-import { renderAnalyticsView } from './views/analytics.js?v=20261229155352';
-import { renderToolsView } from './views/tools.js?v=20261229155352';
-import { initPlumiShell } from './plumi_widgets.js?v=20261229155352';
+import { renderTodayView } from './views/today.js?v=20261229155714';
+import { renderSolveView } from './views/solve.js?v=20261229155714';
+import { renderSundayView } from './views/sunday.js?v=20261229155714';
+import { renderCompletedView } from './views/completed.js?v=20261229155714';
+import { renderFlashcardsView } from './views/flashcards.js?v=20261229155714';
+import { renderExploreView } from './views/explore.js?v=20261229155714';
+import { renderSiklosView } from './views/siklos.js?v=20261229155714';
+import { renderTextbooksView } from './views/textbooks.js?v=20261229155714';
+import { renderInterviewsView } from './views/interviews.js?v=20261229155714';
+import { renderPapersView } from './views/papers.js?v=20261229155714';
+import { renderTimedExamView } from './views/timed_exam.js?v=20261229155714';
+import { renderAnalyticsView } from './views/analytics.js?v=20261229155714';
+import { renderToolsView } from './views/tools.js?v=20261229155714';
+import { initPlumiShell } from './plumi_widgets.js?v=20261229155714';
 import {
   broadcastLocalSync,
   cacheOfflineSchoolPack,
   connectPersonalGithubSync,
   disconnectCloudSync,
   exportOfflineSyncPayload,
+  getActiveSyncedQuestion,
+  getComputerSyncConfig,
   getOfflineStatus,
   getPersonalPairingLink,
   importOfflineSyncPayload,
   initOfflineEngine,
   isStandaloneHost,
   isStaticOrigin,
+  isTouchTabletDevice,
   onLocalSync,
   pairWithLink,
+  pollComputerQuestionNow,
   pullCloudGist,
   pushCloudGist,
+  setComputerSyncConfig,
   syncWithPcNow,
-} from './offline_engine.js?v=20261229155352';
+} from './offline_engine.js?v=20261229155714';
 
 export const state = {
   bootstrap: null,
@@ -40,6 +45,7 @@ export const state = {
   historyStack: [],
   timedExam: null,
   solveQueue: null,
+  activeQuestionId: '',
   exploreState: null,
   interviewsState: null,
   papersState: null,
@@ -1456,9 +1462,115 @@ export async function renderCurrentView() {
   }
 }
 
-export function notifyActiveBoardQuestion(questionId) {
+let _lastFollowedQid = '';
+let _lastFollowedTs = '';
+let _followingNavInFlight = false;
+
+export function notifyActiveBoardQuestion(questionId, opts = {}) {
   if (!questionId) return;
-  broadcastLocalSync({ active_question_id: questionId });
+  state.activeQuestionId = questionId;
+  const cfg = getComputerSyncConfig();
+  if (!cfg.senderShouldPublish && !opts.force) return;
+  api('/api/board/active', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ question_id: questionId, force_ts: Boolean(opts.forceTs) }),
+  }).catch(() => {});
+}
+
+export function syncComputerSyncButtonUi() {
+  const btn = document.getElementById('computer-sync-btn');
+  const lbl = document.getElementById('computer-sync-label');
+  if (!btn) return;
+  const cfg = getComputerSyncConfig();
+  btn.classList.toggle('is-active', cfg.enabled);
+  btn.setAttribute('aria-pressed', cfg.enabled ? 'true' : 'false');
+  if (cfg.effectiveRole === 'follower') {
+    if (lbl) lbl.textContent = cfg.enabled ? 'PC Sync: ON' : 'PC Sync';
+    btn.title = cfg.enabled
+      ? 'Computer Sync is ON — questions opened on your Computer appear here automatically. Click to turn off.'
+      : 'Turn on Computer Sync to automatically open whatever question is on your Computer.';
+  } else {
+    if (lbl) lbl.textContent = cfg.enabled ? 'iPad Sync: Live' : 'iPad Sync';
+    btn.title = cfg.enabled
+      ? 'Broadcasting questions to your iPad (enable PC Sync on your iPad to follow). Click to pause.'
+      : 'Click to push your current question & highlight live iPad sync on this Computer.';
+  }
+}
+
+async function applyIncomingComputerQuestion(qid, qts = '', { forceOpen = false, silentToast = false } = {}) {
+  if (!qid || _followingNavInFlight) return false;
+  const cfg = getComputerSyncConfig();
+  if (!forceOpen && !cfg.followerShouldFollow) return false;
+  const tsNewer = (a, b) => {
+    if (!a) return false;
+    if (!b) return true;
+    const pa = Date.parse(a);
+    const pb = Date.parse(b);
+    if (Number.isFinite(pa) && Number.isFinite(pb)) return pa > pb;
+    return a > b;
+  };
+  if (state.currentView === 'solve' && state.viewParams?.qid === qid) {
+    _lastFollowedQid = qid;
+    if (tsNewer(qts, _lastFollowedTs)) _lastFollowedTs = qts;
+    return false;
+  }
+  if (!forceOpen && qid === _lastFollowedQid && !tsNewer(qts, _lastFollowedTs)) {
+    return false;
+  }
+  _lastFollowedQid = qid;
+  if (qts) _lastFollowedTs = qts;
+  const wasFs = document.body.classList.contains('q-fullscreen-mode');
+  const pushHist = state.currentView !== 'solve';
+  _followingNavInFlight = true;
+  try {
+    await navigate('solve', { qid, sourceMode: 'computer_sync' }, pushHist);
+    if (wasFs && state.currentView === 'solve') {
+      document.body.classList.add('q-fullscreen-mode');
+    }
+    window.scrollTo(0, 0);
+    if (!silentToast) toast(`Synced from Computer: ${qid}`);
+    return true;
+  } finally {
+    _followingNavInFlight = false;
+  }
+}
+
+async function onComputerSyncButtonClick() {
+  const curCfg = getComputerSyncConfig();
+  const nextOn = !curCfg.enabled;
+  const cfg = setComputerSyncConfig({ enabled: nextOn });
+  syncComputerSyncButtonUi();
+  if (!nextOn) {
+    toast(cfg.effectiveRole === 'follower'
+      ? 'Computer Sync OFF — this device will stay on your current screen.'
+      : 'Computer → iPad live broadcast paused on this computer.');
+    return;
+  }
+  if (cfg.effectiveRole === 'follower') {
+    const offStatus = await getOfflineStatus();
+    if (isStaticOrigin() && !offStatus.cloudPaired && !offStatus.remotePcUrl) {
+      toast('Connect your 1-Time Pairing Link once to follow your Computer live.');
+      showIpadConnectModal();
+      return;
+    }
+    const cur = await pollComputerQuestionNow();
+    if (cur.question_id) {
+      await applyIncomingComputerQuestion(cur.question_id, cur.active_question_ts, { forceOpen: true });
+    } else {
+      toast('Computer Sync ON — open any question on your Computer and it will appear here automatically.');
+    }
+  } else {
+    const curQid = (state.currentView === 'solve' && state.viewParams?.qid)
+      ? state.viewParams.qid
+      : (state.activeQuestionId || getActiveSyncedQuestion().question_id || '');
+    if (curQid) {
+      notifyActiveBoardQuestion(curQid, { force: true, forceTs: true });
+    }
+    toast(curQid
+      ? 'iPad Sync Live — pushed current question! Enable "PC Sync" on your iPad to follow automatically.'
+      : 'iPad Sync Live — every question you open here will appear on your iPad when PC Sync is ON.');
+  }
 }
 
 export function openQuickFindModal() {
@@ -1681,6 +1793,13 @@ function startAutoSync() {
     }
     if (msg.asset_hash) _syncAssetHash = msg.asset_hash;
 
+    if (msg.active_question_id) {
+      const cfg = getComputerSyncConfig();
+      if (cfg.followerShouldFollow) {
+        await applyIncomingComputerQuestion(msg.active_question_id, msg.active_question_ts || '');
+      }
+    }
+
     if (_syncDataRev !== null && msg.data_rev && msg.data_rev > _syncDataRev) {
       _syncDataRev = msg.data_rev;
       if (msg.account_id && state.bootstrap?.account?.id && msg.account_id !== state.bootstrap.account.id) {
@@ -1721,6 +1840,13 @@ function startAutoSync() {
       await handlePayload(ss);
     } catch (_) {}
   }, 8000);
+  setInterval(async () => {
+    if (isStaticOrigin() || !getComputerSyncConfig().followerShouldFollow) return;
+    try {
+      const ss = await api('/api/sync-state');
+      await handlePayload(ss);
+    } catch (_) {}
+  }, 2000);
 }
 
 const PUBLIC_SHARE_URL = 'https://kelvin12-dev.github.io/kmaths/';
@@ -2118,7 +2244,39 @@ async function showIpadConnectModal() {
             : 'Sign into GitHub in Git Credential Manager on your PC to enable Owner cloud sync.')
           : `Signed in as personal account @${acct.username} on this PC (isolated from Owner logs).`));
 
+    const compCfg = getComputerSyncConfig();
+    const activeSynced = getActiveSyncedQuestion();
+    const activeQLabel = activeSynced.question_id || (state.currentView === 'solve' ? state.viewParams?.qid : state.activeQuestionId) || 'None yet';
+
     openModal('Sync & Offline Study', `
+      <div class="comp-sync-modal-card ${compCfg.enabled ? 'is-active' : ''}" id="comp-sync-modal-card">
+        <div class="flex items-center justify-between wrap gap-2">
+          <div>
+            <div style="font-weight:700;font-size:14.5px;">Computer → iPad Live Question Sync</div>
+            <div class="muted" style="font-size:12.5px;margin-top:3px;">
+              Turn <strong>PC Sync ON</strong> on your iPad — any question you open on your Computer opens automatically on your iPad.
+            </div>
+            <div class="muted" id="comp-sync-active-line" style="font-size:12px;margin-top:4px;">
+              Active synced question: <code>${escHtml(activeQLabel)}</code>
+            </div>
+          </div>
+          <div class="flex gap-2 wrap">
+            <button type="button" class="${compCfg.enabled ? 'btn-primary' : 'btn'} btn-sm" id="modal-comp-sync-toggle">${compCfg.enabled ? 'ON' : 'OFF'}</button>
+            ${compCfg.effectiveRole === 'follower'
+              ? '<button type="button" class="btn btn-sm" id="modal-comp-pull-now">Pull Computer Question Now</button>'
+              : '<button type="button" class="btn btn-sm" id="modal-comp-push-now">Send Current Question to iPad</button>'}
+          </div>
+        </div>
+        <div class="flex items-center gap-2 wrap mt-2">
+          <label for="modal-comp-sync-role" class="muted" style="font-size:12px;font-weight:600;">This device:</label>
+          <select id="modal-comp-sync-role" style="font-size:12.5px;max-width:340px;">
+            <option value="auto" ${compCfg.rolePref === 'auto' ? 'selected' : ''}>Auto (${isTouchTabletDevice() ? 'iPad — Follow Computer' : 'Computer — Send to iPad'})</option>
+            <option value="follower" ${compCfg.rolePref === 'follower' ? 'selected' : ''}>This device follows Computer (iPad / Companion)</option>
+            <option value="sender" ${compCfg.rolePref === 'sender' ? 'selected' : ''}>This device sends questions (Computer)</option>
+          </select>
+        </div>
+      </div>
+
       <div style="padding:14px 16px;border-radius:12px;border:1px solid var(--border);background:var(--surface-subtle);">
         <div class="flex items-center justify-between wrap gap-2">
           <div>
@@ -2182,6 +2340,42 @@ async function showIpadConnectModal() {
         </div>
       </details>
     `);
+
+    document.getElementById('modal-comp-sync-toggle')?.addEventListener('click', async () => {
+      await onComputerSyncButtonClick();
+      showIpadConnectModal();
+    });
+
+    document.getElementById('modal-comp-sync-role')?.addEventListener('change', (ev) => {
+      const nextRole = ev.target.value;
+      setComputerSyncConfig({ rolePref: nextRole });
+      syncComputerSyncButtonUi();
+      showIpadConnectModal();
+    });
+
+    document.getElementById('modal-comp-pull-now')?.addEventListener('click', async () => {
+      const cur = await pollComputerQuestionNow();
+      if (cur.question_id) {
+        closeModal();
+        await applyIncomingComputerQuestion(cur.question_id, cur.active_question_ts, { forceOpen: true });
+      } else {
+        toast('No active Computer question found yet — open a question on your Computer first.');
+      }
+    });
+
+    document.getElementById('modal-comp-push-now')?.addEventListener('click', () => {
+      const curQid = (state.currentView === 'solve' && state.viewParams?.qid)
+        ? state.viewParams.qid
+        : (state.activeQuestionId || getActiveSyncedQuestion().question_id || '');
+      if (!curQid) {
+        toast('Open a question first, then click Send Current Question to iPad.');
+        return;
+      }
+      notifyActiveBoardQuestion(curQid, { force: true, forceTs: true });
+      const line = document.getElementById('comp-sync-active-line');
+      if (line) line.innerHTML = `Active synced question: <code>${escHtml(curQid)}</code>`;
+      toast(`Sent ${curQid} to your iPad!`);
+    });
 
     document.getElementById('btn-sync-open-account')?.addEventListener('click', () => {
       closeModal();
@@ -2409,6 +2603,8 @@ async function init() {
     if (e.target.id === 'modal-backdrop') closeModal();
   });
   document.getElementById('account-btn')?.addEventListener('click', () => showAccountModal());
+  document.getElementById('computer-sync-btn')?.addEventListener('click', onComputerSyncButtonClick);
+  syncComputerSyncButtonUi();
   document.getElementById('ipad-connect-btn')?.addEventListener('click', showIpadConnectModal);
   document.getElementById('global-search-btn')?.addEventListener('click', openQuickFindModal);
   const applySidebarCollapsed = (on) => {
