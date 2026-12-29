@@ -17,9 +17,9 @@ import {
   state,
   toast,
   toggleBookmark,
-} from '../app.js?v=20261229212344';
-import { isStaticOrigin } from '../offline_engine.js?v=20261229212344';
-import { renderPlumiWeeklyCalendarHtml, wirePlumiWeeklyCalendar } from '../plumi_widgets.js?v=20261229212344';
+} from '../app.js?v=20261229212517';
+import { isStaticOrigin } from '../offline_engine.js?v=20261229212517';
+import { renderPlumiWeeklyCalendarHtml, wirePlumiWeeklyCalendar } from '../plumi_widgets.js?v=20261229212517';
 
 let _kmStyleHandler = null;
 
@@ -29,7 +29,7 @@ function greetingForHour() {
   if (h < 18) return 'Good afternoon';
   return 'Good evening';
 }
-import { copyQuestionScreenshot } from '../screenshot_copy.js?v=20261229212344';
+import { copyQuestionScreenshot } from '../screenshot_copy.js?v=20261229212517';
 
 function renderQuestionCard(slot, track, isSide = false) {
   const q = slot.question;

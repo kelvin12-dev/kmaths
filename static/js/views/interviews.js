@@ -16,7 +16,7 @@ import {
   state,
   toast,
   trackLabel,
-} from '../app.js?v=20261229212344';
+} from '../app.js?v=20261229212517';
 
 let mockSimTimer = null;
 
