@@ -1,5 +1,5 @@
 // kmaths Service Worker: offline app-shell + static data + diagram caching
-const CACHE_NAME = 'kmaths-pwa-20261229001914';
+const CACHE_NAME = 'kmaths-pwa-20261229144433';
 
 const APP_SHELL_REL = [
   '',
@@ -13,12 +13,6 @@ const APP_SHELL_REL = [
   'static/js/offline_engine.js',
   'static/js/screenshot_copy.js',
   'static/js/online_pdf_builder.js',
-  'static/js/ultra-study/index.js',
-  'static/js/ultra-study/store.js',
-  'static/js/ultra-study/covers.js',
-  'static/js/ultra-study/bookshelf3d.js',
-  'static/js/ultra-study/command_palette.js',
-  'static/js/ultra-study/workspace.js',
   'static/js/views/today.js',
   'static/js/views/solve.js',
   'static/js/views/sunday.js',

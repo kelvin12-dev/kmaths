@@ -25,21 +25,26 @@ export function computeMasteryTier(attempts, avgPct) {
 export function getMetaThemeColor(style, theme) {
   if (style === 'scenic' || style === 'plumi') return theme === 'dark' ? '#131F33' : '#DCE7F5';
   if (style === 'notebook') return theme === 'dark' ? '#1F1A18' : '#F6EFE1';
+  if (style === 'ultra') return theme === 'dark' ? '#050508' : '#EDF1F8';
   return theme === 'dark' ? '#0B0E14' : '#F7F6F2';
 }
 
 export function getStoredUiStyle(appKey) {
   try {
+    if (localStorage.getItem('kmaths_ultra_study_mode_v1') === '1') {
+      localStorage.setItem(`${appKey}_ui_style_v2`, 'ultra');
+    }
+    localStorage.removeItem('kmaths_ultra_study_mode_v1');
     let s = localStorage.getItem(`${appKey}_ui_style_v2`);
     if (s === 'plumi') s = 'scenic';
-    if (s === 'scenic' || s === 'notebook' || s === 'plain') return s;
+    if (s === 'scenic' || s === 'notebook' || s === 'plain' || s === 'ultra') return s;
   } catch (_) {}
   return 'scenic';
 }
 
 export function applyUiStyle(appKey, style, { emit = true } = {}) {
   const s = style === 'plumi' ? 'scenic' : style;
-  const valid = (s === 'scenic' || s === 'notebook' || s === 'plain') ? s : 'scenic';
+  const valid = (s === 'scenic' || s === 'notebook' || s === 'plain' || s === 'ultra') ? s : 'scenic';
   document.body.dataset.style = valid;
   try { localStorage.setItem(`${appKey}_ui_style_v2`, valid); } catch (_) {}
   syncThemeMetaAndButtons(appKey);

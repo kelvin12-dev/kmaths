@@ -20,10 +20,9 @@ import {
   toast,
   toggleBookmark,
   trackLabel,
-} from '../app.js?v=20261229001914';
-import { isStaticOrigin } from '../offline_engine.js?v=20261229001914';
-import { copyImageUrlScreenshot, copyQuestionScreenshot } from '../screenshot_copy.js?v=20261229001914';
-import { recordLastSessionFromClassic } from '../ultra-study/store.js?v=20261229001914';
+} from '../app.js?v=20261229144433';
+import { isStaticOrigin } from '../offline_engine.js?v=20261229144433';
+import { copyImageUrlScreenshot, copyQuestionScreenshot } from '../screenshot_copy.js?v=20261229144433';
 
 let timerInterval = null;
 let timerVisHandler = null;
@@ -47,7 +46,6 @@ export async function renderSolveView(container, params = {}) {
   }
 
   const q = await api(`/api/questions/${encodeURIComponent(qid)}`);
-  recordLastSessionFromClassic(q);
   const sourceMode = params.sourceMode || 'daily';
 
   let accumulatedMs = 0;
@@ -532,7 +530,6 @@ export async function renderSolveView(container, params = {}) {
     document.body.classList.toggle('q-fullscreen-mode', on);
   };
   const onFsKeyDown = (e) => {
-    if (document.body.dataset.ultraStudy === 'true') return;
     if (!document.body.contains(swDisplay)) {
       document.removeEventListener('keydown', onFsKeyDown);
       return;
