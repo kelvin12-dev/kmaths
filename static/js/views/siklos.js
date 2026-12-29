@@ -16,8 +16,8 @@ import {
   saveViewStates,
   state,
   toast,
-} from '../app.js?v=20261229212134';
-import { copyQuestionScreenshot } from '../screenshot_copy.js?v=20261229212134';
+} from '../app.js?v=20261229212207';
+import { copyQuestionScreenshot } from '../screenshot_copy.js?v=20261229212207';
 
 function moduleSortKey(m) {
   const f = /^fnd_a(\d+)$/.exec(m.id || '');
@@ -471,7 +471,7 @@ export async function renderSiklosView(container, params = {}) {
             return false;
           }
         }
-      } else if (topicFilter && q.topic !== topicFilter) {
+      } else if (topicFilter && q.topic !== topicFilter && !(q.secondary_topics || []).includes(topicFilter)) {
         return false;
       }
       if (!ql) return true;

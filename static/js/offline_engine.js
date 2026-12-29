@@ -802,11 +802,11 @@ function startStaticImageObserver() {
         }
         return;
       }
-      const { toast } = await import('./app.js?v=20261229212134');
+      const { toast } = await import('./app.js?v=20261229212207');
       toast('Official PDF file is not available in static archive.');
     } catch (err) {
       try {
-        const { toast } = await import('./app.js?v=20261229212134');
+        const { toast } = await import('./app.js?v=20261229212207');
         toast(err?.message || 'Could not open PDF.');
       } catch (_) {}
     } finally {
@@ -849,6 +849,15 @@ async function loadUserTablesFromIdb(accountId = mem.activeAccount?.id || 'guest
     }
   }
   mem.outboxDirty = Boolean(await idbGet('user', `outbox_dirty::${uid}`));
+  // Migrate legacy bundled topic id 'step_matrices_polar_hyp' cleanly
+  for (const tbl of ['attempts', 'wrong_queue', 'flashcards', 'daily_sets']) {
+    for (const row of (mem.tables[tbl] || [])) {
+      if (row && row.topic === 'step_matrices_polar_hyp') {
+        const cq = mem.qMap?.get(row.question_id);
+        row.topic = (cq && cq.topic && cq.topic !== 'step_matrices_polar_hyp') ? cq.topic : 'step_matrices';
+      }
+    }
+  }
   _cloudState.lastEtag = '';
   _cloudState.lastRemoteUpdatedAt = '';
   _cloudState.lastPushedHash = '';
@@ -961,8 +970,13 @@ async function ensureCatalogLoaded() {
       }
       mem.stepLvlIndex.set(q.id, qLvl);
       if (!isNonAqaDiscrete(q)) {
-        const tk = `${q.track || ''}|${q.topic || ''}`;
-        mem.topicCounts.set(tk, (mem.topicCounts.get(tk) || 0) + 1);
+        const tSet = new Set([q.topic || '', ...((q.secondary_topics || []).filter(Boolean))]);
+        for (const tidI of tSet) {
+          if (tidI) {
+            const tk = `${q.track || ''}|${tidI}`;
+            mem.topicCounts.set(tk, (mem.topicCounts.get(tk) || 0) + 1);
+          }
+        }
       }
       const lid = String(q.linked_step_id || '').trim();
       if (lid && lid !== q.id) {
@@ -1041,6 +1055,9 @@ function enrichQuestion(q) {
     attempts: atts,
     in_wrong_queue: inWrong,
     topic_info: getTopicInfo(q.topic),
+    secondary_topic_infos: (q.secondary_topics || [])
+      .filter((st) => st && st !== q.topic)
+      .map(getTopicInfo),
     prereq_infos: (getTopicInfo(q.topic).prereqs || []).map(getTopicInfo),
   };
   return item;
@@ -1186,7 +1203,7 @@ function pickQuestionForTopicLocal(track, tid, targetDiff, excludeIds) {
   const attempted = new Set((mem.tables.attempts || []).map((a) => a.question_id));
   const pool = mem.catalog.filter((q) => (
     q.track === track
-    && q.topic === tid
+    && (q.topic === tid || (q.secondary_topics || []).includes(tid))
     && !excludeIds.has(q.id)
     && q.source_kind !== 'textbook'
     && q.source_kind !== 'siklos_or_module'
@@ -1194,8 +1211,10 @@ function pickQuestionForTopicLocal(track, tid, targetDiff, excludeIds) {
     && (track !== 'step' || (['STEP 1', 'STEP 2', 'STEP 3'].includes(q.paper) && !q.id.startsWith('step_found_')))
   ));
   if (!pool.length) return null;
-  const unseen = pool.filter((q) => !attempted.has(q.id));
-  const cands = unseen.length ? unseen : pool;
+  const primaryPool = pool.filter((q) => q.topic === tid);
+  const effPool = primaryPool.length ? primaryPool : pool;
+  const unseen = effPool.filter((q) => !attempted.has(q.id));
+  const cands = unseen.length ? unseen : effPool;
   cands.sort((a, b) => {
     const fa = a.needs_crop_review ? 1 : 0;
     const fb = b.needs_crop_review ? 1 : 0;
@@ -2639,8 +2658,14 @@ async function handleApiLocally(urlStr, opts = {}) {
         const it = q.interview_type || '';
         const col = q.college || '';
         countsByTrack[t] = (countsByTrack[t] || 0) + 1;
-        const ck = `${t}|${b}|${m}|${tp}|${it}`;
-        comboMap.set(ck, (comboMap.get(ck) || 0) + 1);
+        const tSet = new Set([tp]);
+        for (const st of (q.secondary_topics || [])) {
+          if (st && (TOPIC_MAP[st]?.module || m) === m) tSet.add(st);
+        }
+        for (const tidI of tSet) {
+          const ck = `${t}|${b}|${m}|${tidI}|${it}`;
+          comboMap.set(ck, (comboMap.get(ck) || 0) + 1);
+        }
         if (col) {
           const colk = `${t}|${b}|${it}|${col}`;
           colMap.set(colk, (colMap.get(colk) || 0) + 1);
@@ -3266,7 +3291,7 @@ async function handleApiLocally(urlStr, opts = {}) {
       level_heading: body.level_heading || '',
       preserve_order: Boolean(body.question_ids?.length),
     };
-    const { generateOnlinePdfBytes } = await import('./online_pdf_builder.js?v=20261229212134');
+    const { generateOnlinePdfBytes } = await import('./online_pdf_builder.js?v=20261229212207');
     const pdfBytes = await generateOnlinePdfBytes(spec.questions, exportMeta);
     return new Response(new Blob([pdfBytes], { type: 'application/pdf' }), {
       status: 200,
@@ -3281,7 +3306,7 @@ async function handleApiLocally(urlStr, opts = {}) {
       return jsonResp({ error: 'No questions found for worksheet PDF.' }, 404);
     }
     const exportMeta = { title: body.title || 'kmaths Worksheet', ...body, preserve_order: true };
-    const { generateOnlinePdfBytes } = await import('./online_pdf_builder.js?v=20261229212134');
+    const { generateOnlinePdfBytes } = await import('./online_pdf_builder.js?v=20261229212207');
     const pdfBytes = await generateOnlinePdfBytes(qs, exportMeta);
     return new Response(new Blob([pdfBytes], { type: 'application/pdf' }), {
       status: 200,

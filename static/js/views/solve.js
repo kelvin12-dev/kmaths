@@ -21,9 +21,9 @@ import {
   toast,
   toggleBookmark,
   trackLabel,
-} from '../app.js?v=20261229212134';
-import { isStaticOrigin } from '../offline_engine.js?v=20261229212134';
-import { copyImageUrlScreenshot, copyQuestionScreenshot } from '../screenshot_copy.js?v=20261229212134';
+} from '../app.js?v=20261229212207';
+import { isStaticOrigin } from '../offline_engine.js?v=20261229212207';
+import { copyImageUrlScreenshot, copyQuestionScreenshot } from '../screenshot_copy.js?v=20261229212207';
 
 let timerInterval = null;
 let timerVisHandler = null;
@@ -356,8 +356,13 @@ export async function renderSolveView(container, params = {}) {
           syncSpoilersInPlace();
         });
       } else {
+        const secBadges = (q.secondary_topic_infos || [])
+          .filter((st) => st && st.id !== q.topic)
+          .map((st) => `<span class="badge" style="opacity:0.88;">+ ${escHtml(st.name)}</span>`)
+          .join('');
         slot.innerHTML = `
           <span class="badge">${escHtml(q.topic_info?.name || q.topic)}</span>
+          ${secBadges}
           <span class="badge">${escHtml(diffLabel(q.difficulty))} · ${q.marks}m</span>
         `;
       }

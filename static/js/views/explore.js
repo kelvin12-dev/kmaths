@@ -21,8 +21,8 @@ import {
   toast,
   toggleBookmark,
   trackLabel,
-} from '../app.js?v=20261229212134';
-import { copyQuestionScreenshot } from '../screenshot_copy.js?v=20261229212134';
+} from '../app.js?v=20261229212207';
+import { copyQuestionScreenshot } from '../screenshot_copy.js?v=20261229212207';
 
 export async function renderExploreView(container, params = {}) {
   if (!state.exploreState) {
@@ -221,7 +221,7 @@ export async function renderExploreView(container, params = {}) {
                 </div>
               </div>
               <div class="mt-2" style="font-weight:600;cursor:pointer;" data-open-qid="${escHtml(q.id)}">${escHtml(q.title)}</div>
-              <div class="muted mt-1" style="font-size:12px;">${spoilerSafe ? escHtml(q.board || '') : `${escHtml(q.topic_info?.name || q.topic)} · ${escHtml(q.board || '')}`}</div>
+              <div class="muted mt-1" style="font-size:12px;">${spoilerSafe ? escHtml(q.board || '') : `${escHtml([q.topic_info?.name || q.topic, ...((q.secondary_topic_infos || []).map((x) => x.name))].filter(Boolean).join(' + '))} · ${escHtml(q.board || '')}`}</div>
               ${renderQuestionPreviewHtml(q)}
               <div class="mt-2 flex justify-between items-center gap-2">
                 <span class="muted" style="font-size:11.5px;">${getQuestionScans(q).length ? 'Original Scan' : 'Typeset Font'}</span>
