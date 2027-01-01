@@ -14,8 +14,8 @@ import {
   state,
   toast,
   trackLabel,
-} from '../app.js?v=20261229212718';
-import { copyImageUrlScreenshot, copyQuestionScreenshot } from '../screenshot_copy.js?v=20261229212718';
+} from '../app.js?v=20270101132859';
+import { copyImageUrlScreenshot, copyQuestionScreenshot } from '../screenshot_copy.js?v=20270101132859';
 
 function cleanTbTitle(q) {
   const ex = q.exercise_name || '';
@@ -174,15 +174,30 @@ export async function renderTextbooksView(container, params = {}) {
     const base = allItems.filter((q) => !bookId || q.book_id === bookId);
     const counts = new Map();
     const meta = new Map();
+    const topicNameById = new Map();
+    for (const trk of Object.values(state.bootstrap?.tracks || {})) {
+      for (const tp of (trk.topics || [])) {
+        if (tp?.id) topicNameById.set(tp.id, tp);
+      }
+    }
     for (const q of base) {
       if (!q.topic) continue;
-      counts.set(q.topic, (counts.get(q.topic) || 0) + 1);
-      if (!meta.has(q.topic)) {
-        meta.set(q.topic, {
-          id: q.topic,
-          rawName: q.topic_info?.name || q.topic,
-          trackName: q.module || trackLabel(q.track),
-        });
+      const seenT = new Set([q.topic]);
+      for (const stId of (q.secondary_topics || [])) {
+        if (!stId) continue;
+        const stMeta = topicNameById.get(stId);
+        if (!stMeta || !q.module || stMeta.module === q.module) seenT.add(stId);
+      }
+      for (const tid of seenT) {
+        counts.set(tid, (counts.get(tid) || 0) + 1);
+        if (!meta.has(tid)) {
+          const tInfo = tid === q.topic ? q.topic_info : topicNameById.get(tid);
+          meta.set(tid, {
+            id: tid,
+            rawName: tInfo?.name || tid,
+            trackName: tInfo?.module || q.module || trackLabel(q.track),
+          });
+        }
       }
     }
     if (topicFilter && !counts.has(topicFilter)) topicFilter = '';
@@ -207,7 +222,10 @@ export async function renderTextbooksView(container, params = {}) {
   };
 
   const syncExerciseOptions = () => {
-    const base = allItems.filter((q) => (!bookId || q.book_id === bookId) && (!topicFilter || q.topic === topicFilter));
+    const base = allItems.filter((q) => (
+      (!bookId || q.book_id === bookId)
+      && (!topicFilter || q.topic === topicFilter || (q.secondary_topics || []).includes(topicFilter))
+    ));
     const byChapter = new Map();
     const exSet = new Set();
     for (const q of base) {
@@ -281,7 +299,7 @@ export async function renderTextbooksView(container, params = {}) {
     const ql = searchQ.trim().toLowerCase();
     const filtered = allItems.filter((q) => {
       if (bookId && q.book_id !== bookId) return false;
-      if (topicFilter && q.topic !== topicFilter) return false;
+      if (topicFilter && q.topic !== topicFilter && !(q.secondary_topics || []).includes(topicFilter)) return false;
       if (exerciseName && q.exercise_name !== exerciseName) return false;
       if (colorFilter && q.badge_color !== colorFilter) return false;
       if (ql) {

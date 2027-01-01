@@ -1,5 +1,5 @@
-import { api, applyThemeUi, downloadBlobFile, escHtml, exportProgressCsv, getQuestionScans, navigate, openExamDatesModal, refreshBootstrap, resolveScanUrl, showAccountModal, state, toast } from '../app.js?v=20261229212718';
-import { isStaticOrigin } from '../offline_engine.js?v=20261229212718';
+import { api, applyThemeUi, downloadBlobFile, escHtml, exportProgressCsv, getQuestionScans, navigate, openExamDatesModal, refreshBootstrap, resolveScanUrl, showAccountModal, state, toast } from '../app.js?v=20270101132859';
+import { isStaticOrigin } from '../offline_engine.js?v=20270101132859';
 
 export async function renderToolsView(container, params = {}) {
   const staticHost = isStaticOrigin();
@@ -20,6 +20,9 @@ export async function renderToolsView(container, params = {}) {
 
   const render = async () => {
     const settings = state.bootstrap.settings || {};
+    const curTheme = document.body.dataset.theme === 'dark'
+      ? 'dark'
+      : (localStorage.getItem('kmaths_theme_v1') === 'dark' ? 'dark' : 'light');
     const acct = state.bootstrap?.account || { display_name: 'Guest', username: 'guest', is_guest: true, avatar_color: '#64748b' };
     const cScans = currentQ ? getQuestionScans(currentQ) : [];
     container.innerHTML = `
@@ -195,8 +198,8 @@ export async function renderToolsView(container, params = {}) {
               <div>
                 <label style="font-size:12.5px;font-weight:600;">Appearance Theme</label>
                 <select id="set-theme-pref" style="width:100%;margin-top:4px;">
-                  <option value="light" ${(settings.theme || 'light') === 'light' ? 'selected' : ''}>Warm Paper (Light)</option>
-                  <option value="dark" ${settings.theme === 'dark' ? 'selected' : ''}>Night Studio (Dark)</option>
+                  <option value="light" ${curTheme === 'light' ? 'selected' : ''}>Warm Paper (Light)</option>
+                  <option value="dark" ${curTheme === 'dark' ? 'selected' : ''}>Night Studio (Dark)</option>
                 </select>
               </div>
               <div>
@@ -437,7 +440,7 @@ export async function renderToolsView(container, params = {}) {
         await api('/api/settings', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ theme, spoiler_safe, step_include_applied }),
+          body: JSON.stringify({ spoiler_safe, step_include_applied }),
         });
         await refreshBootstrap();
         toast('Preferences saved.');

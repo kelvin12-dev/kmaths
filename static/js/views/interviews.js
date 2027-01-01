@@ -13,10 +13,11 @@ import {
   renderPrivateResourceHubHtml,
   renderQuestionPreviewHtml,
   sanitizeCascadeState,
+  saveViewStates,
   state,
   toast,
   trackLabel,
-} from '../app.js?v=20261229212718';
+} from '../app.js?v=20270101132859';
 
 let mockSimTimer = null;
 
@@ -43,6 +44,9 @@ export async function renderInterviewsView(container, params = {}) {
     };
   }
   const saved = state.interviewsState;
+  if (!(saved.selectedIds instanceof Set)) {
+    saved.selectedIds = new Set(Array.isArray(saved.selectedIds) ? saved.selectedIds : []);
+  }
   let tab = params.tab || saved.tab || 'past';
   const filters = saved.filters;
   let bridgeSource = saved.bridgeSource || 'interview';
@@ -66,6 +70,7 @@ export async function renderInterviewsView(container, params = {}) {
     saved.tab = tab;
     saved.bridgeSource = bridgeSource;
     saved.simSession = simSession;
+    saveViewStates();
   };
 
   const applyTabDefaults = () => {
@@ -501,6 +506,7 @@ export async function renderInterviewsView(container, params = {}) {
         `;
         floatBar.querySelector('#int-float-clear')?.addEventListener('click', () => {
           selectedIds.clear();
+          saveViewStates();
           container.querySelectorAll('[data-sel-qid]').forEach((cb) => { cb.checked = false; });
           syncIntSelectionUi();
         });
@@ -528,6 +534,7 @@ export async function renderInterviewsView(container, params = {}) {
         cb.addEventListener('change', () => {
           if (cb.checked) selectedIds.add(cb.dataset.selQid);
           else selectedIds.delete(cb.dataset.selQid);
+          saveViewStates();
           syncIntSelectionUi();
         });
       });
@@ -612,6 +619,7 @@ export async function renderInterviewsView(container, params = {}) {
       const items = qRes.items || [];
       if (!items.length) { toast('No questions on this page.'); return; }
       items.forEach((q) => selectedIds.add(q.id));
+      saveViewStates();
       container.querySelectorAll('[data-sel-qid]').forEach((cb) => { cb.checked = selectedIds.has(cb.dataset.selQid); });
       syncIntSelectionUi();
       toast(`Selected all ${items.length} questions on this page.`);
@@ -620,12 +628,14 @@ export async function renderInterviewsView(container, params = {}) {
       const ids = qRes.all_matching_ids || [];
       if (!ids.length) { toast('No matching questions.'); return; }
       ids.forEach((id) => selectedIds.add(id));
+      saveViewStates();
       container.querySelectorAll('[data-sel-qid]').forEach((cb) => { cb.checked = selectedIds.has(cb.dataset.selQid); });
       syncIntSelectionUi();
       toast(qRes.total > ids.length ? `Selected first ${ids.length} of ${qRes.total} matching questions.` : `Selected all ${ids.length} matching questions.`);
     });
     container.querySelector('#int-clear-sel-btn')?.addEventListener('click', () => {
       selectedIds.clear();
+      saveViewStates();
       container.querySelectorAll('[data-sel-qid]').forEach((cb) => { cb.checked = false; });
       syncIntSelectionUi();
     });
