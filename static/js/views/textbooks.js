@@ -14,8 +14,8 @@ import {
   state,
   toast,
   trackLabel,
-} from '../app.js?v=20270101133621';
-import { copyImageUrlScreenshot, copyQuestionScreenshot } from '../screenshot_copy.js?v=20270101133621';
+} from '../app.js?v=20270101134205';
+import { copyImageUrlScreenshot, copyQuestionScreenshot } from '../screenshot_copy.js?v=20270101134205';
 
 function cleanTbTitle(q) {
   const ex = q.exercise_name || '';
